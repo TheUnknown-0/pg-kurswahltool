@@ -8,7 +8,7 @@ use App\Core\Context;
 
 /**
  * Liefert den Planer mit den Startdaten eines Schülers aus – für den Schüler selbst oder
- * nur lesend für den Admin.
+ * nur lesend für den Admin. Außerdem den Planer zum Ausprobieren ohne Anmeldung (renderProbe).
  */
 final class PlanerPage
 {
@@ -56,6 +56,48 @@ final class PlanerPage
             'adminUrl' => $adminView ? 'admin' : null,
         ];
 
+        $html = self::page($ctx, $boot);
+        // Admin-Ansicht eines Schülers ohne öffentliche Kopfzeile
+        $html = $adminView
+            ? str_replace('<!--PUBLIC-HEADER-->', '', $html)
+            : str_replace('<body>', '<body class="has-pub">', PublicHeader::inject($ctx, $html, ''));
+        header('Cache-Control: no-store');
+
+        return $html;
+    }
+
+    /**
+     * Planer zum Ausprobieren ohne Anmeldung: nur Kursangebot und Pflichtkurse des Jahrgangs, kein Konto,
+     * kein CSRF-Token, kein Stand. Gelesen wird mit peek(), damit kein Jahrgang festgeschrieben wird.
+     *
+     * @param list<string> $jahrgaenge Auswahl im Planer
+     */
+    public static function renderProbe(Context $ctx, string $jahrgang, array $jahrgaenge, ?string $klasse10 = null): string
+    {
+        $boot = [
+            'probe' => true,
+            'jahrgang' => $jahrgang,
+            'jahrgaenge' => array_values($jahrgaenge),
+            'jahrgangKlasse10' => $klasse10,
+            'pflicht' => (new Pflicht($ctx->db))->peek($jahrgang),
+            'angebot' => (new Kursangebot($ctx->db))->peek($jahrgang),
+        ];
+
+        $html = self::page($ctx, $boot);
+        // Die Formularvorlage braucht nur, wer ein Kurswahlformular erstellen kann
+        $html = str_replace('<script src="assets/form-template.js"></script>' . "\n", '', $html);
+        $html = str_replace('<script src="assets/form-template.js"></script>', '', $html);
+        $html = str_replace('<title>Kurswahl-Planer – ', '<title>Planer ausprobieren – ', $html);
+        $html = str_replace('<h1>Kurswahl-Planer</h1>', '<h1>Kurswahl-Planer zum Ausprobieren</h1>', $html);
+        $html = str_replace('<body>', '<body class="has-pub kw-probe">', PublicHeader::inject($ctx, $html, 'ausprobieren'));
+        header('Cache-Control: private, no-store');
+
+        return $html;
+    }
+
+    /** planer.html mit Basis-URL, Startdaten und Versionsnummer */
+    private static function page(Context $ctx, array $boot): string
+    {
         $html = (string) file_get_contents(dirname(__DIR__, 2) . '/public/planer.html');
         $json = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
         $html = str_replace('<meta charset="utf-8">', '<meta charset="utf-8">' . "\n" . '<base href="' . e($ctx->url('/')) . '">', $html);
@@ -67,9 +109,7 @@ final class PlanerPage
             ? '<a class="version" href="' . e($ctx->url('/admin#changelog')) . '" title="Changelog anzeigen">' . $v . '</a>'
             : '<span class="version">' . $v . '</span>';
         $sub = '<p class="subtitle">Qualifikationsphase am Paulsen-Gymnasium Berlin</p>';
-        $html = str_replace($sub, $sub . "\n        " . $badge, $html);
-        header('Cache-Control: no-store');
 
-        return $html;
+        return str_replace($sub, $sub . "\n        " . $badge, $html);
     }
 }

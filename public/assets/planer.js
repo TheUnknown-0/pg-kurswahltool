@@ -73,23 +73,29 @@ const KEY = 'kurswahl-planer-v1';
    - Normalfall: Stammdaten aus der Schul-PDF auf dem Server, die Wahl wird auf dem Server gespeichert.
    - Lokaler Modus: Der Schüler hat seine eigene Schul-PDF hochgeladen. Dann bleiben PDF, Stammdaten
      und Wahl nur in diesem Browser, bis er die eigene PDF wieder entfernt.
-   Ohne Startdaten (Datei direkt geöffnet) arbeitet der Planer wie bisher nur im Browser. */
+   Ohne Startdaten (Datei direkt geöffnet) arbeitet der Planer wie bisher nur im Browser.
+   Planer zum Ausprobieren (BOOT.probe, ohne Anmeldung): Kursangebot und Pflichtkurse kommen vom Server,
+   die Planung bleibt unter einem eigenen Schlüssel im Browser. Kein Formular, keine Abgabe, keine API. */
 const BOOT = (()=>{ try{ const el=document.getElementById('kw-boot'); return el ? JSON.parse(el.textContent) : null; }catch(e){ return null; } })();
-const SERVER = !!BOOT;
-const STORE_KEY = SERVER ? `kurswahl-planer-${BOOT.login}` : KEY;
-const LOCAL_PDF_KEY = SERVER ? `kurswahl-eigene-pdf-${BOOT.login}` : 'kurswahl-eigene-pdf';
+const PROBE = !!(BOOT && BOOT.probe === true);
+const SERVER = !!BOOT && !PROBE;
+// Mit Startdaten vom Server (angemeldet oder zum Ausprobieren): Kursangebot und Pflichtkurse aus BOOT
+const SCHOOL_DATA = !!BOOT;
+const PROBE_KEY = 'kurswahl-probe';
+const STORE_KEY = PROBE ? PROBE_KEY : SERVER ? `kurswahl-planer-${BOOT.login}` : KEY;
+const LOCAL_PDF_KEY = PROBE ? 'kurswahl-probe-pdf' : SERVER ? `kurswahl-eigene-pdf-${BOOT.login}` : 'kurswahl-eigene-pdf';
 const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const lsSet = (k,v) => { try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } };
 const lsDel = k => { try{ localStorage.removeItem(k); }catch(e){} };
 // Stammdaten der selbst hochgeladenen PDF (null = keine eigene PDF)
-let localProfile = SERVER && BOOT.readOnly ? null : (()=>{ try{ return JSON.parse(lsGet(LOCAL_PDF_KEY)||'null'); }catch(e){ return null; } })();
+let localProfile = PROBE || (SERVER && BOOT.readOnly) ? null : (()=>{ try{ return JSON.parse(lsGet(LOCAL_PDF_KEY)||'null'); }catch(e){ return null; } })();
 // Nur lesen: Admin-Ansicht, abgegebene Wahl oder abgelaufene Frist
 let readOnly = SERVER && !!BOOT.readOnly;
 const localMode = () => !!localProfile;
 
 /* ---- Kursangebot des Jahrgangs ----
    Nicht angebotene Fächer bleiben in der Liste (die Regeln kennen sie), sind aber gesperrt. */
-const ANGEBOT = SERVER && BOOT.angebot ? BOOT.angebot : {
+const ANGEBOT = SCHOOL_DATA && BOOT.angebot ? BOOT.angebot : {
   faecher:Object.fromEntries(KURSANGEBOT_STANDARD.faecher.map(f=>[f.id,f.sems])),
   zusatz:Object.fromEntries(KURSANGEBOT_STANDARD.zusatz.map(z=>[z.id,z.sems])),
   sport:KURSANGEBOT_STANDARD.sport,
@@ -114,7 +120,7 @@ const semRange = qs => qs.length===2 && qs[1]===qs[0]+1 ? `Q${qs[0]}–Q${qs[1]}
    Vom Admin festgelegt (Fach + Halbjahre); ohne Server Deutsch und Mathematik in allen Halbjahren.
    Ein bilingualer Kurs erfüllt die Pflicht des regulären Fachs. Regulär und bilingual schließen sich aus. */
 const PFLICHT_DEFAULT=[{id:'de',sems:[1,2,3,4]},{id:'ma',sems:[1,2,3,4]}];
-const PFLICHT=(SERVER && Array.isArray(BOOT.pflicht) ? BOOT.pflicht : PFLICHT_DEFAULT)
+const PFLICHT=(SCHOOL_DATA && Array.isArray(BOOT.pflicht) ? BOOT.pflicht : PFLICHT_DEFAULT)
   .filter(p=>p && S[p.id] && !S[p.id].twin && !S[p.id].notOffered && Array.isArray(p.sems))
   .map(p=>({id:p.id, sems:p.sems.map(Number).filter(q=>(S[p.id].sems||[1,2,3,4]).includes(q))}));
 const partnerOf = id => S[id] && S[id].twin ? S[id].twin : ((SUBJECTS.find(x=>x.twin===id)||{}).id || null);
@@ -152,6 +158,8 @@ function save(){
 }
 // Name, Klasse, Jahrgang und Schüler-ID kommen aus der Schul-PDF, sobald eine vorliegt
 function applyProfile(){
+  // Zum Ausprobieren gilt der Jahrgang, dessen Kursangebot geladen ist
+  if(PROBE && typeof BOOT.jahrgang==='string') st.jahrgang=BOOT.jahrgang;
   const p=profile(); if(!p) return;
   st.name=p.name||''; st.klasse=p.klasse||''; st.jahrgang=p.jahrgang||''; st.schuelerId=p.schuelerId||'';
 }
@@ -179,6 +187,7 @@ function buildSummary(){
 let srvVersion = SERVER ? BOOT.version : 0, saveTimer=null, saving=false, saveAgain=false, dirty=false;
 function scheduleServerSave(){ dirty=true; setSync('pending'); clearTimeout(saveTimer); saveTimer=setTimeout(serverSave, 800); }
 async function serverSave(force=false){
+  if(!SERVER) return;
   if(saving){ saveAgain=true; return; }
   saving=true; saveAgain=false; dirty=false; clearTimeout(saveTimer);
   try{
@@ -709,7 +718,9 @@ function renderPrint(){
   const errs=ev.R.filter(r=>r.level==='error'), warns=ev.R.filter(r=>r.level==='warn');
   const heute=new Date().toLocaleDateString('de-DE');
 
+  const probeMark = PROBE ? '<div class="pv-probe">Probeplanung, nicht abgegeben</div>' : '';
   const page1=`<div class="pv-page">
+    ${probeMark}
     <div class="pv-head">
       <div><h1>Übersichtsplan Qualifikationsphase</h1><div class="school">Paulsen-Gymnasium Berlin · Schuljahre ${schuljahre()[0]} (Q1/Q2) und ${schuljahre()[1]} (Q3/Q4)</div></div>
       <div class="pv-meta"><span>Zeile (Tabelle der Wahlmöglichkeiten):</span><span class="pv-fill">&nbsp;</span><span>Zweitfach der Präsentation:</span><span class="pv-fill">&nbsp;</span></div>
@@ -745,6 +756,7 @@ function renderPrint(){
   }).join('');
 
   const page2=`<div class="pv-page">
+    ${probeMark}
     <div class="pv-h2">Prüfergebnis des Planers${st.name?' – '+esc(st.name):''}</div>
     <div class="pv-status">${status}</div>
     <div class="pv-kv">
@@ -1399,6 +1411,7 @@ async function submitChoice(){
 
 /* ---- Kontoleiste: Anmeldung, Speicherstand, eigene PDF ---- */
 function setupAccountBar(){
+  if(PROBE) return setupProbeBar();
   const bar=document.createElement('div'); bar.className='kw-account';
   const who=document.createElement('span'); who.className='kw-who';
   who.textContent = !SERVER ? 'Ohne Anmeldung – alles bleibt in diesem Browser'
@@ -1463,6 +1476,62 @@ function setupAccountBar(){
   // Felder aus der Schul-PDF sind nicht änderbar
   const p=profile();
   ['#name','#klasse','#jahrgang','#schuelerid'].forEach(sel=>{ const el=$(sel); el.readOnly=!!p; el.title=p?'Aus deiner Kurswahl-PDF der Schule':''; });
+}
+/* ---- Planer zum Ausprobieren: Hinweis, Anmeldung, Jahrgang ---- */
+function setupProbeBar(){
+  const bar=document.createElement('div'); bar.className='kw-account kw-probe-bar'; bar.setAttribute('role','note');
+  const txt=document.createElement('p'); txt.className='kw-probe-text';
+  const b=document.createElement('b'); b.textContent='Zum Ausprobieren: ';
+  txt.append(b, 'Deine Planung bleibt nur in diesem Browser. Das Kurswahlformular und die Abgabe gibt es nach der Anmeldung.');
+  const login=document.createElement('a'); login.className='btn primary'; login.href='login'; login.textContent='Anmelden';
+  bar.append(txt, login);
+  document.querySelector('header.hero .wrap').prepend(bar);
+  // Kurswahlformular, eigene Schul-PDF und Abgabe gibt es hier nicht
+  const ff=$('#fillform'); if(ff){ ff.hidden=true; ff.onclick=null; }
+  // Jahrgang: Auswahl der kommenden Jahrgänge; ein Wechsel lädt deren Kursangebot und Pflichtkurse
+  const old=$('#jahrgang'), list=Array.isArray(BOOT.jahrgaenge) ? BOOT.jahrgaenge.filter(j=>typeof j==='string') : [];
+  if(old && list.length){
+    const sel=document.createElement('select'); sel.id='jahrgang'; sel.className='kw-jahrgang';
+    list.forEach(j=>{ const o=document.createElement('option'); o.value=j; o.textContent=j+(j===BOOT.jahrgangKlasse10?' (jetzt Klasse 10)':''); sel.append(o); });
+    sel.value=BOOT.jahrgang;
+    sel.onchange=()=>{ save(); location.href='ausprobieren?jahrgang='+encodeURIComponent(sel.value); };
+    old.replaceWith(sel);
+    const hint=document.createElement('small'); hint.className='field-hint'; hint.textContent='Kursangebot und einige Regeln hängen vom Abiturjahrgang ab.';
+    sel.after(hint);
+  }
+}
+
+/* ---- Nach der Anmeldung: Planung aus dem Ausprobieren übernehmen ---- */
+function offerProbeTakeover(){
+  if(!SERVER || readOnly || BOOT.adminView || localMode() || BOOT.version!==0) return;
+  const raw=lsGet(PROBE_KEY); if(raw===null) return;
+  let probe=null;
+  try{ probe=JSON.parse(raw); }catch(e){ probe=null; }
+  if(!probe || typeof probe!=='object' || Array.isArray(probe)){ lsDel(PROBE_KEY); return; }
+  const bar=document.createElement('div'); bar.className='kw-account kw-takeover'; bar.setAttribute('role','region'); bar.setAttribute('aria-label','Planung übernehmen');
+  const txt=document.createElement('p'); txt.className='kw-probe-text'; txt.textContent='Du hast den Planer ausprobiert. Diese Planung übernehmen?';
+  const yes=document.createElement('button'); yes.type='button'; yes.className='btn primary'; yes.textContent='Übernehmen';
+  const no=document.createElement('button'); no.type='button'; no.className='btn'; no.textContent='Verwerfen';
+  bar.append(txt, yes, no);
+  const acc=document.querySelector('header.hero .kw-account');
+  if(acc) acc.after(bar); else document.querySelector('header.hero .wrap').prepend(bar);
+  no.onclick=()=>{ lsDel(PROBE_KEY); bar.remove(); };
+  yes.onclick=async()=>{
+    yes.disabled=no.disabled=true;
+    const keep={name:st.name, klasse:st.klasse, jahrgang:st.jahrgang, schuelerId:st.schuelerId};
+    const n=sanitizeImport(probe);
+    // Stammdaten aus der Schul-PDF bleiben; ohne Schul-PDF werden leere Felder aus der Probe ergänzt
+    n.schuelerId=keep.schuelerId;
+    ['name','klasse','jahrgang'].forEach(k=>{ if(keep[k] || profile()) n[k]=keep[k]; });
+    st=n; syncControls(); update();
+    await serverSave();
+    if(dirty){ txt.textContent='Die Planung ist übernommen, aber noch nicht gespeichert. Der Planer versucht es weiter.'; return; }
+    lsDel(PROBE_KEY);
+    txt.textContent='Deine Planung aus dem Ausprobieren ist übernommen und gespeichert.';
+    yes.remove(); no.remove();
+    bar.classList.add('done');
+    setTimeout(()=>bar.remove(), 8000);
+  };
 }
 document.querySelectorAll('img[data-hide-on-error]').forEach(img=>{ img.addEventListener('error',()=>img.remove()); if(img.complete && !img.naturalWidth) img.remove(); });
 
@@ -2018,7 +2087,7 @@ const WZ_STEPS = [
 
   {id:'summary', title:'Deine Wahl im Überblick',
     plan:()=>({ask:true}),
-    hint:()=>'Mit „Übernehmen“ wechselst du in den Ankreuzmodus. Dort kannst du alles weiter ändern, die Prüfung ansehen und das Kurswahlformular ausfüllen.',
+    hint:()=>'Mit „Übernehmen“ wechselst du in den Ankreuzmodus. Dort kannst du alles weiter ändern, die Prüfung ansehen und '+(PROBE?'deinen Plan drucken.':'das Kurswahlformular ausfüllen.'),
     valid:()=>true,
     render:(el,d)=>withState(d,()=>{
       normalize();
@@ -2114,7 +2183,7 @@ $('#wz-finish').onclick=()=>{
   st=d; wz=null;
   syncControls(); update();
   setMode('check');
-  const m=$('#mode-msg'); m.textContent='Deine Wahl aus dem Assistenten ist übernommen. Prüfe sie unten und fülle danach das Kurswahlformular aus.'; m.className='io-msg ok'; m.hidden=false;
+  const m=$('#mode-msg'); m.textContent='Deine Wahl aus dem Assistenten ist übernommen. Prüfe sie unten und '+(PROBE?'drucke dir danach den Übersichtsplan aus.':'fülle danach das Kurswahlformular aus.'); m.className='io-msg ok'; m.hidden=false;
   $('#modebar').scrollIntoView({block:'start'});
 };
 function setMode(m){
@@ -2141,6 +2210,7 @@ $('#copy').onclick=async()=>{
 };
 
 setupAccountBar();
+offerProbeTakeover();
 renderLangs();
 if(SERVER && !localMode()){ applyProfile(); normalize(); renderAll(); }  // ohne Änderung nichts speichern
 else update();

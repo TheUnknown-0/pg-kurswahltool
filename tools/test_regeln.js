@@ -62,5 +62,40 @@ globalThis.__failed=failed;
 `;
 const code = ['kursangebot.js', 'form-template.js', 'planer.js'].map(f => fs.readFileSync(path.join(ASSETS, f), 'utf8')).join('\n;\n') + '\n;\n' + TESTS;
 try { vm.runInContext(code, ctx, {filename: 'planer+tests.js'}); } catch (e) { console.log('FEHLER beim Laden:', e.message); process.exit(1); }
+
+// Planer zum Ausprobieren (BOOT.probe): ohne Formularvorlage geladen, eigener Speicherschlüssel, keine Anfrage an den Server
+{
+  const src = fs.readFileSync(path.join(ASSETS, 'kursangebot.js'), 'utf8');
+  const cat = JSON.parse(/\/\*JSON\*\/([\s\S]*)\/\*JSON\*\//.exec(src)[1]);
+  const angebot = {faecher: Object.fromEntries(cat.faecher.filter(f => f.id !== 'inf').map(f => [f.id, f.sems])),
+    zusatz: Object.fromEntries(cat.zusatz.map(z => [z.id, z.sems])), sport: cat.sport};
+  const boot = {probe: true, jahrgang: 'Abitur 2028/29', jahrgaenge: ['Abitur 2026/27', 'Abitur 2027/28', 'Abitur 2028/29'],
+    pflicht: [{id: 'de', sems: [1, 2, 3, 4]}, {id: 'ma', sems: [1, 2, 3, 4]}], angebot};
+  const calls = [], stored = {};
+  const doc = stub();
+  const pctx = {...ctx, fetch: (u) => { calls.push(String(u)); return new Promise(() => {}); },
+    localStorage: {getItem: k => (k in stored ? stored[k] : null), setItem: (k, v) => { stored[k] = String(v); }, removeItem: k => { delete stored[k]; }},
+    document: new Proxy(doc, {get: (t, k) => k === 'getElementById' ? (id => id === 'kw-boot' ? {textContent: JSON.stringify(boot)} : stub()) : doc[k]})};
+  pctx.window = pctx; pctx.sessionStorage = pctx.localStorage;
+  vm.createContext(pctx);
+  const PT = `
+  (function(){
+    let failed=0;
+    const check=(name,cond,info)=>{ console.log((cond?'ok    ':'FEHLER')+' '+name+(cond?'':' ['+info+']')); if(!cond) failed++; };
+    check('Probe: Modus erkannt, kein Server-Betrieb', PROBE===true && SERVER===false, PROBE+'/'+SERVER);
+    check('Probe: eigener Speicherschlüssel', STORE_KEY==='kurswahl-probe', STORE_KEY);
+    check('Probe: Jahrgang aus den Startdaten', st.jahrgang==='Abitur 2028/29', st.jahrgang);
+    check('Probe: Kursangebot aus den Startdaten', S.inf.notOffered===true, String(S.inf.notOffered));
+    st.roles.lk1='ma'; update();
+    globalThis.__failed=failed;
+  })();`;
+  const pcode = ['kursangebot.js', 'planer.js'].map(f => fs.readFileSync(path.join(ASSETS, f), 'utf8')).join('\n;\n') + '\n;\n' + PT;
+  try { vm.runInContext(pcode, pctx, {filename: 'planer-probe.js'}); } catch (e) { console.log('FEHLER beim Laden (Probe):', e.message); process.exit(1); }
+  const okStore = typeof stored['kurswahl-probe'] === 'string' && Object.keys(stored).every(k => k === 'kurswahl-probe');
+  console.log((okStore ? 'ok    ' : 'FEHLER') + ' Probe: Stand nur unter kurswahl-probe gespeichert' + (okStore ? '' : ' [' + Object.keys(stored).join(',') + ']'));
+  console.log((calls.length === 0 ? 'ok    ' : 'FEHLER') + ' Probe: keine Anfrage an den Server' + (calls.length ? ' [' + calls.join(',') + ']' : ''));
+  ctx.__failed = (ctx.__failed || 0) + (pctx.__failed || 0) + (okStore ? 0 : 1) + (calls.length ? 1 : 0);
+}
+
 console.log(ctx.__failed ? `\n${ctx.__failed} Fall/Fälle fehlgeschlagen.` : '\nAlle Fälle bestanden.');
 process.exit(ctx.__failed ? 1 : 0);
