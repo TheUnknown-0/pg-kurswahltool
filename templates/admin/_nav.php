@@ -1,6 +1,7 @@
 <?php /** @var string $nav @var list<array{type: string, message: string}> $flashes */
 $items = ['uebersicht' => ['/admin', 'Übersicht'], 'jahrgaenge' => ['/admin/jahrgaenge', 'Jahrgänge'], 'statistik' => ['/admin/statistik', 'Statistik'],
-    'einstellungen' => ['/admin/einstellungen', 'Einstellungen'], 'protokoll' => ['/admin/protokoll', 'Protokoll']]; ?>
+    'einstellungen' => ['/admin/einstellungen', 'Einstellungen'], 'praesentation' => ['/admin/praesentation', 'Präsentation'],
+    'protokoll' => ['/admin/protokoll', 'Protokoll']]; ?>
 <nav class="card adminnav">
   <div class="tabs">
     <?php foreach ($items as $k => [$href, $label]): ?>
