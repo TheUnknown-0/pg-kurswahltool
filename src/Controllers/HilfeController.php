@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Services\AppVersion;
+use App\Services\PublicHeader;
 
 /**
  * Hilfe zur Kurswahl: Leitfaden mit Erklärvideo. Teil des öffentlichen Bereichs (siehe publicGate()).
@@ -19,6 +20,6 @@ final class HilfeController extends Controller
         $html = str_replace('<meta charset="utf-8">', '<meta charset="utf-8">' . "\n" . '<base href="' . e($this->ctx->url('/')) . '">', $html);
         $html = str_replace('<footer>', '<footer>' . "\n    " . '<span>Kurswahl-Planer, Version ' . e(AppVersion::current()) . '</span>', $html);
 
-        return $html;
+        return PublicHeader::inject($this->ctx, $html, 'hilfe');
     }
 }
