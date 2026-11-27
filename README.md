@@ -124,8 +124,13 @@ php bin/worker.php                                     # Hintergrund-Import
 ## Aufbau
 
 - `public/index.php`: Front-Controller; `public/planer.html` + `public/assets/planer.js`: der Planer.
-- `/hilfe`: Hilfe zur Kurswahl mit Erklärvideo, standardmäßig nur nach Anmeldung (unter „Einstellungen“ für alle freigebbar); Seite in `templates/hilfe.html`,
-  Skript und Medien in `public/assets/hilfe/`, Quellen des Videos in `tools/hilfe-video/`.
+- Öffentlicher Bereich (ohne Anmeldung, unter „Einstellungen“ schließbar): Startseite `/` mit Erklärvideo,
+  `/hilfe` (Leitfaden, Seite in `templates/hilfe.html`, Medien in `public/assets/hilfe/`, Quellen des Videos in
+  `tools/hilfe-video/`), `/ausprobieren` (Planer zum Ausprobieren: nur im Browser, ohne Formular und Abgabe),
+  `/kursangebot` (je Jahrgang) und `/termine` (Termine aus den Einstellungen plus Abgabefrist). Oben rechts führt
+  „Anmelden“ zur Anmeldung; die eigene Kurswahl liegt unter `/planer`.
+- `/admin/praesentation`: Präsentation „Auf Kurs zum Abitur“ für Eltern und Schüler, nur für Admins, als PDF druckbar.
+  Quelle in `tools/praesentation/`, nach Änderungen `python tools/praesentation/build.py` (erzeugt `templates/praesentation/`).
 - `src/`: schlankes MVC nach dem Vorbild von *berufsmesse* (`Core/`, `Controllers/`, `Services/`).
 - `src/Services/SchoolPdf.php`: liest Name, Klasse, Jahrgang, IDs und Kreuze aus einer Schul-PDF.
 - `bin/worker.php`: Hintergrund-Import, `bin/migrate.php`: Migrationen (laufen beim Start).

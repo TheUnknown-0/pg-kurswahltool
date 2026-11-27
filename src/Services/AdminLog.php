@@ -29,6 +29,8 @@ final class AdminLog
         'wahl_angesehen' => 'Wahl angesehen',
         'formular' => 'Formular heruntergeladen',
         'eigenes_passwort' => 'Eigenes Passwort geändert',
+        'oeffentlicher_bereich' => 'Öffentlicher Bereich umgestellt',
+        'termine' => 'Termine geändert',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void
