@@ -7,7 +7,7 @@ namespace App\Controllers;
 use App\Core\HttpException;
 use App\Services\AdminLog;
 use App\Services\Deadline;
-use App\Services\HilfeSetting;
+use App\Services\OeffentlicherBereich;
 use App\Services\LoginName;
 use App\Services\PlanerPage;
 use App\Services\SchoolPdfPatcher;
@@ -282,17 +282,17 @@ final class AdminController extends Controller
         return $this->redirect('/admin/einstellungen');
     }
 
-    /** Hilfeseite /hilfe für alle freigeben oder auf angemeldete Konten beschränken. */
-    public function saveHilfe(): string
+    /** Öffentlichen Bereich (Startseite, Leitfaden, Kursangebot, Termine, Planer zum Ausprobieren) öffnen oder schließen. */
+    public function saveOeffentlich(): string
     {
         $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
-        $public = ($_POST['oeffentlich'] ?? '') === '1';
-        (new HilfeSetting($this->ctx->db))->setPublic($public);
-        AdminLog::add($this->ctx, 'hilfe', $public ? 'für alle' : 'nur angemeldet');
-        $this->ctx->session->flash('ok', $public ? 'Die Hilfeseite ist jetzt ohne Anmeldung erreichbar.' : 'Die Hilfeseite ist jetzt nur nach Anmeldung erreichbar.');
+        $open = ($_POST['oeffentlich'] ?? '') === '1';
+        (new OeffentlicherBereich($this->ctx->db))->setOpen($open);
+        AdminLog::add($this->ctx, 'oeffentlicher_bereich', $open ? 'offen' : 'nur angemeldet');
+        $this->ctx->session->flash('ok', $open ? 'Der öffentliche Bereich ist jetzt ohne Anmeldung erreichbar.' : 'Der öffentliche Bereich ist jetzt nur nach Anmeldung erreichbar.');
 
-        return $this->redirect('/admin/einstellungen#hilfe');
+        return $this->redirect('/admin/einstellungen#oeffentlich');
     }
 
     /** Planer mit der Wahl des Schülers, nur lesend. */
@@ -513,7 +513,8 @@ final class AdminController extends Controller
             'flashes' => $this->ctx->session->pullFlashes(),
             'deadline' => (new Deadline($this->ctx->db))->settings(),
             'deadlineModes' => Deadline::MODES,
-            'hilfeOeffentlich' => (new HilfeSetting($this->ctx->db))->isPublic(),
+            'oeffentlich' => (new OeffentlicherBereich($this->ctx->db))->isOpen(),
+            'termine' => (new \App\Services\Termine($this->ctx->db))->all(),
         ]);
     }
 

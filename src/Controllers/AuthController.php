@@ -7,7 +7,7 @@ namespace App\Controllers;
 use App\Core\HttpException;
 use App\Services\AdminLog;
 use App\Services\Deadline;
-use App\Services\HilfeSetting;
+use App\Services\OeffentlicherBereich;
 use App\Services\LoginName;
 use App\Services\LoginThrottle;
 use App\Services\UpdateCheck;
@@ -17,7 +17,7 @@ final class AuthController extends Controller
     public function form(): string
     {
         if ($this->ctx->auth->check()) {
-            return $this->redirect($this->ctx->auth->isAdmin() ? '/admin' : '/');
+            return $this->redirect($this->ctx->auth->isAdmin() ? '/admin' : '/planer');
         }
 
         return $this->page(null, '');
@@ -58,14 +58,14 @@ final class AuthController extends Controller
             (new UpdateCheck($this->ctx->db, $this->ctx->config['update']))->run(UpdateCheck::LOGIN_MIN_AGE);
         }
 
-        return $this->redirect($user['role'] === 'admin' ? '/admin' : '/');
+        return $this->redirect($user['role'] === 'admin' ? '/admin' : '/planer');
     }
 
     private function page(?string $error, string $login): string
     {
         return $this->ctx->view->render('login', [
             'title' => 'Anmelden', 'error' => $error, 'login' => $login,
-            'hilfeOeffentlich' => (new HilfeSetting($this->ctx->db))->isPublic(),
+            'oeffentlich' => (new OeffentlicherBereich($this->ctx->db))->isOpen(),
         ]);
     }
 
