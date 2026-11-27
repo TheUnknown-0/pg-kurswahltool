@@ -309,3 +309,22 @@ body.kw-readonly #modebar{display:none}
 .version{display:inline-block;margin-top:6px;font-size:.8rem;color:var(--ink-3);text-decoration:none}
 a.version{text-decoration:underline dotted;text-underline-offset:3px}
 a.version:hover{color:var(--blue)}
+
+/* ---------- Öffentliche Kopfzeile, Planer zum Ausprobieren, Übernahme ---------- */
+/* Mit der Kopfzeile des öffentlichen Bereichs (has-pub) steht das Logo schon oben */
+body.has-pub header.hero{padding-top:22px}
+body.has-pub .top{margin-bottom:24px}
+body.has-pub .top .logo{display:none}
+body.has-pub .kw-account{margin-top:0}
+@media print{.pub-header{display:none!important}}
+body.kw-probe .no-probe{display:none!important}
+body:not(.kw-probe) .only-probe{display:none!important}
+.kw-probe-text{flex:1 1 260px;margin:0}
+.kw-probe-bar{padding:14px 16px;background:var(--orange-soft);border:1px solid var(--orange-line);border-left-width:5px;font-size:.98rem;color:var(--ink)}
+.kw-probe-bar b{color:var(--orange)}
+.kw-probe-bar .btn{padding:8px 18px;font-size:.95rem;text-decoration:none}
+.kw-takeover{padding:14px 16px;background:var(--blue-soft);border:1px solid var(--blue2);border-left-width:5px;font-size:.98rem;font-weight:650;color:var(--head)}
+.kw-takeover.done{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.namefield select{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;background:#fff}
+.namefield label .only-probe,.namefield label .no-probe{font-weight:400;color:var(--ink-2)}
+.pv-probe{margin:0 0 3mm;padding:1.5mm 3mm;border:.5mm solid #a52424;color:#a52424;font-weight:700;font-size:10pt;text-align:center;letter-spacing:.04em;text-transform:uppercase}
