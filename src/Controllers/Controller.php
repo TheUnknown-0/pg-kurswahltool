@@ -22,6 +22,17 @@ abstract class Controller
         }
     }
 
+    /**
+     * Seiten des öffentlichen Bereichs: offen für alle, solange der Admin ihn nicht geschlossen hat;
+     * geschlossen nur für angemeldete Konten (sonst Umleitung zur Anmeldung über HttpException 401).
+     */
+    protected function publicGate(): void
+    {
+        if (!(new \App\Services\OeffentlicherBereich($this->ctx->db))->isOpen()) {
+            $this->ctx->auth->require();
+        }
+    }
+
     protected function redirect(string $path): string
     {
         header('Location: ' . $this->ctx->url($path), true, 303);

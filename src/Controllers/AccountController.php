@@ -51,7 +51,7 @@ final class AccountController extends Controller
     {
         return $this->ctx->view->render('passwort', [
             'title' => 'Passwort ändern', 'error' => $error, 'minLength' => self::MIN_LENGTH,
-            'back' => $user['role'] === 'admin' ? '/admin' : '/',
+            'back' => $user['role'] === 'admin' ? '/admin' : '/planer',
             'nav' => $user['role'] === 'admin' ? 'passwort' : null,
         ]);
     }

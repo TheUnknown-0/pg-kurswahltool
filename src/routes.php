@@ -3,21 +3,31 @@
 declare(strict_types=1);
 
 use App\Controllers\AccountController;
+use App\Controllers\AdminTermineController;
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\HealthController;
 use App\Controllers\HilfeController;
 use App\Controllers\JahrgaengeController;
+use App\Controllers\KursangebotController;
 use App\Controllers\PlanerController;
+use App\Controllers\PraesentationController;
+use App\Controllers\ProbeController;
+use App\Controllers\StartController;
 use App\Controllers\StatistikController;
+use App\Controllers\TermineController;
 use App\Core\Router;
 
 return static function (Router $r): void {
     $r->get('/healthz', [HealthController::class, 'healthz']);
     $r->get('/readyz', [HealthController::class, 'readyz']);
 
-    // Hilfe zur Kurswahl (Leitfaden und Erklärvideo): nur angemeldet, außer der Admin gibt sie frei
+    // Öffentlicher Bereich: offen, solange der Admin ihn nicht schließt (siehe Controller::publicGate)
+    $r->get('/', [StartController::class, 'index']);
     $r->get('/hilfe', [HilfeController::class, 'index']);
+    $r->get('/ausprobieren', [ProbeController::class, 'index']);
+    $r->get('/kursangebot', [KursangebotController::class, 'index']);
+    $r->get('/termine', [TermineController::class, 'index']);
 
     $r->get('/login', [AuthController::class, 'form']);
     $r->post('/login', [AuthController::class, 'login']);
@@ -26,7 +36,7 @@ return static function (Router $r): void {
     $r->post('/passwort', [AccountController::class, 'savePassword']);
 
     // Schüler
-    $r->get('/', [PlanerController::class, 'index']);
+    $r->get('/planer', [PlanerController::class, 'index']);
     $r->get('/api/pdf', [PlanerController::class, 'pdf']);
     $r->post('/api/state', [PlanerController::class, 'saveState']);
     $r->post('/api/submit', [PlanerController::class, 'submit']);
@@ -43,7 +53,10 @@ return static function (Router $r): void {
     $r->post('/admin/pdfs/{id}/delete', [AdminController::class, 'deletePdf']);
     $r->get('/admin/pdfs/{id}', [AdminController::class, 'downloadPdf']);
     $r->post('/admin/settings', [AdminController::class, 'saveSettings']);
-    $r->post('/admin/settings/hilfe', [AdminController::class, 'saveHilfe']);
+    $r->post('/admin/settings/oeffentlich', [AdminController::class, 'saveOeffentlich']);
+    $r->post('/admin/termine', [AdminTermineController::class, 'save']);
+    $r->get('/admin/praesentation', [PraesentationController::class, 'index']);
+    $r->get('/admin/praesentation/{datei}', [PraesentationController::class, 'asset']);
     $r->get('/admin/jahrgaenge', [JahrgaengeController::class, 'index']);
     $r->post('/admin/jahrgaenge/pflicht', [JahrgaengeController::class, 'savePflicht']);
     $r->post('/admin/jahrgaenge/angebot', [JahrgaengeController::class, 'saveAngebot']);

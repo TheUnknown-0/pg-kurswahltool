@@ -1,0 +1,27 @@
+/* Öffentlicher Bereich: Kopfzeile und Grundgerüst (Farben wie assets/app.css und der Planer).
+   Eingebunden von Startseite, Kursangebot, Termine, Leitfaden (/hilfe) und dem Planer zum Ausprobieren. */
+:root{
+  color-scheme:light;
+  --pub-blue:#153d6f; --pub-blue2:#235a96; --pub-head:#142f50; --pub-bg:#f1f4f8;
+  --pub-ink:#1c2733; --pub-ink-2:#5d6877; --pub-line:#d7dee8;
+}
+.pub-header{position:sticky;top:0;z-index:50;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--pub-line);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.pub-header-in{max-width:1150px;margin:0 auto;display:flex;align-items:center;gap:18px;
+  padding:10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px))}
+.pub-brand{display:flex;align-items:center;gap:10px;color:var(--pub-head);text-decoration:none;flex:none}
+.pub-logo{height:36px;width:auto}
+.pub-brand span{display:flex;flex-direction:column;line-height:1.15}
+.pub-brand small{color:var(--pub-ink-2);font-size:.75rem}
+.pub-nav{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.pub-nav a{color:var(--pub-ink);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:.93rem;font-weight:600}
+.pub-nav a:hover{background:#e7eff8}
+.pub-nav a.on{background:var(--pub-blue);color:#fff}
+.pub-login{margin-left:auto;flex:none;background:var(--pub-blue);color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px}
+.pub-login:hover{background:var(--pub-blue2)}
+@media (max-width:760px){
+  .pub-header-in{flex-wrap:wrap}
+  .pub-nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}
+  .pub-nav a{white-space:nowrap}
+}
+body.pub{margin:0;background:var(--pub-bg);color:var(--pub-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pub-footer{max-width:1150px;margin:40px auto 0;padding:24px 16px 48px;color:var(--pub-ink-2);font-size:.85rem}

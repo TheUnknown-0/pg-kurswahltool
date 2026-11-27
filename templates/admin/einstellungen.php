@@ -22,16 +22,18 @@
     </form>
   </section>
 
-  <section class="card" id="hilfe">
-    <h2>Hilfeseite</h2>
-    <p class="muted small">Die <a href="<?= e($ctx->url('/hilfe')) ?>">Hilfe zur Kurswahl</a> mit Erklärvideo ist
-      <b><?= $hilfeOeffentlich ? 'für alle erreichbar' : 'nur nach Anmeldung erreichbar' ?></b>.
-      Freigegeben steht der Link auch auf der Anmeldeseite.</p>
-    <form method="post" action="<?= e($ctx->url('/admin/settings/hilfe')) ?>" class="narrow">
+  <section class="card" id="oeffentlich">
+    <h2>Öffentlicher Bereich</h2>
+    <p class="muted small">Die <a href="<?= e($ctx->url('/')) ?>">Startseite</a> mit Erklärvideo, Leitfaden, Kursangebot, Terminen und dem Planer zum Ausprobieren ist
+      <b><?= $oeffentlich ? 'für alle erreichbar' : 'nur nach Anmeldung erreichbar' ?></b>.
+      Geschlossen landen Besucher direkt auf der Anmeldung.</p>
+    <form method="post" action="<?= e($ctx->url('/admin/settings/oeffentlich')) ?>" class="narrow">
       <?= $csrf->field() ?>
-      <input type="hidden" name="oeffentlich" value="<?= $hilfeOeffentlich ? '0' : '1' ?>">
-      <p><button class="btn primary" type="submit"><?= $hilfeOeffentlich ? 'Nur für angemeldete Konten' : 'Für alle freigeben (ohne Anmeldung)' ?></button></p>
+      <input type="hidden" name="oeffentlich" value="<?= $oeffentlich ? '0' : '1' ?>">
+      <p><button class="btn primary" type="submit"><?= $oeffentlich ? 'Nur für angemeldete Konten' : 'Für alle öffnen (ohne Anmeldung)' ?></button></p>
     </form>
   </section>
+
+  <!--TERMINE-ADMIN: hier baut der Admin-Agent den Abschnitt „Termine“ ein-->
 
 </main>
