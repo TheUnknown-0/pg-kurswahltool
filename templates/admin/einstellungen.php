@@ -34,6 +34,27 @@
     </form>
   </section>
 
-  <!--TERMINE-ADMIN: hier baut der Admin-Agent den Abschnitt „Termine“ ein-->
+  <section class="card" id="termine">
+    <h2>Termine</h2>
+    <p class="muted small">Termine zur Kurswahl für die öffentliche Terminliste und die Präsentation (z. B. Elternabend, Beratung).
+      Die <a href="#frist">Abgabefrist</a> von oben erscheint dort automatisch mit, sie muss hier nicht eingetragen werden.
+      Die Uhrzeit ist freiwillig. Zum Löschen Datum oder Text leeren. Beim Speichern wird nach Datum sortiert.</p>
+    <form method="post" action="<?= e($ctx->url('/admin/termine')) ?>">
+      <?= $csrf->field() ?>
+      <div class="tablewrap"><table class="termine-edit">
+        <tr><th>Datum</th><th>Uhrzeit</th><th>Text</th></tr>
+        <?php $rows = array_merge($termine ?? [], array_fill(0, 4, ['datum' => '', 'zeit' => '', 'text' => '']));
+        foreach ($rows as $i => $t): ?>
+        <tr>
+          <td><input type="date" name="datum[]" value="<?= e($t['datum']) ?>" aria-label="Datum, Zeile <?= $i + 1 ?>"></td>
+          <td><input type="time" name="zeit[]" value="<?= e($t['zeit']) ?>" aria-label="Uhrzeit, Zeile <?= $i + 1 ?>"></td>
+          <td><input type="text" name="text[]" value="<?= e($t['text']) ?>" maxlength="200" aria-label="Text, Zeile <?= $i + 1 ?>"></td>
+        </tr>
+        <?php endforeach; ?>
+      </table></div>
+      <p><button class="btn primary" type="submit">Termine speichern</button>
+        <span class="muted small">Weitere leere Zeilen erscheinen nach dem Speichern.</span></p>
+    </form>
+  </section>
 
 </main>
