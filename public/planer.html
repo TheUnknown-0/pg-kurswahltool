@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kurswahl-Planer – Qualifikationsphase Paulsen-Gymnasium</title>
+<link rel="stylesheet" href="assets/public.css">
 <link rel="stylesheet" href="assets/planer.css">
 </head>
 <body>
+<!--PUBLIC-HEADER-->
 
 <header class="hero">
   <div class="wrap">
@@ -23,16 +25,18 @@
         <h2>Plane deine Kurse bis zum Abitur</h2>
         <p>Wähle Leistungskurse und Prüfungsfächer, setze deine Kreuze in Halbjahresblöcken und sieh sofort, ob deine Wahl den Vorgaben der VO-GO entspricht.</p>
         <div class="namefield">
-          <label for="name">Name (für Formular und Ausdruck)</label>
+          <label for="name">Name <span class="only-probe">(freiwillig, nur für den Ausdruck)</span><span class="no-probe">(für Formular und Ausdruck)</span></label>
           <input id="name" placeholder="Vorname Nachname" autocomplete="name">
-          <label for="klasse" style="margin-top:12px">Klasse</label>
+          <label for="klasse" style="margin-top:12px">Klasse <span class="only-probe">(freiwillig)</span></label>
           <input id="klasse" placeholder="z. B. Q1_Ws" maxlength="20">
-          <label for="jahrgang" style="margin-top:12px">Jahrgang (für das Kurswahlformular)</label>
+          <label for="jahrgang" style="margin-top:12px">Jahrgang <span class="no-probe">(für das Kurswahlformular)</span></label>
           <input id="jahrgang" list="jahrgang-list" placeholder="z. B. Abitur 2026/27" maxlength="30">
           <datalist id="jahrgang-list"></datalist>
-          <label for="schuelerid" style="margin-top:12px">Schüler-ID (für das Kurswahlformular)</label>
-          <input id="schuelerid" inputmode="numeric" maxlength="10" placeholder="nur Ziffern" autocomplete="off">
-          <small class="field-hint">Steht unsichtbar in deiner Kurswahl-PDF der Schule. Die Schule ordnet das Formular damit dir zu.</small>
+          <div class="no-probe">
+            <label for="schuelerid" style="margin-top:12px">Schüler-ID (für das Kurswahlformular)</label>
+            <input id="schuelerid" inputmode="numeric" maxlength="10" placeholder="nur Ziffern" autocomplete="off">
+            <small class="field-hint">Steht unsichtbar in deiner Kurswahl-PDF der Schule. Die Schule ordnet das Formular damit dir zu.</small>
+          </div>
         </div>
       </div>
       <aside class="hero-panel">
@@ -160,7 +164,7 @@
     <div class="stats" id="stats"></div>
     <div id="checklist"></div>
     <div class="actions">
-      <button class="btn primary" type="button" id="fillform">Kurswahlformular erstellen (PDF)</button>
+      <button class="btn primary no-probe" type="button" id="fillform">Kurswahlformular erstellen (PDF)</button>
       <button class="btn" type="button" id="print">Übersichtsplan drucken</button>
       <button class="btn" type="button" id="export">Als Datei sichern</button>
       <button class="btn" type="button" id="import">Datei laden</button>
@@ -169,7 +173,8 @@
       <button class="btn danger" type="button" id="reset">Alles zurücksetzen</button>
     </div>
     <p class="io-msg" id="io-msg" role="status" hidden></p>
-    <p class="note"><b>Kurswahlformular erstellen:</b> Liegt deine Kurswahl-PDF der Schule vor, setzt der Planer darin nur deine Kreuze – alles andere bleibt genau wie von der Schule. Sonst erzeugt er das Formular selbst mit deinem Jahrgang, Namen, deiner Klasse und Schüler-ID; kommen in deinem Namen Buchstaben vor, die im Schulformular sonst nicht auftauchen, braucht er dafür die Originalschrift deines Rechners (Chrome oder Edge unter Windows). Drucke die PDF in Originalgröße (100 %) aus und gib sie ab.</p>
+    <p class="note only-probe"><b>Kurswahlformular und Abgabe:</b> Das Kurswahlformular der Schule erstellst du und deine Wahl gibst du ab, nachdem du dich angemeldet hast. Deine Planung von hier kannst du dann übernehmen, wenn du denselben Browser benutzt, oder du sicherst sie als Datei und lädst sie nach der Anmeldung wieder.</p>
+    <p class="note no-probe"><b>Kurswahlformular erstellen:</b> Liegt deine Kurswahl-PDF der Schule vor, setzt der Planer darin nur deine Kreuze – alles andere bleibt genau wie von der Schule. Sonst erzeugt er das Formular selbst mit deinem Jahrgang, Namen, deiner Klasse und Schüler-ID; kommen in deinem Namen Buchstaben vor, die im Schulformular sonst nicht auftauchen, braucht er dafür die Originalschrift deines Rechners (Chrome oder Edge unter Windows). Drucke die PDF in Originalgröße (100 %) aus und gib sie ab.</p>
     <p class="note">Du kannst deine Wahl als Datei sichern und später auf einem anderen Gerät wieder laden, zum Beispiel für das Gespräch mit dem Päko.</p>
     <p class="note">Dieser Planer ersetzt nicht die Beratung durch den Pädagogischen Koordinator und nicht den offiziellen digitalen Kurswahlbogen im Lernraum. Grundlage: Kursangebot 19.11.2025, Sportangebot 10.12.2025, VO-GO §§ 23, 25, 26, AV Prüfungen Anlage 6a.</p>
   </div>
