@@ -4,6 +4,16 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.0 – 2026-11-27
+
+- Öffentliche Startseite statt direkter Anmeldung: Erklärvideo, Einstieg, Kacheln zu Leitfaden, Planer zum Ausprobieren, Kursangebot und Terminen, „So läuft die Kurswahl“ und die nächsten Termine. Oben rechts führt „Anmelden“ zur Anmeldung, angemeldet „Meine Kurswahl“ bzw. „Admin“.
+- Die eigene Kurswahl liegt jetzt unter `/planer`.
+- Planer zum Ausprobieren (`/ausprobieren`) ohne Anmeldung: alle Regeln, Assistent und Übersichtsplan, aber kein Kurswahlformular und keine Abgabe; die Planung bleibt nur im Browser. Nach der Anmeldung bietet der Planer an, sie zu übernehmen.
+- Öffentliches Kursangebot je Abiturjahrgang (`/kursangebot`) und Terminseite (`/termine`).
+- Termine pflegen unter „Einstellungen“; die Abgabefrist erscheint automatisch mit.
+- Der Schalter aus 1.2.0 gilt jetzt für den ganzen öffentlichen Bereich und steht standardmäßig auf offen. Geschlossen landen Besucher wie früher direkt auf der Anmeldung.
+- Präsentation „Auf Kurs zum Abitur“ im Admin-Bereich (Reiter „Präsentation“), mit Fassungen für Eltern und Schüler, Referentenansicht und Druck als PDF (eine Folie je A4-Seite quer). Planer-Adresse und Termine kommen vom Server, QR-Codes ohne fremde Bibliothek.
+
 ## 1.2.0 – 2026-11-14
 
 - Hilfeseite `/hilfe` ist standardmäßig nur nach Anmeldung erreichbar. Unter „Einstellungen“ kann der Admin sie für alle freigeben; dann steht der Link auch wieder auf der Anmeldeseite. Jede Umstellung steht im Protokoll.
