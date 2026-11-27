@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hilfe zur Kurswahl – Kurswahl-Planer</title>
+<link rel="stylesheet" href="assets/public.css">
 <style>
 /* Layout: im Design des Kurswahl-Planers (helle Fläche, weiße Karten mit weichem Schatten, Navy als Leitfarbe).
    Bewusst nur hell wie das Tool selbst. Leitmotiv: Fächer als Linien über die Halbjahre Q1 bis Q4. */
@@ -25,12 +26,12 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 72px}
+  margin:0;padding-block:0 72px}
 h1,h2,h3{color:var(--head);line-height:1.2;margin:0;text-wrap:balance}
 p{margin:0}
 a{color:var(--blue)}
 :focus-visible{outline:3px solid #2b70b96b;outline-offset:2px;border-radius:4px}
-.wrap{max-width:1050px;margin:0 auto}
+.wrap{max-width:1082px;margin:0 auto;padding-inline:max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px))}
 .eyebrow{display:inline-block;color:var(--blue2);font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 
 /* Rollen-Chip wie im Planer */
@@ -80,7 +81,7 @@ a{color:var(--blue)}
 
 /* ---------- Blöcke wie im Planer ---------- */
 main{margin-top:clamp(28px,5vw,44px);display:grid;gap:clamp(22px,3vw,32px)}
-section.block{background:var(--paper);border-radius:12px;box-shadow:var(--shadow);scroll-margin-top:16px}
+section.block{background:var(--paper);border-radius:12px;box-shadow:var(--shadow);scroll-margin-top:110px}
 .block-head{padding:clamp(24px,4vw,36px) clamp(20px,4vw,38px) 8px}
 .num{display:grid;place-items:center;width:42px;height:42px;margin-bottom:16px;border-radius:50%;background:var(--blue-tint);color:var(--blue);font-weight:850;font-size:.95rem}
 .block-head h2{font-size:1.3rem;margin-bottom:8px}
@@ -267,6 +268,7 @@ footer{margin-top:36px;color:var(--ink-3);font-size:.88rem;display:grid;gap:6px;
 </style>
 </head>
 <body>
+<!--PUBLIC-HEADER-->
 
 <div class="wrap">
   <div class="top">
@@ -274,7 +276,7 @@ footer{margin-top:36px;color:var(--ink-3);font-size:.88rem;display:grid;gap:6px;
       <h1>Hilfe zur Kurswahl</h1>
       <p class="subtitle">Qualifikationsphase am Paulsen-Gymnasium Berlin</p>
     </div>
-    <a class="tag back" href="./">← Zum Kurswahl-Planer</a>
+    <a class="tag back" href="./">← Zur Startseite</a>
   </div>
 
   <header class="card hero-card">
