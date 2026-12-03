@@ -1,5 +1,13 @@
 Options -Indexes
 
+# CSS und JavaScript bei jedem Aufruf kurz nachfragen (ETag, sonst 304): Nach einem Update bekommen alle sofort
+# die neuen Dateien und nie eine alte CSS zu einer neuen Seite. Bilder und das Video bleiben normal zwischengespeichert.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|wasm)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
