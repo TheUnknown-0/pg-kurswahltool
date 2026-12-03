@@ -219,3 +219,11 @@ body.pub :focus-visible{outline:3px solid #2b70b96b;outline-offset:2px;border-ra
 .tm-line li.past .pub-badge:not(.past){background:var(--pub-line-strong)}
 
 @media (prefers-reduced-motion: reduce){.st-tile{transition:none}}
+
+/* Handy: Kopfzeile scrollt mit (kein Platzverlust auf langen Seiten wie dem Planer) und die
+   Navigation bricht in zwei Zeilen um, damit alle Bereiche sichtbar sind */
+@media (max-width:760px){
+  .pub-header{position:static;backdrop-filter:none;background:#fff}
+  .pub-nav{flex-wrap:wrap;overflow-x:visible;margin-inline:-6px;row-gap:2px}
+  .pub-nav a{padding:6px 9px}
+}

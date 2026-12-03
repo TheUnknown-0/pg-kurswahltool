@@ -4,6 +4,14 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.1 – 2026-12-03
+
+- Handy: Die Kopfzeile des öffentlichen Bereichs scrollt mit und die Navigation bricht um, statt Kursangebot und Termine abzuschneiden.
+- Handy: Die Zählerleiste im Planer ist einzeilig (Kurse, JWS, Einbringen), die Rollen-Knöpfe 1. LK bis 5. PK sind auf Touch-Geräten größer.
+- Präsentation: Im Vortragsmodus auf schmalen Bildschirmen lässt der Angaben-Bereich der Folie genug Platz.
+- CSS und JavaScript werden bei jedem Aufruf kurz beim Server nachgefragt (no-cache mit ETag). Nach einem Update bekommt so niemand mehr eine alte CSS zu einer neuen Seite.
+- Leitfaden: Videolänge 5:52 statt 5:15.
+
 ## 1.3.0 – 2026-11-27
 
 - Öffentliche Startseite statt direkter Anmeldung: Erklärvideo, Einstieg, Kacheln zu Leitfaden, Planer zum Ausprobieren, Kursangebot und Terminen, „So läuft die Kurswahl“ und die nächsten Termine. Oben rechts führt „Anmelden“ zur Anmeldung, angemeldet „Meine Kurswahl“ bzw. „Admin“.
