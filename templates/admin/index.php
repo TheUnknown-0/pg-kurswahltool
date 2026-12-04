@@ -111,8 +111,8 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
 
   <section class="card" id="schueler">
     <h2>Schüler</h2>
-    <form method="get" action="<?= e($ctx->url('/admin')) ?>" class="filters">
-      <input type="search" name="q" value="<?= e($q) ?>" placeholder="Login oder Name suchen">
+    <form method="get" action="<?= e($ctx->url('/admin')) ?>" class="filters" id="live-search">
+      <input type="search" name="q" value="<?= e($q) ?>" placeholder="Login oder Name suchen" aria-label="Login oder Name suchen" autocomplete="off" spellcheck="false" aria-controls="schueler-liste">
       <select name="filter">
         <option value="">alle</option>
         <option value="ohne-pdf" <?= $filter === 'ohne-pdf' ? 'selected' : '' ?>>ohne Schul-PDF</option>
@@ -122,7 +122,9 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
         <option value="fehler" <?= $filter === 'fehler' ? 'selected' : '' ?>>Wahl mit Fehlern</option>
       </select>
       <button class="btn sm" type="submit">Filtern</button>
+      <span class="muted small" id="live-status" aria-live="polite"></span>
     </form>
+    <div id="schueler-liste">
     <div class="tablewrap"><table class="cards">
       <tr><th>Login</th><th>Name (PDF)</th><th>Klasse</th><th>Schul-PDF</th><th>Wahl</th><th>Export</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr>
       <?php foreach ($students as $s): ?>
@@ -180,6 +182,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       <?php if ($page < $pages): ?><a class="btn sm" href="<?= e($link($page + 1)) ?>">weiter »</a><?php endif; ?>
     </nav>
     <?php endif; ?>
+    </div>
   </section>
 
   <section class="card">

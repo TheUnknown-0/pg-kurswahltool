@@ -3,8 +3,10 @@ document.querySelectorAll('img[data-hide-on-error]').forEach(img => {
   img.addEventListener('error', () => img.remove());
   if (img.complete && !img.naturalWidth) img.remove();
 });
-document.querySelectorAll('form[data-confirm]').forEach(f => {
-  f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+// Rückfrage vor dem Löschen; an document gehängt, damit es auch für nachgeladene Zeilen (Live-Suche) gilt
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (f instanceof HTMLFormElement && f.dataset.confirm && !confirm(f.dataset.confirm)) e.preventDefault();
 });
 
 (() => {
@@ -77,4 +79,43 @@ document.querySelectorAll('.pbox').forEach(cb => {
   const close = () => { box.classList.add('weg'); setTimeout(() => box.remove(), 400); };
   box.addEventListener('click', close);
   setTimeout(close, flashes.some(m => m.classList.contains('error')) ? 9000 : 4000);
+})();
+
+// Live-Suche in der Schülerliste: beim Tippen (kurz verzögert) und beim Ändern des Filters die Liste neu laden.
+// Nur der Listenbereich wird ausgetauscht, das Suchfeld behält Fokus und Cursor. Ohne JavaScript bleibt „Filtern“.
+(() => {
+  const form = document.getElementById('live-search');
+  const list = document.getElementById('schueler-liste');
+  if (!form || !list) return;
+  const status = document.getElementById('live-status');
+  form.querySelector('button[type="submit"]').hidden = true;
+  let timer = null, ctrl = null, last = new URLSearchParams(new FormData(form)).toString();
+  const load = async () => {
+    const params = new URLSearchParams(new FormData(form));
+    [...params.keys()].forEach(k => { if (!params.get(k)) params.delete(k); });
+    const qs = params.toString();
+    if (qs === last) return;
+    last = qs;
+    if (ctrl) ctrl.abort();
+    ctrl = new AbortController();
+    status.textContent = 'sucht …';
+    try {
+      const url = form.action + (qs ? '?' + qs : '');
+      const r = await fetch(url, {credentials: 'same-origin', signal: ctrl.signal, headers: {Accept: 'text/html'}});
+      if (!r.ok) throw new Error(String(r.status));
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      const neu = doc.getElementById('schueler-liste');
+      if (!neu) throw new Error('Liste fehlt');
+      document.getElementById('schueler-liste').replaceWith(neu);
+      // Verweise in den neuen Zeilen gelten wieder für diese Ansicht
+      history.replaceState(null, '', url + '#schueler');
+      const n = neu.querySelectorAll('table tr').length - 1 - (neu.querySelector('td[colspan]') ? 1 : 0);
+      status.textContent = n > 0 ? '' : 'keine Treffer';
+    } catch (e) {
+      if (e.name !== 'AbortError') { status.textContent = 'Suche fehlgeschlagen, mit Enter erneut versuchen'; last = null; }
+    }
+  };
+  form.addEventListener('input', e => { if (e.target.name === 'q') { clearTimeout(timer); timer = setTimeout(load, 250); } });
+  form.addEventListener('change', e => { if (e.target.name === 'filter') { clearTimeout(timer); load(); } });
+  form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); last = null; load(); });
 })();

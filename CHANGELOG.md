@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.6 – 2026-12-04
+
+- Admin-Schülerliste: Live-Suche. Die Liste filtert beim Tippen (Login oder Name) und sofort beim Wechsel des Filters, ohne Neuladen der Seite. Die Adresse merkt sich Suche und Filter, sodass Speichern und Zurück dieselbe Ansicht zeigen.
+
 ## 1.3.5 – 2026-12-04
 
 - Admin-Bereich: Nach dem Speichern (Passwort setzen, zuordnen, Einstellungen, Termine usw.) bleibt die Seite an derselben Stelle, statt nach oben zu springen. Seite, Suche und Filter der Schülerliste bleiben erhalten, die Rückmeldung erscheint kurz unten rechts.
