@@ -4,6 +4,11 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.3 – 2026-12-04
+
+- Admin-Übersicht deutlich schneller bei vielen Schülerkonten: Die Schülerliste ist in Seiten zu je 100 Konten aufgeteilt (Suche und Filter bleiben beim Blättern erhalten).
+- „PDFs ohne Konto“: Zuordnen per Login-Feld mit Vorschlagsliste statt einer Auswahlliste mit allen Konten in jeder Zeile. Bei 450 Konten und 80 offenen PDFs war die Seite vorher 2,4 MB groß (36 000 Listeneinträge), jetzt rund 300 KB.
+
 ## 1.3.2 – 2026-12-04
 
 - Präsentation nach Rückmeldung aus dem Kollegium überarbeitet:

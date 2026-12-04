@@ -2,6 +2,7 @@
 /**
  * @var array $stats @var list<array> $students @var list<array> $unassigned @var list<array> $studentOptions
  * @var list<array> $log @var list<array> $flashes @var string $q @var string $filter
+ * @var int $total @var int $page @var int $pages
  */
 $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) : '–';
 ?>
@@ -92,10 +93,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
         <td>
           <form method="post" action="<?= e($ctx->url('/admin/pdfs/' . $p['id'] . '/assign')) ?>" class="inline">
             <?= $csrf->field() ?>
-            <select name="user_id" required>
-              <option value="">Konto wählen …</option>
-              <?php foreach ($studentOptions as $o): ?><option value="<?= (int) $o['id'] ?>"><?= e($o['login']) ?></option><?php endforeach; ?>
-            </select>
+            <input type="text" name="login" list="student-logins" placeholder="Login eingeben …" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Login des Kontos">
             <button class="btn sm" type="submit">Zuordnen</button>
           </form>
         </td>
@@ -107,10 +105,11 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       </tr>
       <?php endforeach; ?>
     </table></div>
+    <datalist id="student-logins"><?php foreach ($studentOptions as $o): ?><option value="<?= e($o['login']) ?>"><?php endforeach; ?></datalist>
   </section>
   <?php endif; ?>
 
-  <section class="card">
+  <section class="card" id="schueler">
     <h2>Schüler</h2>
     <form method="get" action="<?= e($ctx->url('/admin')) ?>" class="filters">
       <input type="search" name="q" value="<?= e($q) ?>" placeholder="Login oder Name suchen">
@@ -170,7 +169,17 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       <?php endforeach; ?>
       <?php if (!$students): ?><tr><td colspan="8" class="muted">Keine Konten gefunden.</td></tr><?php endif; ?>
     </table></div>
-    <?php if (count($students) === 500): ?><p class="muted small">Es werden höchstens 500 Konten angezeigt – nutze die Suche.</p><?php endif; ?>
+    <?php if ($pages > 1):
+      $link = static fn (int $n): string => $ctx->url('/admin?' . http_build_query(array_filter(['q' => $q, 'filter' => $filter, 'seite' => $n > 1 ? $n : null]))) . '#schueler'; ?>
+    <nav class="pager" aria-label="Seiten der Schülerliste">
+      <span class="muted small"><?= $total ?> Konten, Seite <?= $page ?> von <?= $pages ?></span>
+      <?php if ($page > 1): ?><a class="btn sm" href="<?= e($link($page - 1)) ?>">« zurück</a><?php endif; ?>
+      <?php for ($n = 1; $n <= $pages; $n++): ?>
+        <?php if ($n === $page): ?><b class="btn sm" aria-current="page"><?= $n ?></b><?php else: ?><a class="btn sm" href="<?= e($link($n)) ?>"><?= $n ?></a><?php endif; ?>
+      <?php endfor; ?>
+      <?php if ($page < $pages): ?><a class="btn sm" href="<?= e($link($page + 1)) ?>">weiter »</a><?php endif; ?>
+    </nav>
+    <?php endif; ?>
   </section>
 
   <section class="card">
