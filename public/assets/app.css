@@ -123,3 +123,22 @@ dialog.changelog::backdrop{background:#0e315b66}
 .pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .pager span{margin-right:6px}
 .pager b.btn{background:var(--blue);color:#fff;border-color:transparent}
+
+/* Lange Dateinamen ohne Leerzeichen (10B_Kurswahl_Abitur_…pdf) dürfen umbrechen, statt die Tabelle zu verbreitern */
+td.file{overflow-wrap:anywhere;min-width:12ch}
+/* Schmale Ansicht (starker Browser-Zoom, kleines Fenster): Tabellenzeilen als Karten statt seitlich zu scrollen */
+@media (max-width:860px){
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:auto}
+  table.cards tr:first-child:has(th){display:none}
+  table.cards tr{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:10px;background:var(--paper)}
+  table.cards td{position:relative;border-bottom:1px solid var(--line);padding:7px 0 7px calc(min(11em,34%) + 10px);overflow-wrap:anywhere;min-height:2.4em}
+  table.cards td:last-child{border-bottom:0}
+  table.cards td::before{content:attr(data-label);position:absolute;left:0;top:7px;width:min(11em,34%);color:var(--ink-2);font-weight:650}
+  table.cards td[data-label=""],table.cards td[colspan]{padding-left:0;min-height:0}
+  table.cards td[data-label=""]::before{content:none}
+  table.cards td[colspan]::before{content:none}
+  table.cards td.nowrap{white-space:normal}
+  table.cards td .btn{margin:2px 0}
+  table.cards .inline{flex-wrap:wrap}
+  table.cards .inline input{flex:1 1 9em;min-width:0}
+}
