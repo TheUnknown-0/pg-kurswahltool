@@ -67,9 +67,8 @@ auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wand
 |---|---|---|
 | `DB_PASS` / `DB_ROOT_PASS` | *(leer)* | **Pflicht** |
 | `ADMIN_LOGIN` / `ADMIN_PASSWORD` | `admin` / *(leer)* | Admin-Konto, wird beim ersten Start angelegt (Passwort ≥ 10 Zeichen). Neu setzen: `docker compose exec app php bin/create-admin.php --reset` |
-| `APP_PORT` | `9020` | Host-Port |
-| `APP_BIND` | `0.0.0.0` | `127.0.0.1`, wenn nur ein Reverse-Proxy auf demselben Server zugreift |
-| `PMA_BIND` / `PMA_PORT` | `127.0.0.1` / `8091` | phpMyAdmin; `PMA_BIND=0.0.0.0` macht ihn im Netz erreichbar |
+| `APP_PORT` | `9020` | Host-Port; `127.0.0.1:9020`, wenn nur ein Reverse-Proxy auf demselben Server zugreift |
+| `PMA_PORT` | `127.0.0.1:8091` | phpMyAdmin; nur die Portnummer (`8091`) macht ihn im Netz erreichbar |
 | `BASE_URL` | `/` | Basis-Pfad bei Betrieb im Unterverzeichnis |
 | `IMPORT_PATH` | `./import` | Import-Ordner auf dem Host |
 | `IMPORT_INTERVAL` | `15` | Sekunden zwischen zwei Durchläufen des Workers |
