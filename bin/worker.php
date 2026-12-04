@@ -12,6 +12,7 @@ declare(strict_types=1);
  * Aufruf: php bin/worker.php [--once]
  */
 
+use App\Services\Loeschfristen;
 use App\Services\PdfImporter;
 use App\Services\UpdateCheck;
 
@@ -52,7 +53,13 @@ do {
             "INSERT INTO settings (name, value) VALUES ('worker_heartbeat', ?) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = CURRENT_TIMESTAMP",
             [date('c')],
         );
-        // Einmal täglich nach Updates sehen (zusätzlich bei jeder Admin-Anmeldung)
+        // Einmal täglich alte Protokolle und Import-Dateien löschen
+        $fristen = new Loeschfristen($db, $config['retention'], $folder);
+        if ($fristen->due()) {
+            $n = $fristen->run();
+            $say("Löschfristen: {$n['import_log']} Import- und {$n['admin_log']} Admin-Protokolleinträge, {$n['dateien']} alte Import-Dateien gelöscht.");
+        }
+        // Einmal täglich nach Updates sehen (zusätzlich per Knopf im Admin-Bereich)
         $updates = new UpdateCheck($db, $config['update']);
         if ($updates->due()) {
             $u = $updates->run();

@@ -128,7 +128,8 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
   <section class="card danger-zone" id="loeschen">
     <h2>Jahrgang löschen</h2>
     <p class="small">Löscht endgültig alle Daten von <b><?= e($selected) ?></b>: die Konten der Schüler, deren Schul-PDF diesen Jahrgang trägt,
-      mit ihren gespeicherten Wahlen, alle PDFs des Jahrgangs und seine Pflichtkurse und sein Kursangebot.
+      mit ihren gespeicherten Wahlen, alle PDFs des Jahrgangs mit ihren Einträgen im Import-Protokoll, seine Pflichtkurse und sein Kursangebot.
+      Das Admin-Protokoll und Datenbanksicherungen laufen nach ihren Fristen ab (siehe Datenschutz).
       Schüler ohne Schul-PDF sind keinem Jahrgang zugeordnet und bleiben erhalten. Vorher am besten exportieren.</p>
     <?php if ($counts !== null): ?>
       <p class="small">Betroffen: <?= $counts['students'] ?> Konten, <?= $counts['pdfs'] ?> PDFs, <?= $counts['saved'] ?> gespeicherte Wahlen.</p>

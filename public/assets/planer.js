@@ -185,7 +185,21 @@ function buildSummary(){
 
 /* ---- Speichern auf dem Server ---- */
 let srvVersion = SERVER ? BOOT.version : 0, saveTimer=null, saving=false, saveAgain=false, dirty=false;
-function scheduleServerSave(){ dirty=true; setSync('pending'); clearTimeout(saveTimer); saveTimer=setTimeout(serverSave, 800); }
+// Entwurf im Browser: Geht das Speichern schief (abgemeldet, Server neu gestartet, offline), überlebt die letzte
+// Änderung ein Neuladen oder die erneute Anmeldung. Nach erfolgreichem Speichern wird er gelöscht.
+const DRAFT_KEY = SERVER ? 'kurswahl-entwurf:'+BOOT.login : null;
+const writeDraft = () => { if(DRAFT_KEY && !BOOT.adminView) lsSet(DRAFT_KEY, JSON.stringify({base:srvVersion, t:Date.now(), state:st})); };
+const dropDraft = () => { if(DRAFT_KEY) lsDel(DRAFT_KEY); };
+function readDraft(){
+  if(!DRAFT_KEY || BOOT.adminView) return null;
+  try{
+    const d=JSON.parse(lsGet(DRAFT_KEY)||'null');
+    // Nur übernehmen, wenn der Server-Stand seitdem nicht geändert wurde (sonst gilt der neuere Server-Stand)
+    if(d && d.state && d.base===BOOT.version && Date.now()-d.t < 14*864e5) return d;
+  }catch(e){}
+  dropDraft(); return null;
+}
+function scheduleServerSave(){ dirty=true; writeDraft(); setSync('pending'); clearTimeout(saveTimer); saveTimer=setTimeout(serverSave, 800); }
 async function serverSave(force=false){
   if(!SERVER) return;
   if(saving){ saveAgain=true; return; }
@@ -200,14 +214,14 @@ async function serverSave(force=false){
       if(confirm(`Deine Wahl wurde inzwischen auf einem anderen Gerät gespeichert${when}.\n\nOK: deine Wahl von diesem Gerät behalten und die andere überschreiben.\nAbbrechen: die Wahl vom anderen Gerät laden.`)){
         srvVersion=j.version; saving=false; return serverSave(true);
       }
-      srvVersion=j.version; st=blankState(); mergeState(j.state); applyProfile();
+      srvVersion=j.version; dropDraft(); st=blankState(); mergeState(j.state); applyProfile();
       normalize(); syncControls(); renderAll(); setSync('saved', j.savedAt); return;
     }
-    if(r.status===401){ setSync('error','Du bist abgemeldet. Bitte melde dich neu an – deine letzte Änderung ist nicht gespeichert.'); dirty=true; return; }
+    if(r.status===401){ setSync('error','Du bist abgemeldet. Bitte melde dich neu an. Deine letzte Änderung ist in diesem Browser vorgemerkt und wird danach gespeichert.'); dirty=true; return; }
     if(r.status===419){ setSync('error','Die Sitzung ist abgelaufen. Bitte lade die Seite neu.'); dirty=true; return; }
-    if(r.status===423){ dirty=false; applyReadOnly(); setSync('error', j.error||'Die Wahl ist gesperrt.'); return; }
+    if(r.status===423){ dirty=false; dropDraft(); applyReadOnly(); setSync('error', j.error||'Die Wahl ist gesperrt.'); return; }
     if(!r.ok) throw new Error(j.error||r.status);
-    srvVersion=j.version; setSync('saved', j.savedAt);
+    srvVersion=j.version; if(!dirty && !saveAgain) dropDraft(); else writeDraft(); setSync('saved', j.savedAt);
   }catch(e){
     dirty=true; setSync('error','Speichern fehlgeschlagen – neuer Versuch in 10 Sekunden.');
     clearTimeout(saveTimer); saveTimer=setTimeout(serverSave, 10000);
@@ -2213,7 +2227,10 @@ $('#copy').onclick=async()=>{
 setupAccountBar();
 offerProbeTakeover();
 renderLangs();
+const draft = SERVER && !localMode() && !readOnly ? readDraft() : null;
+if(draft){ st=blankState(); mergeState(draft.state); }
 if(SERVER && !localMode()){ applyProfile(); normalize(); renderAll(); }  // ohne Änderung nichts speichern
 else update();
 if(readOnly) applyReadOnly();
+else if(draft){ scheduleServerSave(); showIo('Deine letzte, noch nicht gespeicherte Änderung ist wiederhergestellt und wird jetzt gespeichert.','ok'); }
 else if(SERVER && !localMode() && BOOT.needsSummary) serverSave();   // Kurzfassung für ältere Speicherstände nachtragen

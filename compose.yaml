@@ -27,7 +27,8 @@ services:
     image: kurswahl-app
     container_name: kurswahl-app
     ports:
-      - "${APP_PORT:-9020}:80"
+      # APP_BIND=127.0.0.1, wenn nur der Reverse-Proxy auf demselben Server zugreifen soll
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-9020}:80"
     environment: &appenv
       TZ: Europe/Berlin
       DB_HOST: db
@@ -45,9 +46,14 @@ services:
       UPDATE_CHECK: ${UPDATE_CHECK:-1}
       UPDATE_URL: ${UPDATE_URL:-}
       HTTPS_PROXY: ${HTTPS_PROXY:-}
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-365}
+      IMPORT_RETENTION_DAYS: ${IMPORT_RETENTION_DAYS:-30}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
     volumes:
       - uploads:/var/www/html/uploads
       - ${IMPORT_PATH:-./import}:/var/www/html/import
+      # Sitzungen überstehen ein Update (Neubau des Containers): niemand wird mitten in der Wahl abgemeldet
+      - sessions:/var/lib/php/sessions
     # "default" muss ausdrücklich dabeistehen, sonst erreicht die App die Datenbank nicht mehr
     networks:
       - default
@@ -69,7 +75,9 @@ services:
     image: kurswahl-app
     container_name: kurswahl-worker
     user: www-data
-    command: ["php", "/var/www/html/bin/worker.php"]
+    # Ohne den Entrypoint der App: Migrationen und Admin-Konto erledigt allein der App-Container
+    entrypoint: ["php", "/var/www/html/bin/worker.php"]
+    command: []
     environment: *appenv
     volumes:
       - uploads:/var/www/html/uploads
@@ -78,17 +86,43 @@ services:
       db:
         condition: service_healthy
       app:
-        condition: service_started
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  # Tägliche Sicherung der Datenbank (Konten, PDFs, Wahlen) nach BACKUP_PATH, die letzten BACKUP_KEEP bleiben
+  backup:
+    image: mariadb:11.4
+    container_name: kurswahl-backup
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      TZ: Europe/Berlin
+      DB_HOST: db
+      DB_USER: ${DB_USER:-kurswahl}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME:-kurswahl}
+      BACKUP_TIME: ${BACKUP_TIME:-02:30}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./bin/backup.sh:/backup.sh:ro
+      - ${BACKUP_PATH:-./backup}:/backup
+    depends_on:
+      db:
+        condition: service_healthy
+      # Erst nach den Migrationen der App sichern
+      app:
+        condition: service_healthy
     restart: unless-stopped
     logging: *logging
 
   phpmyadmin:
-    image: phpmyadmin:latest
+    image: phpmyadmin:5.2
     container_name: kurswahl-phpmyadmin
     profiles: ["tools"]
     restart: unless-stopped
     ports:
-      - "${PMA_PORT:-8091}:80"
+      # Nur auf dem Server selbst erreichbar (z. B. per SSH-Tunnel); PMA_BIND=0.0.0.0 öffnet ihn im Netz
+      - "${PMA_BIND:-127.0.0.1}:${PMA_PORT:-8091}:80"
     environment:
       PMA_HOST: db
     depends_on:
@@ -102,3 +136,4 @@ networks:
 volumes:
   db_data:
   uploads:
+  sessions:

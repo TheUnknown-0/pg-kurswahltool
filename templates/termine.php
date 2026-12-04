@@ -32,7 +32,7 @@ use App\Controllers\TermineController;
                 <h3><?= e($t['text']) ?></h3>
                 <time datetime="<?= e($t['datum'] . ($t['zeit'] !== '' ? 'T' . $t['zeit'] : '')) ?>"><?= e(TermineController::datum($t['datum'], $t['zeit'])) ?></time>
                 <?php if ($t['frist'] && !$t['vergangen']): ?>
-                  <p>Bis dahin gibst du deine Wahl im Planer ab und reichst das gedruckte Kurswahlformular ein.</p>
+                  <p>Bis dahin gibst du deine Wahl im Planer mit „Wahl abgeben“ ab.</p>
                 <?php endif; ?>
               </div>
             </li>

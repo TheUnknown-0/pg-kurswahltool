@@ -5,3 +5,5 @@ import/*
 !import/.gitkeep
 node_modules/
 *.log
+backup/*
+!backup/.gitkeep

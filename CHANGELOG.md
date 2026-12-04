@@ -4,6 +4,20 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.5.0 – 2026-12-04
+
+- Tägliche Datenbanksicherung: neuer Container `backup` schreibt um `BACKUP_TIME` (02:30) eine Sicherung nach `BACKUP_PATH` (`./backup`) und behält die letzten `BACKUP_KEEP` (14). Wiederherstellen siehe README.
+- Sitzungen liegen in einem eigenen Volume: Ein Update meldet niemanden mehr mitten in der Wahl ab.
+- Planer: Geht das Speichern schief (abgemeldet, Server neu gestartet, offline), merkt sich der Browser die letzte Änderung und speichert sie nach dem erneuten Anmelden.
+- Neue Seite „Datenschutz“ (verlinkt auf allen Seiten): was gespeichert wird, wer es sieht, wann es gelöscht wird. Verantwortliche Stelle und Impressum-Link trägt der Admin unter Einstellungen ein.
+- Löschfristen: Der Worker löscht täglich Import- und Admin-Protokoll nach 365 Tagen (`LOG_RETENTION_DAYS`) und eingelesene Import-Dateien nach 30 Tagen (`IMPORT_RETENTION_DAYS`).
+- „Jahrgang löschen“ entfernt auch die Einträge im Import-Protokoll und die Anmeldeversuche des Jahrgangs.
+- HTTPS hinter einem Reverse-Proxy wird über X-Forwarded-Proto erkannt (nur von `TRUSTED_PROXIES`): dann sichere Cookies und HSTS.
+- phpMyAdmin ist nur noch auf dem Server selbst erreichbar (`PMA_BIND`, Standard 127.0.0.1) und auf Version 5.2 festgelegt; `APP_BIND` erlaubt dasselbe für die Anwendung.
+- Das Schullogo liegt jetzt in der Anwendung, es werden keine Inhalte mehr von fremden Servern geladen.
+- Der Worker startet ohne Migrationen und erst, wenn die App bereit ist.
+- Termine: Hinweis zur Abgabefrist ohne Ausdruck.
+
 ## 1.4.0 – 2026-12-04
 
 - Freischalten nach Fristende: Der Schüler bekommt eine eigene Nachfrist (voreingestellt drei Tage, Datum wählbar). Bisher war er nach dem Freischalten sofort wieder gesperrt. Nach Fristende lässt sich so auch Schülern ohne Abgabe eine Nachfrist geben; der Planer zeigt „Nachfrist bis …“.

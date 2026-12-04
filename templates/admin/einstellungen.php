@@ -34,6 +34,22 @@
     </form>
   </section>
 
+  <section class="card" id="datenschutz">
+    <h2>Datenschutz und Impressum</h2>
+    <p class="muted small">Die <a href="<?= e($ctx->url('/datenschutz')) ?>">Datenschutzseite</a> beschreibt, was der Planer speichert und wann es gelöscht wird.
+      Ergänze hier die verantwortliche Stelle mit Kontakt (Schule, Schulleitung, Datenschutzbeauftragte) und den Link zum Impressum der Schulwebseite.
+      Den Text am besten von der Schulleitung oder der oder dem Datenschutzbeauftragten prüfen lassen.</p>
+    <form method="post" action="<?= e($ctx->url('/admin/settings/datenschutz')) ?>" class="narrow">
+      <?= $csrf->field() ?>
+      <label for="ds-verantwortlich">Verantwortliche Stelle und Kontakt</label>
+      <textarea id="ds-verantwortlich" name="verantwortlich" rows="6" maxlength="3000"
+        placeholder="Name der Schule&#10;Anschrift&#10;Telefon, E-Mail&#10;&#10;Datenschutzbeauftragte/r: Name, E-Mail"><?= e($datenschutz['verantwortlich']) ?></textarea>
+      <label for="ds-impressum">Link zum Impressum</label>
+      <input type="text" id="ds-impressum" name="impressum" value="<?= e($datenschutz['impressum']) ?>" placeholder="https://…" inputmode="url">
+      <p><button class="btn primary" type="submit">Speichern</button></p>
+    </form>
+  </section>
+
   <section class="card" id="termine">
     <h2>Termine</h2>
     <p class="muted small">Termine zur Kurswahl für die öffentliche Terminliste und die Präsentation (z. B. Elternabend, Beratung).

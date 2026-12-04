@@ -14,9 +14,10 @@
     <p class="subtitle"><?= e($subtitle ?? 'Qualifikationsphase am Paulsen-Gymnasium Berlin') ?></p>
     <?= $view->renderPartial('partials/version') ?>
   </div>
-  <img class="logo" src="https://5pk.pg-hub.de/assets/logo-frei.png" alt="Paulsen-Gymnasium" data-hide-on-error>
+  <img class="logo" src="<?= e($ctx->url('/assets/logo.png')) ?>" alt="Paulsen-Gymnasium" data-hide-on-error>
 </header>
 <?= $content ?>
+<footer class="wrap app-footer"><?= $view->renderPartial('partials/rechtliches') ?></footer>
 <script src="<?= e($ctx->url('/assets/app.js')) ?>"></script>
 </body>
 </html>

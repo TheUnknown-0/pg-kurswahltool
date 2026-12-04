@@ -311,6 +311,23 @@ final class AdminController extends Controller
     }
 
     /** Öffentlichen Bereich (Startseite, Leitfaden, Kursangebot, Termine, Planer zum Ausprobieren) öffnen oder schließen. */
+    public function saveDatenschutz(): string
+    {
+        $this->ctx->auth->requireAdmin();
+        $this->verifyCsrf();
+        $impressum = trim((string) ($_POST['impressum'] ?? ''));
+        if (!\App\Services\Datenschutz::validUrl($impressum)) {
+            $this->ctx->session->flash('error', 'Der Impressum-Link muss mit http:// oder https:// beginnen.');
+
+            return $this->redirect('/admin/einstellungen#datenschutz');
+        }
+        (new \App\Services\Datenschutz($this->ctx->db))->save((string) ($_POST['verantwortlich'] ?? ''), $impressum);
+        AdminLog::add($this->ctx, 'datenschutz', 'Angaben zur Datenschutzseite');
+        $this->ctx->session->flash('ok', 'Angaben für die Datenschutzseite gespeichert.');
+
+        return $this->redirect('/admin/einstellungen#datenschutz');
+    }
+
     public function saveOeffentlich(): string
     {
         $this->ctx->auth->requireAdmin();
@@ -583,6 +600,7 @@ final class AdminController extends Controller
             'deadline' => (new Deadline($this->ctx->db))->settings(),
             'deadlineModes' => Deadline::MODES,
             'oeffentlich' => (new OeffentlicherBereich($this->ctx->db))->isOpen(),
+            'datenschutz' => (new \App\Services\Datenschutz($this->ctx->db))->settings(),
             'termine' => (new \App\Services\Termine($this->ctx->db))->all(),
         ]);
     }

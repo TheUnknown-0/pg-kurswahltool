@@ -11,7 +11,7 @@ $user = $auth->user();
 <header class="pub-header">
   <div class="pub-header-in">
     <a class="pub-brand" href="<?= e($ctx->url('/')) ?>">
-      <img class="pub-logo" src="https://5pk.pg-hub.de/assets/logo-frei.png" alt="" data-hide-on-error>
+      <img class="pub-logo" src="<?= e($ctx->url('/assets/logo.png')) ?>" alt="" data-hide-on-error>
       <span><b>Kurswahl</b><small>Paulsen-Gymnasium Berlin</small></span>
     </a>
     <nav class="pub-nav" aria-label="Bereiche">
