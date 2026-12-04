@@ -43,11 +43,13 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
     <section class="card">
       <h2>Schülerkonten importieren</h2>
       <p class="muted small">Vorläufiges Format: CSV mit Kopfzeile <code>login;passwort;name</code>
-        (Spalte <code>name</code> optional, Trennzeichen <code>;</code> <code>,</code> oder Tab). Vorhandene Konten erhalten das
-        neue Passwort. Danach werden passende PDFs automatisch zugeordnet.</p>
+        (Spalte <code>name</code> optional, Trennzeichen <code>;</code> <code>,</code> oder Tab). Vorhandene Konten bleiben
+        unverändert, außer du setzt das Häkchen unten. Danach werden passende PDFs automatisch zugeordnet.</p>
       <form method="post" action="<?= e($ctx->url('/admin/users/import')) ?>" enctype="multipart/form-data">
         <?= $csrf->field() ?>
         <input type="file" name="csv" accept=".csv,.txt,text/csv" required>
+        <label class="check small"><input type="checkbox" name="passwoerter" value="1">
+          Passwörter vorhandener Konten mit denen aus der Datei überschreiben</label>
         <p><button class="btn primary" type="submit">Importieren</button></p>
       </form>
     </section>
@@ -145,10 +147,21 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
           <?php if ($s['errors'] !== null && (int) $s['errors'] > 0): ?><br><span class="tag fehler"><?= (int) $s['errors'] ?> Fehler</span>
           <?php elseif ($s['errors'] !== null): ?><br><span class="tag importiert">zulässig</span><?php endif; ?>
           <?php if ($s['saved_at']): ?><br><a href="<?= e($ctx->url('/admin/students/' . $s['id'])) ?>">ansehen</a><?php endif; ?>
-          <?php if ($s['submitted_at']): ?>
+          <?php if ($s['extended_until']): ?><br><span class="tag aktualisiert">Nachfrist bis <?= e($fmt($s['extended_until'])) ?></span><?php endif; ?>
+          <?php if ($s['submitted_at'] && !$nachfrist): ?>
             <form method="post" action="<?= e($ctx->url('/admin/students/' . $s['id'] . '/unlock')) ?>" class="inline" data-confirm="Wahl von <?= e($s['login']) ?> wieder freischalten?">
               <?= $csrf->field() ?><button class="btn sm" type="submit">freischalten</button>
             </form>
+          <?php elseif ($nachfrist): ?>
+            <details class="nachfrist">
+              <summary class="btn sm"><?= $s['submitted_at'] ? 'freischalten …' : ($s['extended_until'] ? 'Nachfrist ändern …' : 'Nachfrist …') ?></summary>
+              <form method="post" action="<?= e($ctx->url('/admin/students/' . $s['id'] . '/unlock')) ?>" class="inline">
+                <?= $csrf->field() ?>
+                <input type="datetime-local" name="bis" aria-label="Nachfrist bis"
+                  value="<?= e(date('Y-m-d\TH:i', $s['extended_until'] ? strtotime((string) $s['extended_until']) : strtotime('+3 days 23:59'))) ?>">
+                <button class="btn sm primary" type="submit"><?= $s['submitted_at'] ? 'freischalten' : 'setzen' ?></button>
+              </form>
+            </details>
           <?php endif; ?>
         </td>
         <td data-label="Export" class="nowrap">

@@ -41,6 +41,17 @@ final class Session
         unset($_SESSION[$key]);
     }
 
+    /**
+     * Gibt die Session-Sperre frei, z. B. vor langen Downloads; danach sind nur noch Lesezugriffe sinnvoll.
+     * PHP sperrt die Session-Datei pro Anfrage, sonst warten andere Tabs desselben Nutzers.
+     */
+    public function close(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+
     /** Erneuert die Session-ID (nach Login/Logout gegen Session-Fixation). */
     public function regenerate(): void
     {

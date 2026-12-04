@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\HttpException;
 use App\Services\AdminLog;
 use App\Services\Deadline;
 use App\Services\OeffentlicherBereich;
 use App\Services\LoginName;
 use App\Services\LoginThrottle;
-use App\Services\UpdateCheck;
 
 final class AuthController extends Controller
 {
@@ -25,14 +23,24 @@ final class AuthController extends Controller
 
     public function login(): string
     {
-        $this->verifyCsrf();
+        $token = $_POST['_csrf'] ?? null;
+        if (!$this->ctx->csrf->validate(is_string($token) ? $token : null)) {
+            // Meist eine lange offene Anmeldeseite: einfach neu anzeigen statt einer Fehlerseite
+            return $this->page('Die Anmeldeseite war zu lange geöffnet. Bitte melde dich noch einmal an.', LoginName::normalize((string) ($_POST['login'] ?? '')));
+        }
         $login = LoginName::normalize((string) ($_POST['login'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         $ip = $this->ctx->clientIp();
         $throttle = new LoginThrottle($this->ctx->db);
 
         if ($throttle->isBlocked($login, $ip)) {
-            throw new HttpException(429, 'Zu viele Fehlversuche. Bitte warte fünf Minuten.');
+            http_response_code(429);
+
+            return $this->page('Zu viele Fehlversuche. Bitte warte fünf Minuten.', $login);
+        }
+        $delay = $throttle->delayMs($login);
+        if ($delay > 0) {
+            usleep($delay * 1000);
         }
         $user = $this->ctx->db->fetchOne('SELECT id, role, password_hash FROM users WHERE login = ?', [$login]);
         // Auch ohne Konto einen Hash prüfen, damit die Antwortzeit nichts verrät
@@ -42,7 +50,7 @@ final class AuthController extends Controller
 
             return $this->page('Login oder Passwort ist falsch.', $login);
         }
-        if ($user['role'] === 'student' && (new Deadline($this->ctx->db))->loginBlocked()) {
+        if ($user['role'] === 'student' && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
             return $this->page('Die Abgabefrist ist abgelaufen. Die Anmeldung ist geschlossen.', $login);
         }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
@@ -53,9 +61,6 @@ final class AuthController extends Controller
 
         if ($user['role'] === 'admin') {
             AdminLog::add($this->ctx, 'login');
-            // Bei der Admin-Anmeldung nach Updates sehen (höchstens einmal pro Minute, kurzer Timeout, Fehler stören die Anmeldung nicht).
-            // Den Hinweis zeigt die Admin-Navigation auf jeder Seite.
-            (new UpdateCheck($this->ctx->db, $this->ctx->config['update']))->run(UpdateCheck::LOGIN_MIN_AGE);
         }
 
         return $this->redirect($user['role'] === 'admin' ? '/admin' : '/planer');

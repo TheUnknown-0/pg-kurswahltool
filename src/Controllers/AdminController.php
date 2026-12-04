@@ -60,6 +60,7 @@ final class AdminController extends Controller
         $students = $db->fetchAll(
             "SELECT u.id, u.login, u.display_name, u.last_login_at, p.id AS pdf_id, p.name AS pdf_name, p.klasse,
                     p.schueler_id, s.updated_at AS saved_at, s.submitted_at,
+                    IF(u.extended_until > NOW(), u.extended_until, NULL) AS extended_until,
                     JSON_VALUE(s.summary, '$.errors') AS errors
              {$from}
              WHERE {$where} ORDER BY u.login LIMIT " . self::PER_PAGE . ' OFFSET ' . (($page - 1) * self::PER_PAGE),
@@ -85,6 +86,8 @@ final class AdminController extends Controller
             'flashes' => $this->ctx->session->pullFlashes(),
             'q' => $q,
             'filter' => $filter,
+            // Nach Fristende bietet die Liste eine Nachfrist je Schüler an
+            'nachfrist' => $this->fristGesperrt(),
         ]);
     }
 
@@ -153,10 +156,11 @@ final class AdminController extends Controller
 
             return $this->redirect('/admin');
         }
-        $r = (new UserImport($this->ctx->db))->import((string) file_get_contents((string) $file['tmp_name']));
+        $updatePasswords = ($_POST['passwoerter'] ?? '') === '1';
+        $r = (new UserImport($this->ctx->db))->import((string) file_get_contents((string) $file['tmp_name']), $updatePasswords);
         $matched = (new PdfImporter($this->ctx->db))->rematch();
-        AdminLog::add($this->ctx, 'konten_import', "{$r['created']} neu, {$r['updated']} aktualisiert, " . count($r['errors']) . ' Fehler');
-        $this->ctx->session->flash('ok', "Konten: {$r['created']} neu, {$r['updated']} aktualisiert. {$matched} PDF(s) neu zugeordnet.");
+        AdminLog::add($this->ctx, 'konten_import', "{$r['created']} neu, {$r['updated']} Passwörter neu gesetzt, {$r['skipped']} unverändert, " . count($r['errors']) . ' Fehler');
+        $this->ctx->session->flash('ok', "Konten: {$r['created']} neu, {$r['updated']} mit neuem Passwort, {$r['skipped']} schon vorhanden (unverändert). {$matched} PDF(s) neu zugeordnet.");
         foreach (array_slice($r['errors'], 0, 30) as $e) {
             $this->ctx->session->flash('error', $e);
         }
@@ -238,11 +242,15 @@ final class AdminController extends Controller
         if ($userId === 0 && $login !== '') {
             $userId = (int) ($this->ctx->db->fetchValue("SELECT id FROM users WHERE login = ? AND role = 'student'", [$login]) ?? 0);
             if ($userId === 0) {
-                throw new HttpException(400, "Kein Schülerkonto mit dem Login {$login}.");
+                $this->ctx->session->flash('error', "Kein Schülerkonto mit dem Login {$login}. Bitte den Login prüfen oder das Konto zuerst anlegen.");
+
+                return $this->redirect('/admin');
             }
         }
         if ($userId > 0 && $this->ctx->db->fetchValue("SELECT id FROM users WHERE id = ? AND role = 'student'", [$userId]) === null) {
-            throw new HttpException(400, 'Konto nicht gefunden.');
+            $this->ctx->session->flash('error', 'Konto nicht gefunden.');
+
+            return $this->redirect('/admin');
         }
         (new PdfImporter($this->ctx->db))->assign((int) $p['id'], $userId > 0 ? $userId : null);
         AdminLog::add($this->ctx, 'pdf_zugeordnet', 'PDF ' . (int) $p['id'] . ' → ' . ($userId > 0 ? $this->loginOf($userId) : 'ohne Konto'));
@@ -379,11 +387,39 @@ final class AdminController extends Controller
     {
         $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
-        $this->ctx->db->run('UPDATE selections SET submitted_at = NULL WHERE user_id = ?', [(int) $p['id']]);
-        AdminLog::add($this->ctx, 'freigeschaltet', $this->loginOf((int) $p['id']));
-        $this->ctx->session->flash('ok', 'Wahl wieder freigeschaltet – der Schüler kann sie ändern und erneut abgeben.');
+        $id = (int) $p['id'];
+        $this->student($id);
+        $this->ctx->db->run('UPDATE selections SET submitted_at = NULL WHERE user_id = ?', [$id]);
+        $msg = 'Wahl wieder freigeschaltet. Der Schüler kann sie ändern und erneut abgeben.';
+        $details = $this->loginOf($id);
+        if ($this->fristGesperrt()) {
+            // Ohne Nachfrist wäre der Schüler nach Fristende sofort wieder gesperrt
+            $raw = trim((string) ($_POST['bis'] ?? ''));
+            $ts = $raw !== '' ? strtotime($raw) : strtotime('+3 days 23:59');
+            if ($ts === false) {
+                $this->ctx->session->flash('error', 'Das Datum der Nachfrist ist ungültig.');
+
+                return $this->redirect('/admin');
+            }
+            $until = $ts > time() ? date('Y-m-d H:i:s', $ts) : null;
+            (new Deadline($this->ctx->db))->extend($id, $until);
+            $msg = $until !== null
+                ? 'Freigeschaltet mit Nachfrist bis ' . date('d.m.Y H:i', $ts) . ' Uhr.'
+                : 'Nachfrist beendet.';
+            $details .= $until !== null ? ', Nachfrist bis ' . date('d.m.Y H:i', $ts) : ', Nachfrist beendet';
+        }
+        AdminLog::add($this->ctx, 'freigeschaltet', $details);
+        $this->ctx->session->flash('ok', $msg);
 
         return $this->redirect('/admin');
+    }
+
+    /** Ist die Frist abgelaufen und sperrt sie Änderungen? Dann braucht ein freigeschalteter Schüler eine Nachfrist. */
+    private function fristGesperrt(): bool
+    {
+        $d = new Deadline($this->ctx->db);
+
+        return $d->expired() && $d->settings()['mode'] !== 'hint';
     }
 
     /**
@@ -397,47 +433,60 @@ final class AdminController extends Controller
         $where = 'p.id IS NOT NULL' . ($nur === 'abgegeben' ? ' AND s.submitted_at IS NOT NULL' : '');
         // Die PDFs einzeln nachladen statt alle auf einmal mit der Liste: halbiert den Speicherbedarf des Exports
         $rows = $this->formRows($where, [], false);
-        $files = [];
+        // Jede ausgefüllte PDF sofort in ein temporäres Verzeichnis schreiben: bei vielen hundert Formularen
+        // hielte der Export sonst alle gleichzeitig im Speicher (memory_limit)
+        $dir = sys_get_temp_dir() . '/kw-export-' . bin2hex(random_bytes(8));
+        $tmp = $dir . '.7z';
+        if (!mkdir($dir, 0700)) {
+            throw new \RuntimeException('Temporäres Verzeichnis für den Export lässt sich nicht anlegen.');
+        }
+        // Die Session nicht über den ganzen Export sperren (sonst hängen andere Tabs des Admins)
+        $this->ctx->session->close();
         $used = [];
         $notes = [];
-        foreach ($rows as $r) {
-            $r['pdf'] = $this->ctx->db->fetchValue('SELECT pdf FROM school_pdfs WHERE id = ?', [$r['pdf_id']]);
-            try {
-                [$bytes, $note] = $this->filledPdf($r);
-            } catch (\Throwable $e) {
-                $notes[] = "{$r['login']}: nicht exportiert – {$e->getMessage()}";
-                continue;
-            }
-            if ($note !== null) {
-                $notes[] = "{$r['login']}: {$note}";
-            }
-            // Nur der Dateiname zählt; Pfadteile und Steuerzeichen gehören nicht ins Archiv
-            $name = preg_replace('/[\x00-\x1F\/\\\\]+/', '_', basename(str_replace('\\', '/', (string) $r['filename']))) ?: 'formular.pdf';
-            $base = preg_replace('/\.pdf$/i', '', $name);
-            for ($i = 2; isset($used[strtolower($name)]) || strtolower($name) === 'hinweise.txt'; $i++) {
-                $name = "{$base}-{$i}.pdf";
-            }
-            $used[strtolower($name)] = true;
-            $files[$name] = $bytes;
-        }
-        if ($files === [] && $notes === []) {
-            $notes[] = 'Keine Formulare vorhanden.';
-        }
-        if ($notes !== []) {
-            $files['Hinweise.txt'] = "Hinweise zum Export vom " . date('d.m.Y H:i') . "\r\n\r\n" . implode("\r\n", $notes) . "\r\n";
-        }
-        $tmp = sys_get_temp_dir() . '/kw-export-' . bin2hex(random_bytes(8)) . '.7z';
         try {
-            SevenZip::create($tmp, $files);
-            $data = (string) file_get_contents($tmp);
+            foreach ($rows as $r) {
+                $r['pdf'] = $this->ctx->db->fetchValue('SELECT pdf FROM school_pdfs WHERE id = ?', [$r['pdf_id']]);
+                try {
+                    [$bytes, $note] = $this->filledPdf($r);
+                } catch (\Throwable $e) {
+                    $notes[] = "{$r['login']}: nicht exportiert – {$e->getMessage()}";
+                    continue;
+                }
+                if ($note !== null) {
+                    $notes[] = "{$r['login']}: {$note}";
+                }
+                // Nur der Dateiname zählt; Pfadteile und Steuerzeichen gehören nicht ins Archiv
+                $name = preg_replace('/[\x00-\x1F\/\\\\]+/', '_', basename(str_replace('\\', '/', (string) $r['filename']))) ?: 'formular.pdf';
+                $base = preg_replace('/\.pdf$/i', '', $name);
+                for ($i = 2; isset($used[strtolower($name)]) || strtolower($name) === 'hinweise.txt'; $i++) {
+                    $name = "{$base}-{$i}.pdf";
+                }
+                $used[strtolower($name)] = true;
+                file_put_contents($dir . '/' . $name, $bytes);
+                unset($bytes, $r);
+            }
+            if ($used === [] && $notes === []) {
+                $notes[] = 'Keine Formulare vorhanden.';
+            }
+            if ($notes !== []) {
+                file_put_contents($dir . '/Hinweise.txt', "Hinweise zum Export vom " . date('d.m.Y H:i') . "\r\n\r\n" . implode("\r\n", $notes) . "\r\n");
+            }
+            SevenZip::createFromDir($tmp, $dir);
+            AdminLog::add($this->ctx, 'export', 'Formulare (7z' . ($nur === 'abgegeben' ? ', nur abgegebene' : '') . '): ' . count($used) . ' PDFs');
+            header('Content-Type: application/x-7z-compressed');
+            header('Content-Length: ' . filesize($tmp));
+            header('Content-Disposition: attachment; filename="Kurswahlformulare_' . date('Y-m-d_Hi') . '.7z"');
+            readfile($tmp);
         } finally {
+            foreach (glob($dir . '/*') ?: [] as $f) {
+                @unlink($f);
+            }
+            @rmdir($dir);
             @unlink($tmp);
         }
-        AdminLog::add($this->ctx, 'export', 'Formulare (7z' . ($nur === 'abgegeben' ? ', nur abgegebene' : '') . '): ' . count($used) . ' PDFs');
-        header('Content-Type: application/x-7z-compressed');
-        header('Content-Disposition: attachment; filename="Kurswahlformulare_' . date('Y-m-d_Hi') . '.7z"');
 
-        return $data;
+        return '';
     }
 
     /** Alle Wahlen als CSV (Excel-tauglich: UTF-8 mit BOM, Semikolon). */

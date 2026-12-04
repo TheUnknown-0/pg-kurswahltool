@@ -1,20 +1,21 @@
 # Kurswahl-Planer
 
 Webanwendung für die Kurswahl der Qualifikationsphase am Paulsen-Gymnasium. Schüler melden sich mit
-`vorname.nachname` an, planen ihre Kurse mit Prüfung nach VO-GO und laden ihr **Kurswahlformular der
-Schule** herunter: Das ist ihre eigene PDF vom Schulserver, in der der Planer nur die Kreuze und die
-Form der 5. PK setzt. Alles andere bleibt Byte für Byte unverändert.
+`vorname.nachname` an, planen ihre Kurse mit Prüfung nach VO-GO und geben ihre Wahl im Planer ab. Die Schule exportiert daraus
+das **Kurswahlformular der Schule**: die eigene PDF des Schülers vom Schulserver, in der der Planer nur die
+Kreuze und die Form der 5. PK setzt. Alles andere bleibt Byte für Byte unverändert. Herunterladen und
+Ausdrucken können die Schüler das Formular weiterhin, nötig ist es nicht.
 
 ## Ablauf
 
 | Wer | Was |
 |---|---|
 | **Admin** | lädt die Kurswahl-PDFs des Schulservers hoch (einzeln, mehrere oder als ZIP-/7z-Archiv, entpackt mit 7-Zip) **oder** legt sie in den Import-Ordner. Ein Hintergrund-Worker liest sie ein und ordnet sie über den Namen dem Konto `vorname.nachname` zu. |
-| **Admin** | importiert die Schülerkonten mit Passwörtern (CSV, siehe unten). Passende PDFs werden danach automatisch zugeordnet; den Rest ordnet der Admin von Hand zu. |
+| **Admin** | importiert die Schülerkonten mit Passwörtern (CSV, siehe unten). Vorhandene Konten behalten ihr Passwort, außer der Admin wählt das Überschreiben ausdrücklich. Passende PDFs werden danach automatisch zugeordnet; den Rest ordnet der Admin von Hand zu. |
 | **Schüler** | meldet sich an. Name, Klasse, Jahrgang und Schüler-ID kommen aus seiner PDF. Die Wahl wird automatisch auf dem Server gespeichert. Ändert er auf zwei Geräten gleichzeitig, fragt der Planer, welche Wahl gelten soll. |
 | **Schüler (Notfall)** | kann seine eigene Schul-PDF hochladen. Dann bleiben PDF, Stammdaten und Wahl **nur in diesem Browser** und gehen nicht an den Server. Mit „Eigene PDF entfernen“ kehrt er zum Server-Stand zurück. Enthält die PDF schon Kreuze, werden sie übernommen (außer den Sportkursen). |
 
-| **Schüler** | gibt seine Wahl mit „Wahl abgeben“ verbindlich ab. Danach ist sie gesperrt, bis der Admin sie wieder freischaltet. |
+| **Schüler** | gibt seine Wahl mit „Wahl abgeben“ verbindlich ab. Danach ist sie gesperrt, bis der Admin sie wieder freischaltet. Nach Fristende bekommt ein freigeschalteter Schüler eine eigene Nachfrist (voreingestellt drei Tage). |
 | **Admin** | kreuzt die Pflichtkurse je Abiturjahrgang an (Raster Fach × Q1–Q4, ein Kreuz gilt für den Halbjahresblock). Einstellbar sind immer der aktuelle und die zwei folgenden Jahrgänge (Wechsel im August) sowie jeder frühere oder spätere Jahrgang, für den schon PDFs vorliegen. Ein Jahrgang folgt der Vorlage, bis er gespeichert wird oder seine ersten PDFs importiert werden; danach ist er fest (voreingestellt Deutsch und Mathematik Q1–Q4); spätere Änderungen an der Vorlage wirken nicht rückwirkend. Schüler ohne Schul-PDF bekommen die Vorlage. Für Geschichte und Politikwissenschaft darf stattdessen der bilinguale Kurs gewählt werden; regulär und bilingual schließen sich aus – ein Kreuz beim einen entfernt die Kreuze beim anderen. |
 | **Admin** | stellt je Jahrgang das Kursangebot ein: angebotene Fächer und Halbjahre, Zusatzkurse (nur Halbjahre aus dem Kurswahlformular) und Sportkurse je Halbjahr (frei ergänzbar). Gleiches Vorlagen-Prinzip wie bei den Pflichtkursen; Standard steht in `public/assets/kursangebot.js`. |
 | **Admin** | sieht unter „Statistik“ je Jahrgang die belegten Kurse je Halbjahr, Leistungskurse, LK-Kombinationen, Prüfungsfächer, Sport- und Zusatzkurse – wahlweise nur abgegebene Wahlen. |

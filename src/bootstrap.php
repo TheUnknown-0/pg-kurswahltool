@@ -41,7 +41,11 @@ if (PHP_SAPI === 'cli') {
 }
 
 $session = new Session();
-$session->start((bool) $config['app']['secure_cookies']);
+// Health-Checks (Docker, alle paar Sekunden) brauchen keine Session; sonst entstünde bei jedem Aufruf eine neue Session-Datei
+$reqPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (!preg_match('#/(healthz|readyz)$#', $reqPath)) {
+    $session->start((bool) $config['app']['secure_cookies']);
+}
 
 $csrf = new Csrf($session);
 $auth = new Auth($session, $db);

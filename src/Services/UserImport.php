@@ -14,7 +14,8 @@ use App\Core\Database;
  * und den Spalten
  *     login;passwort[;name]
  * „login“ ist vorname.nachname. Fehlt die Spalte login, aber „name“ ist da, wird der Login
- * aus dem Namen abgeleitet (LoginName). Vorhandene Konten bekommen das neue Passwort.
+ * aus dem Namen abgeleitet (LoginName). Vorhandene Konten bleiben unverändert, außer der Admin wählt ausdrücklich
+ * „Passwörter vorhandener Konten überschreiben“ (sonst würde ein erneuter Import alle geänderten Passwörter zurücksetzen).
  */
 final class UserImport
 {
@@ -23,12 +24,12 @@ final class UserImport
     }
 
     /**
-     * @return array{created: int, updated: int, errors: list<string>}
+     * @return array{created: int, updated: int, skipped: int, errors: list<string>}
      */
-    public function import(string $csv): array
+    public function import(string $csv, bool $updatePasswords = false): array
     {
         $rows = $this->parse($csv);
-        $result = ['created' => 0, 'updated' => 0, 'errors' => $rows['errors']];
+        $result = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => $rows['errors']];
 
         foreach ($rows['users'] as [$line, $login, $password, $name]) {
             if (!preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)?$/', $login)) {
@@ -42,6 +43,14 @@ final class UserImport
             $existing = $this->db->fetchOne('SELECT id, role FROM users WHERE login = ?', [$login]);
             if ($existing !== null && $existing['role'] !== 'student') {
                 $result['errors'][] = "Zeile {$line}: {$login} ist ein Admin-Konto und wird nicht überschrieben.";
+                continue;
+            }
+            if ($existing !== null && !$updatePasswords) {
+                // Nur den Anzeigenamen ergänzen, das Passwort bleibt
+                if ($name !== '') {
+                    $this->db->run('UPDATE users SET display_name = ? WHERE id = ?', [$name, $existing['id']]);
+                }
+                $result['skipped']++;
                 continue;
             }
             $hash = password_hash($password, PASSWORD_DEFAULT);

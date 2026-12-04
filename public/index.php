@@ -55,6 +55,14 @@ try {
         header('Location: ' . $ctx->url('/login'), true, 303);
         exit;
     }
+    if ($e->status === 419 && !$isApi && $method === 'POST') {
+        // Abgelaufenes Formular (Sitzung oder Sicherheitsschlüssel): zurück zur Seite mit Hinweis statt Fehlerseite
+        $ctx->session->flash('error', 'Das Formular war zu lange geöffnet und wurde aus Sicherheitsgründen nicht übernommen. Bitte noch einmal versuchen.');
+        $ref = parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+        $back = isset($ref['host']) && $ref['host'] . (isset($ref['port']) ? ':' . $ref['port'] : '') === ($_SERVER['HTTP_HOST'] ?? '') ? ($ref['path'] ?? '/') . (isset($ref['query']) ? '?' . $ref['query'] : '') : $ctx->url('/');
+        header('Location: ' . $back, true, 303);
+        exit;
+    }
     if ($e->status === 419) {
         header(($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1') . ' 419 Page Expired', true, 419);
     } else {

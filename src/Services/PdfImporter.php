@@ -140,8 +140,14 @@ final class PdfImporter
             [$loginKey, $info['schueler_id']],
         );
         $userId = $this->db->fetchValue('SELECT id FROM users WHERE login = ? AND role = ?', [$loginKey, 'student']);
+        // Hat das Konto schon eine PDF mit anderer Schüler-ID, gehört die neue vermutlich einer zweiten Person gleichen
+        // Namens: dann nicht automatisch zuordnen, sonst ersetzt sie still die Wahlgrundlage des anderen
+        $conflict = $userId !== null && $this->idConflict((int) $userId, $info['schueler_id']);
+        if ($conflict) {
+            $userId = null;
+        }
 
-        return $this->db->transaction(function (Database $db) use ($info, $data, $hash, $filename, $source, $loginKey, $userId, $storeName, $otherId): bool {
+        return $this->db->transaction(function (Database $db) use ($info, $data, $hash, $filename, $source, $loginKey, $userId, $storeName, $otherId, $conflict): bool {
             $db->run(
                 'INSERT INTO school_pdfs (user_id, login_key, name, klasse, jahrgang, schueler_id, abitur_jahrgang_id,
                      pdf_created_at, filename, sha256, size_bytes, pdf, active)
@@ -150,11 +156,13 @@ final class PdfImporter
                     $info['abitur_jahrgang_id'], $info['created_at'], mb_substr($storeName, 0, 255), $hash, strlen($data), $data],
             );
             $id = $db->lastInsertId();
-            $replaced = $this->activateNewest($userId !== null ? (int) $userId : null, $loginKey);
+            $replaced = $this->activateNewest($userId !== null ? (int) $userId : null, $loginKey, $info['schueler_id']);
             $active = (int) $db->fetchValue('SELECT active FROM school_pdfs WHERE id = ?', [$id]) === 1;
 
-            $who = $info['name'] . ($userId !== null ? " → {$loginKey}" : " (kein Konto {$loginKey})");
-            if ($otherId !== null) {
+            $who = $info['name'] . ($userId !== null ? " → {$loginKey}" : ($conflict ? '' : " (kein Konto {$loginKey})"));
+            if ($conflict) {
+                $who .= ". Nicht zugeordnet: Das Konto {$loginKey} hat schon eine PDF mit anderer Schüler-ID, vermutlich zwei Personen mit gleichem Namen. Bitte von Hand zuordnen";
+            } elseif ($otherId !== null) {
                 $who .= ". Achtung: Für {$loginKey} liegt schon eine PDF mit anderer Schüler-ID vor ({$otherId} statt {$info['schueler_id']}), vermutlich zwei Personen mit gleichem Namen. Bitte die Zuordnung prüfen";
             }
             if (!$active) {
@@ -173,18 +181,31 @@ final class PdfImporter
     public function rematch(): int
     {
         $rows = $this->db->fetchAll(
-            "SELECT p.id, u.id AS user_id, p.login_key FROM school_pdfs p
+            "SELECT p.id, u.id AS user_id, p.login_key, p.schueler_id FROM school_pdfs p
              JOIN users u ON u.login = p.login_key AND u.role = 'student'
-             WHERE p.user_id IS NULL",
+             WHERE p.user_id IS NULL AND p.manual_unassigned = 0
+             ORDER BY p.pdf_created_at IS NULL, p.pdf_created_at DESC, p.id DESC",
         );
+        $done = [];
+        $n = 0;
         foreach ($rows as $r) {
+            // Von Hand gelöste PDFs und solche einer vermutlich anderen Person gleichen Namens bleiben ohne Konto
+            if ($this->idConflict((int) $r['user_id'], (string) $r['schueler_id'])) {
+                continue;
+            }
             $this->db->run('UPDATE school_pdfs SET user_id = ? WHERE id = ?', [$r['user_id'], $r['id']]);
+            $done[(int) $r['user_id']] = true;
+            $n++;
         }
-        foreach (array_unique(array_column($rows, 'user_id')) as $uid) {
-            $this->activateNewest((int) $uid, null);
+        foreach (array_keys($done) as $uid) {
+            $this->activateNewest($uid, null);
+        }
+        // Übrige, nicht zugeordnete PDFs je Person neu bewerten
+        foreach (array_unique(array_column($rows, 'login_key')) as $key) {
+            $this->activateNewest(null, (string) $key);
         }
 
-        return count($rows);
+        return $n;
     }
 
     /** Ordnet eine PDF von Hand einem Konto zu (oder löst die Zuordnung mit null). */
@@ -195,7 +216,8 @@ final class PdfImporter
             if ($old === null) {
                 return;
             }
-            $db->run('UPDATE school_pdfs SET user_id = ? WHERE id = ?', [$userId, $pdfId]);
+            // Gelöste Zuordnung merken, damit „Neu zuordnen“ sie nicht wiederherstellt
+            $db->run('UPDATE school_pdfs SET user_id = ?, manual_unassigned = ? WHERE id = ?', [$userId, $userId === null ? 1 : 0, $pdfId]);
             if ($old['user_id'] !== null) {
                 $this->activateNewest((int) $old['user_id'], null);
             }
@@ -204,20 +226,47 @@ final class PdfImporter
     }
 
     /**
-     * Markiert je Konto (bzw. je Login-Schlüssel bei nicht zugeordneten PDFs) die jüngste PDF als aktiv.
-     * Gibt true zurück, wenn vorher schon eine andere PDF aktiv war.
+     * Markiert je Konto die jüngste PDF als aktiv. Nicht zugeordnete PDFs werden je Login-Schlüssel UND Schüler-ID
+     * bewertet, damit zwei Personen gleichen Namens beide in der Liste „nicht zugeordnet“ erscheinen.
+     * Gibt true zurück, wenn vorher schon eine andere PDF aktiv war (bei nicht zugeordneten: in der Gruppe $schuelerId).
      */
-    private function activateNewest(?int $userId, ?string $loginKey): bool
+    private function activateNewest(?int $userId, ?string $loginKey, ?string $schuelerId = null): bool
     {
-        [$where, $param] = $userId !== null ? ['user_id = ?', $userId] : ['user_id IS NULL AND login_key = ?', $loginKey];
-        $hadActive = (int) $this->db->fetchValue("SELECT COUNT(*) FROM school_pdfs WHERE {$where} AND active = 1", [$param]) > 0;
+        if ($userId !== null) {
+            return $this->activateGroup('user_id = ?', [$userId]);
+        }
+        $result = false;
+        $ids = $this->db->fetchAll('SELECT DISTINCT schueler_id FROM school_pdfs WHERE user_id IS NULL AND login_key = ?', [$loginKey]);
+        foreach (array_column($ids, 'schueler_id') as $sid) {
+            $had = $this->activateGroup('user_id IS NULL AND login_key = ? AND schueler_id = ?', [$loginKey, $sid]);
+            if ($schuelerId === null || $sid === $schuelerId) {
+                $result = $result || $had;
+            }
+        }
+
+        return $result;
+    }
+
+    /** @param list<mixed> $params */
+    private function activateGroup(string $where, array $params): bool
+    {
+        $hadActive = (int) $this->db->fetchValue("SELECT COUNT(*) FROM school_pdfs WHERE {$where} AND active = 1", $params) > 0;
         $newest = $this->db->fetchValue(
             "SELECT id FROM school_pdfs WHERE {$where} ORDER BY pdf_created_at IS NULL, pdf_created_at DESC, id DESC LIMIT 1",
-            [$param],
+            $params,
         );
-        $this->db->run("UPDATE school_pdfs SET active = (id = ?) WHERE {$where}", [$newest, $param]);
+        $this->db->run("UPDATE school_pdfs SET active = (id = ?) WHERE {$where}", [$newest, ...$params]);
 
         return $hadActive;
+    }
+
+    /** Hat das Konto schon eine PDF mit einer anderen (nicht leeren) Schüler-ID? */
+    private function idConflict(int $userId, string $schuelerId): bool
+    {
+        return $schuelerId !== '' && $this->db->fetchValue(
+            "SELECT 1 FROM school_pdfs WHERE user_id = ? AND schueler_id <> '' AND schueler_id <> ? LIMIT 1",
+            [$userId, $schuelerId],
+        ) !== null;
     }
 
     private function log(string $source, string $filename, string $status, string $message, ?int $pdfId = null): void
