@@ -190,7 +190,7 @@
   function drawDuty(D){
     var N='#153d6f', P='#4f84c4', ge=D.geNeu?[1,1,0,0]:[0,0,1,1];
     var rows=[['Deutsch',[1,1,1,1],N,''],['Mathematik',[1,1,1,1],N,''],['Eine Fremdsprache',[1,1,1,1],N,'in Kl. 10 neu begonnen: dazu eine fortgeführte Sprache in Q1+Q2'],
-      ['Eine Naturwissenschaft',[1,1,1,1],N,'nur Biologie: zusätzlich 2 Kurse Physik oder Chemie'],['Ein Fach aus Aufgabenfeld II',[1,1,1,1],N,'Geschichte, Politik, Geografie, Philosophie oder Sozialwiss.'],
+      ['Eine Naturwissenschaft',[1,1,1,1],N,'Physik, Chemie oder Biologie'],['+ Physik oder Chemie, wenn das Biologie ist',[1,1,0,0],P,'2 Kurse, am besten gleich in Q1+Q2'],['Ein Fach aus Aufgabenfeld II',[1,1,1,1],N,'Geschichte, Politik, Geografie, Philosophie oder Sozialwiss.'],
       ['+ Politik, wenn das Geschichte ist',[0,0,1,1],P,'oder ein weiteres Fach aus Aufgabenfeld II durchgehend'],
       ['+ Geschichte, wenn nicht',ge,P,D.geNeu?'<span class="neu">NEU</span> für Ihren Jahrgang in Q1+Q2':'für Ihren Jahrgang noch in Q3+Q4'],
       ['Musik, Kunst oder DS',[1,1,0,0],'#365d44','2 Kurse, Q1+Q2 oder Q3+Q4'],['Sportpraxis',[1,1,1,1],'#b66a00','ein Kurs je Halbjahr']];
@@ -209,7 +209,7 @@
   }
   function drawAlerts(D){
     var A=[['Präsentationsprüfung im Prüfungsfach','Bei der Präsentationsprüfung muss die 5. PK ein eigenes, fünftes Fach sein.'],['Aufgabenfeld fehlt','Ohne Aufgabenfeld II unter den fünf Prüfungsteilen ist die Wahl ungültig.'],
-      ['Referenzfach nicht durchgehend','Auch das Fach der 5. PK läuft von Q1 bis Q4.'],['Mehr als 24 Pflicht-Grundkurse','Dann ist die Wahl ungültig.'],
+      ['Referenzfach nicht durchgehend','Auch das Fach der 5. PK läuft von Q1 bis Q4.'],['Mehr als 24 Grundkurse einbringpflichtig','Belegen dürfen Sie mehr. Müssen aber mehr als 24 Grundkurse eingebracht werden, ist die Wahl ungültig.'],
       ['Biologie als einzige Naturwissenschaft','Der zusätzliche Block Physik oder Chemie fehlt.'],['Geschichte im falschen Jahr','Für Ihren Jahrgang '+(D.geNeu?'Q1+Q2, nicht mehr Q3+Q4.':'noch Q3+Q4.')],
       ['Nicht-Ballsport erst in Q4','Fällt er aus, bleiben nur Ballspiele.'],['Wahlpflichtfach vergessen','Informatik, Sozialwiss. und DS nur mit Wahlpflichtfach aus Klasse 10.']];
     $('#alerts').innerHTML=A.map(function(a){return '<div class="f"><b>'+a[0]+'</b>'+a[1]+'</div>';}).join('');
@@ -218,21 +218,20 @@
     var keep={}; $$('#checks input').forEach(function(i){ keep[i.id]=i.checked; });
     var I=['Fremdsprachen und Wahlpflichtfach im Planer eingetragen','Zwei Leistungskurse, der 1. LK erfüllt die strengere Regel','3. PF, 4. PF und Referenzfach der 5. PK gewählt','Alle drei Aufgabenfelder unter den fünf Prüfungsteilen',
       'Belegpflichten erfüllt, Geschichte in '+(D.geNeu?'Q1+Q2':'Q3+Q4'),'Vier Sportkurse, höchstens drei Ballspiele, Nicht-Ballsport früh','Zusatzkurse mit dem Päko besprochen','Mindestens 40 Kurse und 66 Jahreswochenstunden',
-      'Keine rote Meldung, orange Hinweise besprochen','Abgegeben, Formular in 100 % gedruckt, Lernraum erledigt'];
+      'Keine rote Meldung, orange Hinweise besprochen','Im Planer vor der Frist „Wahl abgeben“ geklickt'];
     var h=''; [I.slice(0,5),I.slice(5)].forEach(function(col,c){ h+='<div class="chkbox">'+col.map(function(t,i){var id='ck'+c+'-'+i;return '<label for="'+id+'"><input type="checkbox" id="'+id+'"'+(keep[id]?' checked':'')+'><span>'+t+'</span></label>';}).join('')+'</div>'; });
     $('#checks').innerHTML=h;
   }
   (function(){
     var K={"A1":"Leichtathletik","B1":"Basketball","B3":"Fußball","B4":"Handball","B5":"Hockey","B6":"Rugby","B7":"Volleyball","B8":"Badminton","B10":"Tischtennis","B12":"Ultimate Frisbee","C1":"Geräteturnen","D1":"Gymnastik/Tanz","E1":"Schwimmen","G2":"Rudern","H1":"Fitness"};
-    var S=[["A1","B3","B4","B12","B7","B8","B10","C1","D1","E1","G2","H1"],["A1","B1","B3","B5","B6","B7","B8","B10","D1","E1","G2","H1"],["A1","B3","B4","B12","B7","B8","B10","C1","D1","E1","G2","H1"],["A1","B1","B3","B5","B6","B7","B8","B10","D1","E1","G2","H1"]];
-    var h='<thead><tr><th>Kurs</th><th class="c">Q1</th><th class="c">Q2</th><th class="c">Q3</th><th class="c">Q4</th></tr></thead><tbody>';
-    Object.keys(K).forEach(function(k){ h+='<tr><td style="padding-block:calc(var(--u)*.22)"><span class="bdg '+(k[0]==='B'?'sp':'gk')+'" style="min-width:calc(var(--u)*3.4);font-size:calc(var(--u)*1)">'+k+'</span> '+K[k]+'</td>'+S.map(function(s){return '<td class="c" style="padding-block:calc(var(--u)*.22)">'+(s.indexOf(k)>-1?'●':'<span style="color:var(--strong)">·</span>')+'</td>';}).join('')+'</tr>'; });
-    $('#sporttab').innerHTML=h+'</tbody>';
+    var item=function(k){ return '<span><b class="bdg '+(k[0]==='B'?'sp':'gk')+'">'+k+'</b>'+K[k]+'</span>'; }, keys=Object.keys(K);
+    $('#sporttab').innerHTML='<h3>Ballspiele, höchstens drei</h3>'+keys.filter(function(k){return k[0]==='B';}).map(item).join('')
+      +'<h3>Andere Bewegungsfelder</h3>'+keys.filter(function(k){return k[0]!=='B';}).map(item).join('');
   })();
   (function(){
-    var box=$('#abgabe'), st=[['Prüfen','keine rote Meldung mehr'],['Beraten','orange Hinweise mit dem Päko'],['Abgeben','im Planer „Wahl abgeben“'],['Formular','PDF in 100 % drucken'],['Lernraum','Kurswahlbogen erledigen']];
-    var svg=el('svg',{viewBox:'0 0 1000 170',role:'img','aria-label':'Fünf Schritte bis zur Abgabe'},box), xs=st.map(function(s,i){return 110+i*195;});
-    el('line',{x1:xs[0],y1:60,x2:xs[4],y2:60,stroke:'#153d6f','stroke-width':12,'stroke-linecap':'round','class':'rl',pathLength:1},svg);
+    var box=$('#abgabe'), st=[['Prüfen','keine rote Meldung mehr'],['Beraten','orange Hinweise mit dem Päko'],['Abgeben','im Planer „Wahl abgeben“, dort gespeichert']];
+    var svg=el('svg',{viewBox:'0 0 1000 170',role:'img','aria-label':'Drei Schritte bis zur Abgabe'},box), xs=st.map(function(s,i){return 170+i*330;});
+    el('line',{x1:xs[0],y1:60,x2:xs[xs.length-1],y2:60,stroke:'#153d6f','stroke-width':12,'stroke-linecap':'round','class':'rl',pathLength:1},svg);
     st.forEach(function(s,i){ el('circle',{cx:xs[i],cy:60,r:20,fill:'#fff',stroke:'#153d6f','stroke-width':6,'class':'rs',style:'--i:'+i},svg); var g=el('g',{'class':'rt',style:'--i:'+i},svg); T(xs[i],24,String(i+1),{s:18,w:800,c:'#153d6f',a:'middle'},g); T(xs[i],112,s[0],{s:22,w:750,c:'#142f50',a:'middle'},g); T(xs[i],140,s[1],{s:14,c:'#5d6877',a:'middle'},g); });
   })();
   $('#blick').innerHTML=BLICK.map(function(b,i){return '<div class="f"><span class="no">'+(i+1)+'</span><b>'+b[0]+'</b>'+b[1]+'</div>';}).join('');
@@ -312,7 +311,7 @@
     ma:['Mathematik',3,'ma','L1 L2 P K'],ph:['Physik',3,'','L1 L2 P K'],ch:['Chemie',3,'','L1 L2 P K'],bi:['Biologie',3,'','L1 L2 P K'],inf:['Informatik',3,'','L2 P K'],spo:['Sport',0,'kf','P4 K']};
   var ROLES=[['lk1','1. LK','lk','L1'],['lk2','2. LK','lk','L2'],['pf3','3. PF','pf','P'],['pf4','4. PF','pf','P4'],['pk5','5. PK','pk','K']];
   var BK={lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku',form:'praes'};
-  var BK_PRE=[['Beispiel',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku',form:'praes'}],['Präsentation im PF',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ge',form:'praes'}],['Feld II fehlt',{lk1:'de',lk2:'en',pf3:'ma',pf4:'bi',pk5:'ku',form:'praes'}],['Zu viel Kunst',{lk1:'ma',lk2:'en',pf3:'ku',pf4:'spo',pk5:'ge',form:'praes'}],['Lernleistung im PF',{lk1:'ma',lk2:'ge',pf3:'de',pf4:'bi',pk5:'ma',form:'bll'}]];
+  var BK_PRE=[['Beispiel',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku',form:'praes'}],['Präsentation im PF',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ge',form:'praes'}],['Feld II fehlt',{lk1:'de',lk2:'en',pf3:'ma',pf4:'bi',pk5:'ku',form:'praes'}],['Kunst und Sport',{lk1:'ma',lk2:'en',pf3:'ku',pf4:'spo',pk5:'ge',form:'praes'}],['Lernleistung im PF',{lk1:'ma',lk2:'ge',pf3:'de',pf4:'bi',pk5:'ma',form:'bll'}]];
   function roleOk(id,role){ var r=SUBJ[id][3].split(' '); return role==='P4' ? (r.indexOf('P4')>-1||r.indexOf('P')>-1) : r.indexOf(role)>-1; }
   function drawBk(){
     var box=$('#bk'), h='';

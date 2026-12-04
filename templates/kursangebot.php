@@ -107,7 +107,7 @@ $stufe = ['jetzt in Q3/Q4', 'jetzt in Q1/Q2', 'wählt jetzt in Klasse 10'];
 
   <section class="pub-card pub-block" aria-labelledby="sport-h">
     <h2 id="sport-h">Sportkurse je Halbjahr</h2>
-    <p class="pub-lead">Ein Sportkurs pro Halbjahr, höchstens drei aus den Ballspielen (Kürzel B). Das Angebot wechselt von Halbjahr zu Halbjahr.</p>
+    <p class="pub-lead">Ein Sportkurs pro Halbjahr, höchstens drei aus den Ballspielen (Kürzel B). Ob ein Kurs zustande kommt, hängt von den Anmeldungen ab.</p>
     <div class="ka-sport">
       <?php foreach ($sport as $q => $kurse): ?>
         <div class="ka-half">

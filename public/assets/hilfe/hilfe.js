@@ -191,7 +191,7 @@
     'Keine rote Meldung mehr im Planer',
     'Orange Hinweise mit dem Päko besprochen',
     'Im Planer „Wahl abgeben“ geklickt',
-    'Kurswahlformular in 100 % gedruckt und abgegeben, Kurswahlbogen im Lernraum erledigt'
+    'Im Planer vor der Frist „Wahl abgeben“ geklickt'
   ];
   var KEY='kurswahl-leitfaden-checkliste', saved={};
   try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
