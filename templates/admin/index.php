@@ -84,20 +84,20 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
   <section class="card">
     <h2>PDFs ohne Konto (<?= count($unassigned) ?>)</h2>
     <p class="muted small">Für diese PDFs gibt es kein Konto mit dem abgeleiteten Login. Lege das Konto an (Import) oder ordne von Hand zu.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="cards">
       <tr><th>Name in der PDF</th><th>Klasse</th><th>erwarteter Login</th><th>Datei</th><th>Zuordnen</th><th></th></tr>
       <?php foreach ($unassigned as $p): ?>
       <tr>
-        <td><?= e($p['name']) ?></td><td><?= e($p['klasse']) ?></td><td><code><?= e($p['login_key']) ?></code></td>
-        <td><a href="<?= e($ctx->url('/admin/pdfs/' . $p['id'])) ?>"><?= e($p['filename']) ?></a></td>
-        <td>
+        <td data-label="Name in der PDF"><?= e($p['name']) ?></td><td data-label="Klasse"><?= e($p['klasse']) ?></td><td data-label="erwarteter Login"><code><?= e($p['login_key']) ?></code></td>
+        <td data-label="Datei" class="file"><a href="<?= e($ctx->url('/admin/pdfs/' . $p['id'])) ?>"><?= e($p['filename']) ?></a></td>
+        <td data-label="Zuordnen">
           <form method="post" action="<?= e($ctx->url('/admin/pdfs/' . $p['id'] . '/assign')) ?>" class="inline">
             <?= $csrf->field() ?>
             <input type="text" name="login" list="student-logins" placeholder="Login eingeben …" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Login des Kontos">
             <button class="btn sm" type="submit">Zuordnen</button>
           </form>
         </td>
-        <td>
+        <td data-label="">
           <form method="post" action="<?= e($ctx->url('/admin/pdfs/' . $p['id'] . '/delete')) ?>" class="inline" data-confirm="PDF von <?= e($p['name']) ?> löschen?">
             <?= $csrf->field() ?><button class="btn sm danger" type="submit">Löschen</button>
           </form>
@@ -123,20 +123,20 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       </select>
       <button class="btn sm" type="submit">Filtern</button>
     </form>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="cards">
       <tr><th>Login</th><th>Name (PDF)</th><th>Klasse</th><th>Schul-PDF</th><th>Wahl</th><th>Export</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr>
       <?php foreach ($students as $s): ?>
       <tr>
-        <td><code><?= e($s['login']) ?></code></td>
-        <td><?= e($s['pdf_name'] ?? $s['display_name']) ?></td>
-        <td><?= e($s['klasse'] ?? '') ?></td>
-        <td><?php if ($s['pdf_id']): ?>
+        <td data-label="Login"><code><?= e($s['login']) ?></code></td>
+        <td data-label="Name (PDF)"><?= e($s['pdf_name'] ?? $s['display_name']) ?></td>
+        <td data-label="Klasse"><?= e($s['klasse'] ?? '') ?></td>
+        <td data-label="Schul-PDF"><?php if ($s['pdf_id']): ?>
           <a href="<?= e($ctx->url('/admin/pdfs/' . $s['pdf_id'])) ?>">PDF</a>
           <form method="post" action="<?= e($ctx->url('/admin/pdfs/' . $s['pdf_id'] . '/assign')) ?>" class="inline" data-confirm="Zuordnung der PDF lösen?">
             <?= $csrf->field() ?><input type="hidden" name="user_id" value="0"><button class="btn sm" type="submit">lösen</button>
           </form>
         <?php else: ?><span class="muted">fehlt</span><?php endif; ?></td>
-        <td>
+        <td data-label="Wahl">
           <?php if ($s['submitted_at']): ?><span class="tag importiert">abgegeben</span> <?= e($fmt($s['submitted_at'])) ?>
           <?php elseif ($s['saved_at']): ?>gespeichert <?= e($fmt($s['saved_at'])) ?>
           <?php else: ?><span class="muted">keine</span><?php endif; ?>
@@ -149,13 +149,13 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
             </form>
           <?php endif; ?>
         </td>
-        <td class="nowrap">
+        <td data-label="Export" class="nowrap">
           <?php if ($s['pdf_id']): ?><a class="btn sm" href="<?= e($ctx->url('/admin/students/' . $s['id'] . '/form')) ?>"
             title="<?= $s['saved_at'] ? 'Kurswahl-PDF mit den Kreuzen der gespeicherten Wahl' : 'Noch keine Wahl gespeichert – PDF unausgefüllt' ?>">Formular (PDF)</a><?php endif; ?>
           <a class="btn sm" href="<?= e($ctx->url('/admin/students/' . $s['id'] . '/csv')) ?>" title="Wahl dieses Schülers als CSV für Excel">Wahl (CSV)</a>
         </td>
-        <td><?= e($fmt($s['last_login_at'])) ?></td>
-        <td>
+        <td data-label="Letzte Anmeldung"><?= e($fmt($s['last_login_at'])) ?></td>
+        <td data-label="Aktionen">
           <form method="post" action="<?= e($ctx->url('/admin/users/' . $s['id'] . '/password')) ?>" class="inline">
             <?= $csrf->field() ?>
             <input type="password" name="password" placeholder="neues Passwort" autocomplete="new-password" minlength="4" required>
@@ -184,12 +184,12 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
 
   <section class="card">
     <h2>Import-Protokoll</h2>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="cards">
       <tr><th>Zeit</th><th>Quelle</th><th>Datei</th><th>Status</th><th>Hinweis</th></tr>
       <?php foreach ($log as $l): ?>
       <tr>
-        <td><?= e($fmt($l['created_at'])) ?></td><td><?= e($l['source']) ?></td><td><?= e($l['filename']) ?></td>
-        <td><span class="tag <?= e($l['status']) ?>"><?= e($l['status']) ?></span></td><td><?= e($l['message']) ?></td>
+        <td data-label="Zeit"><?= e($fmt($l['created_at'])) ?></td><td data-label="Quelle"><?= e($l['source']) ?></td><td data-label="Datei" class="file"><?= e($l['filename']) ?></td>
+        <td data-label="Status"><span class="tag <?= e($l['status']) ?>"><?= e($l['status']) ?></span></td><td data-label="Hinweis"><?= e($l['message']) ?></td>
       </tr>
       <?php endforeach; ?>
       <?php if (!$log): ?><tr><td colspan="5" class="muted">Noch nichts eingelesen.</td></tr><?php endif; ?>

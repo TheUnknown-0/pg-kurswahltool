@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.4 – 2026-12-04
+
+- Admin-Übersicht bei Browser-Zoom: Lange Dateinamen (z. B. `10B_Kurswahl_Abitur_…pdf`) brechen um, statt die Tabelle zu verbreitern. Bei schmaler Ansicht (etwa ab 150 % Zoom auf Laptops) erscheinen „PDFs ohne Konto“, Schülerliste und Import-Protokoll als Karten untereinander, ohne seitlichen Scrollbalken.
+
 ## 1.3.3 – 2026-12-04
 
 - Admin-Übersicht deutlich schneller bei vielen Schülerkonten: Die Schülerliste ist in Seiten zu je 100 Konten aufgeteilt (Suche und Filter bleiben beim Blättern erhalten).
