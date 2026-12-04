@@ -43,10 +43,10 @@ const KURSANGEBOT_STANDARD = /*JSON*/{
  "sport": {
   "katalog": {"A1":"Leichtathletik","B1":"Basketball","B3":"Fußball","B4":"Handball","B5":"Hockey","B6":"Rugby","B7":"Volleyball","B8":"Badminton","B10":"Tischtennis","B12":"Ultimate Frisbee","C1":"Geräteturnen","D1":"Gymnastik/Tanz","E1":"Schwimmen","G2":"Rudern","H1":"Fitness"},
   "sems": [
-   ["A1","B3","B4","B12","B7","B8","B10","C1","D1","E1","G2","H1"],
-   ["A1","B1","B3","B5","B6","B7","B8","B10","D1","E1","G2","H1"],
-   ["A1","B3","B4","B12","B7","B8","B10","C1","D1","E1","G2","H1"],
-   ["A1","B1","B3","B5","B6","B7","B8","B10","D1","E1","G2","H1"]
+   ["A1","B1","B3","B4","B5","B6","B7","B8","B10","B12","C1","D1","E1","G2","H1"],
+   ["A1","B1","B3","B4","B5","B6","B7","B8","B10","B12","C1","D1","E1","G2","H1"],
+   ["A1","B1","B3","B4","B5","B6","B7","B8","B10","B12","C1","D1","E1","G2","H1"],
+   ["A1","B1","B3","B4","B5","B6","B7","B8","B10","B12","C1","D1","E1","G2","H1"]
   ]
  }
 }/*JSON*/;

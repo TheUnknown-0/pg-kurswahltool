@@ -132,6 +132,13 @@ ul.ck li,ul.dot li{position:relative;padding-left:calc(var(--u)*2.1)}
 ul.ck li::before{content:"";position:absolute;left:calc(var(--u)*.2);top:calc(var(--u)*.45);width:calc(var(--u)*.55);height:calc(var(--u)*1);border:solid var(--navy);border-width:0 calc(var(--u)*.28) calc(var(--u)*.28) 0;transform:rotate(45deg)}
 ul.dot li::before{content:"";position:absolute;left:calc(var(--u)*.25);top:calc(var(--u)*.5);width:calc(var(--u)*.85);height:calc(var(--u)*.85);border-radius:50%;background:var(--paper);border:calc(var(--u)*.25) solid var(--navy)}
 ul.tight{gap:calc(var(--u)*.4)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.55) calc(var(--u)*1.6);font-size:calc(var(--u)*1.45);align-content:start}
+.sgrid h3{grid-column:1/-1;margin-top:calc(var(--u)*.4)}
+.sgrid span{display:flex;align-items:center;gap:calc(var(--u)*.7)}
+.sgrid .bdg{min-width:calc(var(--u)*3.4);font-size:calc(var(--u)*1)}
+.zk{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6)}
+.zk span{background:var(--paper);border:1px solid var(--map);border-left:calc(var(--u)*.35) solid var(--blue3);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.45) calc(var(--u)*.9);font-size:calc(var(--u)*1.4);font-weight:650;color:var(--head)}
+.zk small{display:block;font-weight:500;color:var(--ink-2);font-size:calc(var(--u)*1.1)}
 ol.rules{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--u)*1);counter-reset:r}
 ol.rules li{counter-increment:r;display:grid;grid-template-columns:calc(var(--u)*3.2) 1fr;gap:calc(var(--u)*1);align-items:start}
 ol.rules li::before{content:counter(r);display:grid;place-items:center;width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);border-radius:50%;border:calc(var(--u)*.3) solid var(--navy);color:var(--navy);font-weight:800;font-size:calc(var(--u)*1.4);background:var(--paper)}
@@ -456,9 +463,10 @@ b,strong{font-weight:700}
         <div class="callout warn f"><h3>Unter 5 Punkten: Leistungsausfall</h3><p class="small">Schon 4 Punkte (Note 4−) zählen als Ausfall. Ausfälle sind nur in begrenzter Zahl erlaubt.</p></div>
         <div class="callout err f"><h3>0 Punkte: Kurs gilt als nicht belegt</h3><p class="small">In Pflichtkursen kann das einen Rücktritt um ein ganzes Jahr bedeuten.</p></div>
       </div>
+      <div class="merke f">Es zählt die Note auf dem Zeugnis. Sie setzt sich aus den Klausuren und dem allgemeinen Teil (AT) zusammen.</div>
     </div>
   </div>
-  <aside class="notes"><p>In der Qualifikationsphase gibt es 0 bis 15 Punkte. Alles unter 5 Punkten ist ein Leistungsausfall, also schon die 4−. Ein Kurs mit 0 Punkten zählt, als wäre er nicht belegt worden.</p></aside>
+  <aside class="notes"><p>In der Qualifikationsphase gibt es 0 bis 15 Punkte. Alles unter 5 Punkten ist ein Leistungsausfall, also schon die 4−. Ein Kurs mit 0 Punkten zählt, als wäre er nicht belegt worden.</p><p>Maßgeblich ist immer die Kursnote auf dem Zeugnis. Sie setzt sich aus den Klausuren und dem allgemeinen Teil zusammen, also Mitarbeit, Tests und weitere Leistungen. Eine einzelne schwache Klausur ist noch kein Ausfall.</p></aside>
 </section>
 
 <section class="slide" data-id="belegen">
@@ -473,7 +481,7 @@ b,strong{font-weight:700}
         <div class="stack" style="gap:calc(var(--u)*1.4)">
           <div class="big f"><b>40</b><span>Kurse belegen: wählen und regelmäßig besuchen, mindestens 66 Jahreswochenstunden</span></div>
           <div class="big f"><b>32</b><span>Kurse einbringen: 8 Leistungskurse und 24 Grundkurse zählen für die Abiturnote</span></div>
-          <p class="small f">Die übrigen 8 sind der Puffer: Sportpraxis zählt nie, vier schwache Grundkurse fallen weg.</p>
+          <p class="small f">Die übrigen 8 sind der Puffer: Sportpraxis und vier schwache Grundkurse fallen weg. Ausnahme: Ist Sport 4. Prüfungsfach, zählen drei Kurse Sportpraxis mit.</p>
         </div>
       </div>
       <div class="merke">Auch mit dauerhafter Sportbefreiung: 40 Kurse belegen, die Sportkurse durch Grundkurse ersetzen.</div>
@@ -596,7 +604,7 @@ b,strong{font-weight:700}
       <p class="tiny">Annahme: Englisch seit Klasse 3, Französisch und Latein seit Klasse 7, alle Wahlpflichtfächer belegt. Der Planer prüft mit Ihren echten Angaben.</p>
     </div>
   </div>
-  <aside class="notes"><p>Hier lassen sich live Kombinationen ausprobieren. Die Knöpfe unten zeigen typische Fehler: eine Präsentationsprüfung im Prüfungsfach, ein fehlendes Aufgabenfeld, zu viel Kunst unter den Prüfungsfächern.</p></aside>
+  <aside class="notes"><p>Hier lassen sich live Kombinationen ausprobieren. Die Knöpfe unten zeigen typische Fehler: eine Präsentationsprüfung im Prüfungsfach, ein fehlendes Aufgabenfeld, Kunst und Sport zugleich als 3. und 4. Prüfungsfach. Erlaubt ist nur eines davon.</p></aside>
 </section>
 
 <section class="slide" data-id="pk5">
@@ -651,7 +659,7 @@ b,strong{font-weight:700}
     <div class="bd">
       <div class="cols c3">
         <div class="pnl top f"><h3>Fremdsprachen</h3><ul class="dot tight small"><li>eine Sprache durchgehend</li><li>in Klasse 10 neu begonnen: bis Q4, dazu eine fortgeführte Sprache in Q1+Q2</li><li>nur eine Sprache seit Klasse 5 bis 7, eine zweite ab 8 oder 9: die zweite in Q1+Q2</li></ul></div>
-        <div class="pnl top pk f"><h3>Naturwissenschaften</h3><ul class="dot tight small"><li>Physik, Chemie oder Biologie durchgehend</li><li>nur Biologie: dazu zwei Kurse Physik oder Chemie</li></ul></div>
+        <div class="pnl top pk f"><h3>Naturwissenschaften</h3><ul class="dot tight small"><li>Physik, Chemie oder Biologie durchgehend</li><li>nur Biologie: dazu zwei Kurse Physik oder Chemie, am besten direkt in Q1+Q2</li></ul></div>
         <div class="pnl top grey f"><h3>Musik, Kunst, DS</h3><ul class="dot tight small"><li>zwei Kurse in einem Fach</li><li>entfällt, wenn die zweite Fremdsprache erst in Klasse 10 begann</li></ul></div>
       </div>
       <div class="merke">Grundkurse immer im Block: Q1+Q2 oder Q3+Q4, nie ein einzelnes Halbjahr.</div>
@@ -686,10 +694,10 @@ b,strong{font-weight:700}
 
 <section class="slide" data-id="sportangebot">
   <div class="sl">
-    <h2>Das Sportangebot wechselt je Halbjahr</h2>
+    <h2>Alle Sportkurse sind in jedem Halbjahr wählbar</h2>
     <div class="bd">
       <div class="cols wl">
-        <div class="tblwrap"><table class="tbl" id="sporttab" style="font-size:calc(var(--u)*1.2)"></table></div>
+        <div class="pnl line sgrid" id="sporttab"></div>
         <div class="stack">
           <div class="pnl top sp"><h3>Sport als Prüfungsfach</h3><p class="small">Als 4. PF oder 5. PK: zusätzlich zwei Kurse Sporttheorie in Q3 und Q4.</p></div>
           <div class="pnl top"><h3>Dauerhaft befreit</h3><p class="small"><b>40 Kurse bleiben Pflicht</b>, die Lücke füllen Grundkurse.</p><p class="tiny" style="margin-top:calc(var(--u)*.5)">39 reichen nur, wenn Sport Prüfungsfach ist und in Q4 aus gesundheitlichen Gründen nicht belegt werden kann (§ 13 Abs. 7 VO-GO, auf Antrag).</p></div>
@@ -698,7 +706,7 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Die Reihenfolge der Sportkurse kann von Ihren Wünschen abweichen, wenn es organisatorisch nicht anders geht.</p></aside>
+  <aside class="notes"><p>Jeder Sportkurs kann in jedem Halbjahr gewählt werden. Ob ein Kurs zustande kommt, hängt von den Anmeldungen ab. Die Reihenfolge der Sportkurse kann von Ihren Wünschen abweichen, wenn es organisatorisch nicht anders geht.</p></aside>
 </section>
 
 <section class="slide" data-id="zusatz">
@@ -707,7 +715,7 @@ b,strong{font-weight:700}
     <div class="bd">
       <div class="cols wl">
         <div class="stack">
-          <p class="small">Kreatives Schreiben, TOEFL, Debating (Englisch, Politik), Textiles Gestalten, Chor, Big Band, Studium und Beruf, Geschichte und Religion, Relativitätstheorie, Astronomie</p>
+          <div class="zk f"><span>Kreatives Schreiben<small>Deutsch</small></span><span>TOEFL<small>Englisch</small></span><span>Debating<small>Englisch, Politik</small></span><span>Textiles Gestalten<small>Kunst</small></span><span>Chor<small>Musik</small></span><span>Big Band<small>Musik</small></span><span>Studium und Beruf</span><span>Geschichte und Religion</span><span>Relativitätstheorie<small>Physik</small></span><span>Astronomie<small>Physik</small></span></div>
           <ul class="ck small">
             <li class="f">Zählen zu den 40 Kursen und 66 Stunden.</li>
             <li class="f">Einbringen nur mit mindestens zwei Grundkursen im zugehörigen Fach (Ausnahme Musik).</li>
@@ -715,11 +723,14 @@ b,strong{font-weight:700}
             <li class="f">Debating Englisch nur Q1+Q2, Debating Politik nur Q3+Q4.</li>
           </ul>
         </div>
-        <div class="callout warn" style="align-self:start"><h3>Sonderregeln</h3><p>Für Zusatzkurse gibt es weitere Sonderregelungen. Sprechen Sie Ihre Zusatzkurse auf jeden Fall mit dem Päko ab, bevor Sie wählen.</p></div>
+        <div class="stack">
+          <div class="callout warn"><h3>Vorher mit dem Päko sprechen</h3><p class="small">Für Zusatzkurse gibt es weitere Sonderregeln. Sprechen Sie Ihre Zusatzkurse auf jeden Fall mit dem Päko ab, bevor Sie wählen.</p></div>
+          <div class="callout"><h3>Keine Garantie</h3><p class="small">Ein Zusatzkurs findet nur statt, wenn sich genug Schülerinnen und Schüler anmelden und er in den Stundenplan passt.</p></div>
+        </div>
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Zusatzkurse sind eine gute Ergänzung. Beim Einbringen gibt es aber viele Sonderregeln (§ 26 Abs. 3 VO-GO). Deshalb: vor der Wahl mit der Pädagogischen Koordination besprechen.</p></aside>
+  <aside class="notes"><p>Zusatzkurse sind eine gute Ergänzung. Beim Einbringen gibt es aber viele Sonderregeln (§ 26 Abs. 3 VO-GO). Deshalb: vor der Wahl mit der Pädagogischen Koordination besprechen. Und es gibt keine Garantie, dass ein Zusatzkurs zustande kommt.</p></aside>
 </section>
 
 <!-- ============ Station 6 ============ -->
@@ -766,7 +777,7 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Je mehr Pflichtkurse eingebracht werden müssen, desto weniger Spielraum bleibt. Sportpraxis wird nie eingebracht. Der Planer zeigt die Zahl direkt an.</p></aside>
+  <aside class="notes"><p>Je mehr Pflichtkurse eingebracht werden müssen, desto weniger Spielraum bleibt. Sportpraxis wird nur eingebracht, wenn Sport 4. Prüfungsfach ist, dann drei Kurse. Der Planer zeigt die Zahl direkt an.</p></aside>
 </section>
 
 <section class="slide" data-id="beispiel" data-fn="netz">
@@ -837,11 +848,12 @@ b,strong{font-weight:700}
 
 <section class="slide" data-id="abgabe">
   <div class="sl">
-    <h2>In fünf Schritten zur Abgabe</h2>
+    <h2>In drei Schritten zur Abgabe</h2>
     <div class="bd"><div id="abgabe" class="route"></div>
-      <div class="merke">Nach „Wahl abgeben“ ist die Wahl gesperrt. Das Formular in Originalgröße drucken, also 100 %.</div></div>
+      <div class="merke">Nach „Wahl abgeben“ ist die Wahl im Planer gespeichert und gesperrt. PDF speichern oder den Kurswahlbogen im Lernraum ausfüllen geht weiterhin, ist aber nicht mehr nötig.</div>
+      <div class="callout warn"><p class="small"><b>Keine Garantie:</b> Ein Kurs kommt nur mit genug Anmeldungen zustande, und nicht jede Kombination passt in den Stundenplan. Im Einzelfall meldet sich die Pädagogische Koordination.</p></div></div>
   </div>
-  <aside class="notes"><p>Die Kurswahl wird in den Klassen gemeinsam besprochen und digital abgegeben. Änderungen nach der Abgabe nur über die Pädagogische Koordination.</p></aside>
+  <aside class="notes"><p>Die Kurswahl wird in den Klassen gemeinsam besprochen und digital im Planer abgegeben. Dort ist sie gespeichert; ein Ausdruck oder der Kurswahlbogen im Lernraum ist nicht mehr nötig. Änderungen nach der Abgabe nur über die Pädagogische Koordination.</p><p>Wichtig: Es gibt keine Garantie, dass jeder Kurs zustande kommt oder jede Kombination im Stundenplan möglich ist.</p></aside>
 </section>
 
 <section class="slide" data-id="termine">
@@ -1289,7 +1301,7 @@ b,strong{font-weight:700}
   function drawDuty(D){
     var N='#153d6f', P='#4f84c4', ge=D.geNeu?[1,1,0,0]:[0,0,1,1];
     var rows=[['Deutsch',[1,1,1,1],N,''],['Mathematik',[1,1,1,1],N,''],['Eine Fremdsprache',[1,1,1,1],N,'in Kl. 10 neu begonnen: dazu eine fortgeführte Sprache in Q1+Q2'],
-      ['Eine Naturwissenschaft',[1,1,1,1],N,'nur Biologie: zusätzlich 2 Kurse Physik oder Chemie'],['Ein Fach aus Aufgabenfeld II',[1,1,1,1],N,'Geschichte, Politik, Geografie, Philosophie oder Sozialwiss.'],
+      ['Eine Naturwissenschaft',[1,1,1,1],N,'Physik, Chemie oder Biologie'],['+ Physik oder Chemie, wenn das Biologie ist',[1,1,0,0],P,'2 Kurse, am besten gleich in Q1+Q2'],['Ein Fach aus Aufgabenfeld II',[1,1,1,1],N,'Geschichte, Politik, Geografie, Philosophie oder Sozialwiss.'],
       ['+ Politik, wenn das Geschichte ist',[0,0,1,1],P,'oder ein weiteres Fach aus Aufgabenfeld II durchgehend'],
       ['+ Geschichte, wenn nicht',ge,P,D.geNeu?'<span class="neu">NEU</span> für Ihren Jahrgang in Q1+Q2':'für Ihren Jahrgang noch in Q3+Q4'],
       ['Musik, Kunst oder DS',[1,1,0,0],'#365d44','2 Kurse, Q1+Q2 oder Q3+Q4'],['Sportpraxis',[1,1,1,1],'#b66a00','ein Kurs je Halbjahr']];
@@ -1308,7 +1320,7 @@ b,strong{font-weight:700}
   }
   function drawAlerts(D){
     var A=[['Präsentationsprüfung im Prüfungsfach','Bei der Präsentationsprüfung muss die 5. PK ein eigenes, fünftes Fach sein.'],['Aufgabenfeld fehlt','Ohne Aufgabenfeld II unter den fünf Prüfungsteilen ist die Wahl ungültig.'],
-      ['Referenzfach nicht durchgehend','Auch das Fach der 5. PK läuft von Q1 bis Q4.'],['Mehr als 24 Pflicht-Grundkurse','Dann ist die Wahl ungültig.'],
+      ['Referenzfach nicht durchgehend','Auch das Fach der 5. PK läuft von Q1 bis Q4.'],['Mehr als 24 Grundkurse einbringpflichtig','Belegen dürfen Sie mehr. Müssen aber mehr als 24 Grundkurse eingebracht werden, ist die Wahl ungültig.'],
       ['Biologie als einzige Naturwissenschaft','Der zusätzliche Block Physik oder Chemie fehlt.'],['Geschichte im falschen Jahr','Für Ihren Jahrgang '+(D.geNeu?'Q1+Q2, nicht mehr Q3+Q4.':'noch Q3+Q4.')],
       ['Nicht-Ballsport erst in Q4','Fällt er aus, bleiben nur Ballspiele.'],['Wahlpflichtfach vergessen','Informatik, Sozialwiss. und DS nur mit Wahlpflichtfach aus Klasse 10.']];
     $('#alerts').innerHTML=A.map(function(a){return '<div class="f"><b>'+a[0]+'</b>'+a[1]+'</div>';}).join('');
@@ -1317,21 +1329,20 @@ b,strong{font-weight:700}
     var keep={}; $$('#checks input').forEach(function(i){ keep[i.id]=i.checked; });
     var I=['Fremdsprachen und Wahlpflichtfach im Planer eingetragen','Zwei Leistungskurse, der 1. LK erfüllt die strengere Regel','3. PF, 4. PF und Referenzfach der 5. PK gewählt','Alle drei Aufgabenfelder unter den fünf Prüfungsteilen',
       'Belegpflichten erfüllt, Geschichte in '+(D.geNeu?'Q1+Q2':'Q3+Q4'),'Vier Sportkurse, höchstens drei Ballspiele, Nicht-Ballsport früh','Zusatzkurse mit dem Päko besprochen','Mindestens 40 Kurse und 66 Jahreswochenstunden',
-      'Keine rote Meldung, orange Hinweise besprochen','Abgegeben, Formular in 100 % gedruckt, Lernraum erledigt'];
+      'Keine rote Meldung, orange Hinweise besprochen','Im Planer vor der Frist „Wahl abgeben“ geklickt'];
     var h=''; [I.slice(0,5),I.slice(5)].forEach(function(col,c){ h+='<div class="chkbox">'+col.map(function(t,i){var id='ck'+c+'-'+i;return '<label for="'+id+'"><input type="checkbox" id="'+id+'"'+(keep[id]?' checked':'')+'><span>'+t+'</span></label>';}).join('')+'</div>'; });
     $('#checks').innerHTML=h;
   }
   (function(){
     var K={"A1":"Leichtathletik","B1":"Basketball","B3":"Fußball","B4":"Handball","B5":"Hockey","B6":"Rugby","B7":"Volleyball","B8":"Badminton","B10":"Tischtennis","B12":"Ultimate Frisbee","C1":"Geräteturnen","D1":"Gymnastik/Tanz","E1":"Schwimmen","G2":"Rudern","H1":"Fitness"};
-    var S=[["A1","B3","B4","B12","B7","B8","B10","C1","D1","E1","G2","H1"],["A1","B1","B3","B5","B6","B7","B8","B10","D1","E1","G2","H1"],["A1","B3","B4","B12","B7","B8","B10","C1","D1","E1","G2","H1"],["A1","B1","B3","B5","B6","B7","B8","B10","D1","E1","G2","H1"]];
-    var h='<thead><tr><th>Kurs</th><th class="c">Q1</th><th class="c">Q2</th><th class="c">Q3</th><th class="c">Q4</th></tr></thead><tbody>';
-    Object.keys(K).forEach(function(k){ h+='<tr><td style="padding-block:calc(var(--u)*.22)"><span class="bdg '+(k[0]==='B'?'sp':'gk')+'" style="min-width:calc(var(--u)*3.4);font-size:calc(var(--u)*1)">'+k+'</span> '+K[k]+'</td>'+S.map(function(s){return '<td class="c" style="padding-block:calc(var(--u)*.22)">'+(s.indexOf(k)>-1?'●':'<span style="color:var(--strong)">·</span>')+'</td>';}).join('')+'</tr>'; });
-    $('#sporttab').innerHTML=h+'</tbody>';
+    var item=function(k){ return '<span><b class="bdg '+(k[0]==='B'?'sp':'gk')+'">'+k+'</b>'+K[k]+'</span>'; }, keys=Object.keys(K);
+    $('#sporttab').innerHTML='<h3>Ballspiele, höchstens drei</h3>'+keys.filter(function(k){return k[0]==='B';}).map(item).join('')
+      +'<h3>Andere Bewegungsfelder</h3>'+keys.filter(function(k){return k[0]!=='B';}).map(item).join('');
   })();
   (function(){
-    var box=$('#abgabe'), st=[['Prüfen','keine rote Meldung mehr'],['Beraten','orange Hinweise mit dem Päko'],['Abgeben','im Planer „Wahl abgeben“'],['Formular','PDF in 100 % drucken'],['Lernraum','Kurswahlbogen erledigen']];
-    var svg=el('svg',{viewBox:'0 0 1000 170',role:'img','aria-label':'Fünf Schritte bis zur Abgabe'},box), xs=st.map(function(s,i){return 110+i*195;});
-    el('line',{x1:xs[0],y1:60,x2:xs[4],y2:60,stroke:'#153d6f','stroke-width':12,'stroke-linecap':'round','class':'rl',pathLength:1},svg);
+    var box=$('#abgabe'), st=[['Prüfen','keine rote Meldung mehr'],['Beraten','orange Hinweise mit dem Päko'],['Abgeben','im Planer „Wahl abgeben“, dort gespeichert']];
+    var svg=el('svg',{viewBox:'0 0 1000 170',role:'img','aria-label':'Drei Schritte bis zur Abgabe'},box), xs=st.map(function(s,i){return 170+i*330;});
+    el('line',{x1:xs[0],y1:60,x2:xs[xs.length-1],y2:60,stroke:'#153d6f','stroke-width':12,'stroke-linecap':'round','class':'rl',pathLength:1},svg);
     st.forEach(function(s,i){ el('circle',{cx:xs[i],cy:60,r:20,fill:'#fff',stroke:'#153d6f','stroke-width':6,'class':'rs',style:'--i:'+i},svg); var g=el('g',{'class':'rt',style:'--i:'+i},svg); T(xs[i],24,String(i+1),{s:18,w:800,c:'#153d6f',a:'middle'},g); T(xs[i],112,s[0],{s:22,w:750,c:'#142f50',a:'middle'},g); T(xs[i],140,s[1],{s:14,c:'#5d6877',a:'middle'},g); });
   })();
   $('#blick').innerHTML=BLICK.map(function(b,i){return '<div class="f"><span class="no">'+(i+1)+'</span><b>'+b[0]+'</b>'+b[1]+'</div>';}).join('');
@@ -1411,7 +1422,7 @@ b,strong{font-weight:700}
     ma:['Mathematik',3,'ma','L1 L2 P K'],ph:['Physik',3,'','L1 L2 P K'],ch:['Chemie',3,'','L1 L2 P K'],bi:['Biologie',3,'','L1 L2 P K'],inf:['Informatik',3,'','L2 P K'],spo:['Sport',0,'kf','P4 K']};
   var ROLES=[['lk1','1. LK','lk','L1'],['lk2','2. LK','lk','L2'],['pf3','3. PF','pf','P'],['pf4','4. PF','pf','P4'],['pk5','5. PK','pk','K']];
   var BK={lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku',form:'praes'};
-  var BK_PRE=[['Beispiel',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku',form:'praes'}],['Präsentation im PF',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ge',form:'praes'}],['Feld II fehlt',{lk1:'de',lk2:'en',pf3:'ma',pf4:'bi',pk5:'ku',form:'praes'}],['Zu viel Kunst',{lk1:'ma',lk2:'en',pf3:'ku',pf4:'spo',pk5:'ge',form:'praes'}],['Lernleistung im PF',{lk1:'ma',lk2:'ge',pf3:'de',pf4:'bi',pk5:'ma',form:'bll'}]];
+  var BK_PRE=[['Beispiel',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku',form:'praes'}],['Präsentation im PF',{lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ge',form:'praes'}],['Feld II fehlt',{lk1:'de',lk2:'en',pf3:'ma',pf4:'bi',pk5:'ku',form:'praes'}],['Kunst und Sport',{lk1:'ma',lk2:'en',pf3:'ku',pf4:'spo',pk5:'ge',form:'praes'}],['Lernleistung im PF',{lk1:'ma',lk2:'ge',pf3:'de',pf4:'bi',pk5:'ma',form:'bll'}]];
   function roleOk(id,role){ var r=SUBJ[id][3].split(' '); return role==='P4' ? (r.indexOf('P4')>-1||r.indexOf('P')>-1) : r.indexOf(role)>-1; }
   function drawBk(){
     var box=$('#bk'), h='';

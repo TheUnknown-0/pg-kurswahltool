@@ -80,7 +80,7 @@ if ($user === null) {
         <li><h3>Leistungskurse und Prüfungsfächer</h3><p>Zwei Leistungskurse, das 3. und 4. Prüfungsfach und das Referenzfach der 5. Prüfungskomponente. Zusammen decken sie alle drei Aufgabenfelder ab.</p></li>
         <li><h3>Auffüllen und prüfen</h3><p>Belegpflichten, Sport und Zusatzkurse ergänzen, bis es mindestens 40 Kurse und 66 Jahreswochenstunden sind. Der Planer zeigt Rot und Orange, bis alles passt.</p></li>
         <li><h3>Beratung beim Päko</h3><p>Nimm deine Wahl mit und kläre alle orangen Hinweise mit dem Pädagogischen Koordinator.</p></li>
-        <li class="goal"><h3>Abgeben, vor der Frist</h3><p>Im Planer „Wahl abgeben“ klicken, das Kurswahlformular in Originalgröße (100 %) drucken und abgeben und den Kurswahlbogen im Lernraum erledigen.</p></li>
+        <li class="goal"><h3>Abgeben, vor der Frist</h3><p>Im Planer „Wahl abgeben“ klicken, dort ist sie gespeichert. Ausdruck oder Kurswahlbogen im Lernraum sind möglich, aber nicht mehr nötig.</p></li>
       </ol>
       <p class="pub-small"><a href="<?= e($ctx->url('/hilfe')) ?>#ablauf">Ausführlich im Leitfaden</a></p>
     </section>

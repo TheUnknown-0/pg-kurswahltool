@@ -4,6 +4,20 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.2 – 2026-12-04
+
+- Präsentation nach Rückmeldung aus dem Kollegium überarbeitet:
+  - Folie „Unter 5 Punkten“: Es zählt die Zeugnisnote aus Klausuren und allgemeinem Teil (AT).
+  - Folie „40 Kurse belegen“: Sportpraxis zählt doch mit, wenn Sport 4. Prüfungsfach ist (drei Kurse).
+  - Baukasten: Knopf „Zu viel Kunst“ heißt jetzt „Kunst und Sport“.
+  - Belegpflichten und Sonderfälle: nur Biologie braucht zwei Kurse Physik oder Chemie, am besten gleich in Q1+Q2.
+  - Sportangebot: Alle Sportkurse sind in jedem Halbjahr wählbar (neue Folie statt Halbjahrestabelle).
+  - Zusatzkurse übersichtlicher, mit Hinweis „Keine Garantie“.
+  - Abgabe in drei Schritten: Die Wahl ist im Planer gespeichert, Ausdruck und Lernraum sind nicht mehr nötig. Dazu der Hinweis, dass Kurse und Kombinationen nicht garantiert sind.
+  - Fehlerliste: „Mehr als 24 Grundkurse einbringpflichtig“ statt des missverständlichen „Pflicht-Grundkurse“.
+- Standard-Kursangebot: Alle Sportkurse in jedem Halbjahr. Schon gespeicherte Angebote einzelner Jahrgänge bleiben, wie sie sind.
+- Hilfe und Startseite: Ausdruck und Kurswahlbogen im Lernraum sind nicht mehr nötig, die Wahl ist im Planer gespeichert.
+
 ## 1.3.1 – 2026-12-03
 
 - Handy: Die Kopfzeile des öffentlichen Bereichs scrollt mit und die Navigation bricht um, statt Kursangebot und Termine abzuschneiden.
