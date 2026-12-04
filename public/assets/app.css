@@ -118,3 +118,8 @@ dialog.changelog::backdrop{background:#0e315b66}
 .termine-edit th:not(:last-child),.termine-edit td:not(:last-child){width:1%;white-space:nowrap}
 .termine-edit input[type=date],.termine-edit input[type=time]{border:1px solid var(--line-strong);border-radius:7px;padding:6px 8px;background:#fff;font:inherit}
 .termine-edit input[type=text]{padding:6px 8px;min-width:240px}
+
+/* Seitenwechsel der Schülerliste im Admin-Bereich */
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.pager span{margin-right:6px}
+.pager b.btn{background:var(--blue);color:#fff;border-color:transparent}

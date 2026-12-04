@@ -22,6 +22,9 @@ use App\Services\UserImport;
  */
 final class AdminController extends Controller
 {
+    /** Schüler je Seite in der Übersicht */
+    private const PER_PAGE = 100;
+
     public function index(): string
     {
         $this->ctx->auth->requireAdmin();
@@ -47,15 +50,23 @@ final class AdminController extends Controller
         } elseif ($filter === 'fehler') {
             $where .= " AND JSON_VALUE(s.summary, '$.errors') > 0";
         }
+        // Seitenweise: Jede Zeile trägt mehrere Formulare, bei mehreren hundert Konten wird die Seite sonst sehr groß
+        $from = 'FROM users u
+             LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
+             LEFT JOIN selections s ON s.user_id = u.id';
+        $total = (int) $db->fetchValue("SELECT COUNT(*) {$from} WHERE {$where}", $params);
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min($pages, max(1, (int) ($_GET['seite'] ?? 1)));
         $students = $db->fetchAll(
             "SELECT u.id, u.login, u.display_name, u.last_login_at, p.id AS pdf_id, p.name AS pdf_name, p.klasse,
                     p.schueler_id, s.updated_at AS saved_at, s.submitted_at,
                     JSON_VALUE(s.summary, '$.errors') AS errors
-             FROM users u
-             LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
-             LEFT JOIN selections s ON s.user_id = u.id
-             WHERE {$where} ORDER BY u.login LIMIT 500",
+             {$from}
+             WHERE {$where} ORDER BY u.login LIMIT " . self::PER_PAGE . ' OFFSET ' . (($page - 1) * self::PER_PAGE),
             $params,
+        );
+        $unassigned = $db->fetchAll(
+            'SELECT id, name, klasse, login_key, filename, imported_at FROM school_pdfs WHERE user_id IS NULL AND active = 1 ORDER BY name',
         );
 
         return $this->ctx->view->render('admin/index', [
@@ -64,10 +75,12 @@ final class AdminController extends Controller
             'nav' => 'uebersicht',
             'stats' => $this->stats(),
             'students' => $students,
-            'unassigned' => $db->fetchAll(
-                'SELECT id, name, klasse, login_key, filename, imported_at FROM school_pdfs WHERE user_id IS NULL AND active = 1 ORDER BY name',
-            ),
-            'studentOptions' => $db->fetchAll("SELECT id, login FROM users WHERE role = 'student' ORDER BY login"),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'unassigned' => $unassigned,
+            // Eine gemeinsame Vorschlagsliste für alle Zuordnungsfelder statt einer Auswahlliste je PDF
+            'studentOptions' => $unassigned ? $db->fetchAll("SELECT login FROM users WHERE role = 'student' ORDER BY login") : [],
             'log' => $db->fetchAll('SELECT source, filename, status, message, created_at FROM import_log ORDER BY id DESC LIMIT 100'),
             'flashes' => $this->ctx->session->pullFlashes(),
             'q' => $q,
@@ -221,6 +234,13 @@ final class AdminController extends Controller
         $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
         $userId = (int) ($_POST['user_id'] ?? 0);
+        $login = trim((string) ($_POST['login'] ?? ''));
+        if ($userId === 0 && $login !== '') {
+            $userId = (int) ($this->ctx->db->fetchValue("SELECT id FROM users WHERE login = ? AND role = 'student'", [$login]) ?? 0);
+            if ($userId === 0) {
+                throw new HttpException(400, "Kein Schülerkonto mit dem Login {$login}.");
+            }
+        }
         if ($userId > 0 && $this->ctx->db->fetchValue("SELECT id FROM users WHERE id = ? AND role = 'student'", [$userId]) === null) {
             throw new HttpException(400, 'Konto nicht gefunden.');
         }
