@@ -23,5 +23,5 @@ if ($update['available']): ?>
   </p>
 <?php endif; ?>
 <?php foreach ($flashes ?? [] as $f): ?>
-  <p class="msg <?= e($f['type']) ?>"><?= e($f['message']) ?></p>
+  <p class="msg flash <?= e($f['type']) ?>"><?= e($f['message']) ?></p>
 <?php endforeach; ?>

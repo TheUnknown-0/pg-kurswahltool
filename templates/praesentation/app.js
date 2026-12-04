@@ -90,7 +90,7 @@
     var box=$('#c-termine'); box.innerHTML='';
     (C.termine||[]).forEach(function(t,i){
       var r=document.createElement('div'); r.className='trow';
-      r.innerHTML='<input aria-label="Datum, Termin '+(i+1)+'" placeholder="Datum, z. B. 12.–16.01." id="c-td'+i+'"><input aria-label="Beschreibung, Termin '+(i+1)+'" placeholder="Was passiert?" id="c-tt'+i+'"><button type="button" aria-label="Termin '+(i+1)+' entfernen">×</button>';
+      r.innerHTML='<input aria-label="Datum, Termin '+(i+1)+'" placeholder="z. B. 12.–16.01." id="c-td'+i+'"><input aria-label="Beschreibung, Termin '+(i+1)+'" placeholder="Was passiert?" id="c-tt'+i+'"><button type="button" aria-label="Termin '+(i+1)+' entfernen">×</button>';
       r.children[0].value=t[0]||''; r.children[1].value=t[1]||'';
       r.children[0].addEventListener('input',function(e){ C.termine[i][0]=e.target.value; changed(); });
       r.children[1].addEventListener('input',function(e){ C.termine[i][1]=e.target.value; changed(); });
