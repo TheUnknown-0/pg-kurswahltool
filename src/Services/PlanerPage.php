@@ -27,6 +27,11 @@ final class PlanerPage
         );
         $sel = $ctx->db->fetchOne('SELECT state, version, updated_at, summary FROM selections WHERE user_id = ?', [$id]);
         $lock = (new Deadline($ctx->db))->stateFor($id);
+        // Vorführkonto: Name, Klasse und Jahrgang aus den Admin-Einstellungen statt aus einer Schul-PDF
+        $demo = ($student['role'] ?? '') === 'demo'
+            ? json_decode((string) $ctx->db->fetchValue('SELECT demo_profile FROM users WHERE id = ?', [$id]), true)
+            : null;
+        $jg = $pdf['jahrgang'] ?? (is_array($demo) ? ($demo['jahrgang'] ?? null) : null);
 
         $boot = [
             'login' => $student['login'],
@@ -48,8 +53,10 @@ final class PlanerPage
             'needsSummary' => $sel !== null && $sel['summary'] === null,
             'lock' => $lock,
             // Pflichtkurse des Jahrgangs aus der Schul-PDF; ohne PDF die Vorlage
-            'pflicht' => (new Pflicht($ctx->db))->forJahrgang($pdf['jahrgang'] ?? null),
-            'angebot' => (new Kursangebot($ctx->db))->forJahrgang($pdf['jahrgang'] ?? null),
+            // Ein Vorführkonto legt keinen Jahrgang fest (peek), es zeigt nur dessen aktuelle Einstellungen
+            'pflicht' => $pdf === null && is_array($demo) ? (new Pflicht($ctx->db))->peek((string) $jg) : (new Pflicht($ctx->db))->forJahrgang($jg),
+            'angebot' => $pdf === null && is_array($demo) ? (new Kursangebot($ctx->db))->peek((string) $jg) : (new Kursangebot($ctx->db))->forJahrgang($jg),
+            'demo' => is_array($demo) ? $demo : null,
             'adminView' => $adminView,
             'readOnly' => $adminView || $lock['locked'],
             'pdfUrl' => $adminView ? "admin/students/{$id}/pdf" : 'api/pdf',

@@ -32,6 +32,7 @@ final class AdminLog
         'oeffentlicher_bereich' => 'Öffentlicher Bereich umgestellt',
         'termine' => 'Termine geändert',
         'datenschutz' => 'Datenschutzangaben geändert',
+        'vorfuehrung' => 'Vorführkonto',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

@@ -34,6 +34,82 @@
     </form>
   </section>
 
+  <section class="card" id="vorfuehrung">
+    <h2>Vorführkonto</h2>
+    <p class="muted small">Zum Zeigen, wie der Planer funktioniert (z. B. am Elternabend): ein Konto mit frei gewähltem Namen, ohne Schul-PDF.
+      Es hat eine eigene Abgabefrist und ein eigenes Verhalten danach, unabhängig von der Frist oben; so lässt sich auch zeigen,
+      was nach Fristende passiert. Kursangebot und Pflichtkurse kommen aus dem gewählten Jahrgang.
+      Das Konto erscheint nicht in Schülerliste, Statistik und Exporten.
+      „Vorführen“ öffnet den Planer direkt als dieses Konto; zurück in den Admin-Bereich geht es über Abmelden und erneutes Anmelden.</p>
+    <?php if ($vorfuehrkonten): ?>
+    <div class="tablewrap"><table class="cards">
+      <tr><th>Login</th><th>Name</th><th>Klasse</th><th>Jahrgang</th><th>Eigene Frist</th><th>Wahl</th><th>Aktionen</th></tr>
+      <?php foreach ($vorfuehrkonten as $d): ?>
+      <tr>
+        <td data-label="Login"><code><?= e($d['login']) ?></code><?= $d['has_password'] ? '' : ' <span class="muted small">(ohne Passwort)</span>' ?></td>
+        <td data-label="Name"><?= e($d['profile']['name']) ?></td>
+        <td data-label="Klasse"><?= e($d['profile']['klasse']) ?></td>
+        <td data-label="Jahrgang"><?= e($d['profile']['jahrgang']) ?></td>
+        <td data-label="Eigene Frist">
+          <?php if ($d['profile']['frist'] === ''): ?><span class="muted">keine</span>
+          <?php else: $abgelaufen = strtotime($d['profile']['frist']) <= time(); ?>
+            <?= e(date('d.m.Y H:i', (int) strtotime($d['profile']['frist']))) ?><?= $abgelaufen ? ' <span class="tag fehler">abgelaufen</span>' : '' ?>
+            <br><span class="muted small">danach: <?= e($deadlineModes[$d['profile']['modus']] ?? '') ?></span>
+          <?php endif; ?>
+          <details class="nachfrist">
+            <summary class="btn sm">ändern …</summary>
+            <form method="post" action="<?= e($ctx->url('/admin/vorfuehrung/' . $d['id'] . '/frist')) ?>" class="inline">
+              <?= $csrf->field() ?>
+              <input type="datetime-local" name="frist" aria-label="Frist" value="<?= $d['profile']['frist'] !== '' ? e(date('Y-m-d\TH:i', (int) strtotime($d['profile']['frist']))) : '' ?>">
+              <select name="modus" aria-label="Nach Fristende">
+                <?php foreach ($deadlineModes as $k => $label): ?><option value="<?= e($k) ?>" <?= $d['profile']['modus'] === $k ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+              </select>
+              <button class="btn sm primary" type="submit">setzen</button>
+            </form>
+          </details>
+        </td>
+        <td data-label="Wahl"><?= $d['submitted_at'] ? '<span class="tag importiert">abgegeben</span>' : ($d['saved_at'] ? 'gespeichert' : '<span class="muted">leer</span>') ?></td>
+        <td data-label="Aktionen" class="vf-actions">
+          <form method="post" action="<?= e($ctx->url('/admin/vorfuehrung/' . $d['id'] . '/vorfuehren')) ?>" class="inline"
+            data-confirm="Als <?= e($d['login']) ?> anmelden? Du wirst dabei aus dem Admin-Bereich abgemeldet.">
+            <?= $csrf->field() ?><button class="btn sm primary" type="submit">Vorführen</button></form>
+          <form method="post" action="<?= e($ctx->url('/admin/vorfuehrung/' . $d['id'] . '/zuruecksetzen')) ?>" class="inline"
+            data-confirm="Wahl von <?= e($d['login']) ?> löschen und neu beginnen?">
+            <?= $csrf->field() ?><button class="btn sm" type="submit">Wahl zurücksetzen</button></form>
+          <form method="post" action="<?= e($ctx->url('/admin/vorfuehrung/' . $d['id'] . '/loeschen')) ?>" class="inline"
+            data-confirm="Vorführkonto <?= e($d['login']) ?> löschen?">
+            <?= $csrf->field() ?><button class="linkbtn danger" type="submit">löschen</button></form>
+        </td>
+      </tr>
+      <?php endforeach; ?>
+    </table></div>
+    <?php endif; ?>
+    <form method="post" action="<?= e($ctx->url('/admin/vorfuehrung')) ?>" class="addform">
+      <?= $csrf->field() ?>
+      <div><label for="vf-name">Name</label>
+        <input type="text" id="vf-name" name="name" placeholder="z. B. Max Mustermann" maxlength="120" required autocomplete="off"></div>
+      <div><label for="vf-klasse">Klasse</label>
+        <input type="text" id="vf-klasse" name="klasse" value="10a" maxlength="20" autocomplete="off"></div>
+      <div><label for="vf-jahrgang">Abiturjahrgang</label>
+        <select id="vf-jahrgang" name="jahrgang">
+          <?php $vorwahl = \App\Services\Jahrgaenge::upcoming()[2] ?? ''; foreach ($jahrgaenge as $jg): ?>
+          <option value="<?= e($jg) ?>" <?= $jg === $vorwahl ? 'selected' : '' ?>><?= e($jg) ?></option>
+          <?php endforeach; ?>
+        </select></div>
+      <div><label for="vf-frist">Eigene Abgabefrist <span class="muted small">(freiwillig)</span></label>
+        <input type="datetime-local" id="vf-frist" name="frist"></div>
+      <div><label for="vf-modus">Nach Fristende</label>
+        <select id="vf-modus" name="modus">
+          <?php foreach ($deadlineModes as $k => $label): ?><option value="<?= e($k) ?>"><?= e($label) ?></option><?php endforeach; ?>
+        </select></div>
+      <div><label for="vf-login">Login <span class="muted small">(leer: vorfuehrung)</span></label>
+        <input type="text" id="vf-login" name="login" placeholder="vorfuehrung" autocapitalize="none" spellcheck="false" autocomplete="off"></div>
+      <div><label for="vf-pw">Passwort <span class="muted small">(freiwillig)</span></label>
+        <input type="text" id="vf-pw" name="password" autocomplete="new-password" placeholder="nur für Anmeldung an einem anderen Gerät"></div>
+      <div><button class="btn primary" type="submit">Vorführkonto anlegen</button></div>
+    </form>
+  </section>
+
   <section class="card" id="datenschutz">
     <h2>Datenschutz und Impressum</h2>
     <p class="muted small">Die <a href="<?= e($ctx->url('/datenschutz')) ?>">Datenschutzseite</a> beschreibt, was der Planer speichert und wann es gelöscht wird.

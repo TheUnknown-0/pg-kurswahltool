@@ -50,7 +50,7 @@ final class AuthController extends Controller
 
             return $this->page('Login oder Passwort ist falsch.', $login);
         }
-        if ($user['role'] === 'student' && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
+        if ($user['role'] !== 'admin' && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
             return $this->page('Die Abgabefrist ist abgelaufen. Die Anmeldung ist geschlossen.', $login);
         }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {

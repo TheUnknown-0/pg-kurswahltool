@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.6.0 – 2026-12-04
+
+- Vorführkonto (Einstellungen): ein Konto mit frei gewähltem Namen, Klasse und Abiturjahrgang zum Zeigen, wie der Planer funktioniert, z. B. am Elternabend. Es hat eine eigene Abgabefrist und ein eigenes Verhalten nach Fristende (nur ansehen, Anmeldung gesperrt oder nur Hinweis), unabhängig von der Frist der Schule.
+- „Vorführen“ öffnet den Planer direkt als Vorführkonto, ohne Passwort; wahlweise lässt sich ein Passwort für die Anmeldung an einem anderen Gerät setzen. „Wahl zurücksetzen“ beginnt die Vorführung neu.
+- Vorführkonten erscheinen nicht in Schülerliste, Statistik und Exporten und werden vom Konten-Import nicht überschrieben.
+
 ## 1.5.0 – 2026-12-04
 
 - Tägliche Datenbanksicherung: neuer Container `backup` schreibt um `BACKUP_TIME` (02:30) eine Sicherung nach `BACKUP_PATH` (`./backup`) und behält die letzten `BACKUP_KEEP` (14). Wiederherstellen siehe README.

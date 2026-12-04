@@ -15,6 +15,7 @@ use App\Core\Database;
  *   hint     – nur Hinweis, Änderungen bleiben möglich
  * Eine abgegebene Wahl ist immer gesperrt, bis der Admin sie wieder freischaltet. Beim Freischalten nach
  * Fristende bekommt der Schüler eine eigene Nachfrist (users.extended_until), sonst wäre er sofort wieder gesperrt.
+ * Vorführkonten haben ihre eigene Frist und ihr eigenes Verhalten (users.demo_profile), unabhängig von der Schule.
  */
 final class Deadline
 {
@@ -61,7 +62,34 @@ final class Deadline
     /** Ist die Anmeldung für diesen Schüler gesperrt (Frist abgelaufen, Modus „login“, keine Nachfrist)? */
     public function loginBlocked(int $userId): bool
     {
-        return $this->expired() && $this->settings()['mode'] === 'login' && !$this->hasExtension($userId);
+        $s = $this->settingsFor($userId);
+
+        return self::isExpired($s['deadline']) && $s['mode'] === 'login' && !$this->hasExtension($userId);
+    }
+
+    /**
+     * Frist und Verhalten, die für dieses Konto gelten: bei Vorführkonten die eigenen, sonst die der Schule.
+     *
+     * @return array{deadline: ?string, mode: string}
+     */
+    public function settingsFor(int $userId): array
+    {
+        $row = $this->db->fetchOne('SELECT role, demo_profile FROM users WHERE id = ?', [$userId]);
+        if (($row['role'] ?? '') !== 'demo') {
+            return $this->settings();
+        }
+        $p = json_decode((string) $row['demo_profile'], true) ?: [];
+        $mode = (string) ($p['modus'] ?? 'readonly');
+
+        return [
+            'deadline' => ($p['frist'] ?? '') !== '' ? (string) $p['frist'] : null,
+            'mode' => isset(self::MODES[$mode]) ? $mode : 'readonly',
+        ];
+    }
+
+    private static function isExpired(?string $deadline): bool
+    {
+        return $deadline !== null && strtotime($deadline) <= time();
     }
 
     /** Läuft für den Schüler noch eine Nachfrist? */
@@ -86,8 +114,8 @@ final class Deadline
      */
     public function stateFor(int $userId): array
     {
-        $s = $this->settings();
-        $expired = $this->expired();
+        $s = $this->settingsFor($userId);
+        $expired = self::isExpired($s['deadline']);
         $until = $this->db->fetchValue('SELECT extended_until FROM users WHERE id = ?', [$userId]);
         if ($expired && $until !== null && strtotime((string) $until) > time()) {
             $expired = false;

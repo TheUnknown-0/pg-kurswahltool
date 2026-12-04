@@ -17,6 +17,7 @@ use App\Controllers\ProbeController;
 use App\Controllers\StartController;
 use App\Controllers\StatistikController;
 use App\Controllers\TermineController;
+use App\Controllers\VorfuehrungController;
 use App\Core\Router;
 
 return static function (Router $r): void {
@@ -57,6 +58,11 @@ return static function (Router $r): void {
     $r->post('/admin/settings', [AdminController::class, 'saveSettings']);
     $r->post('/admin/settings/oeffentlich', [AdminController::class, 'saveOeffentlich']);
     $r->post('/admin/settings/datenschutz', [AdminController::class, 'saveDatenschutz']);
+    $r->post('/admin/vorfuehrung', [VorfuehrungController::class, 'create']);
+    $r->post('/admin/vorfuehrung/{id}/vorfuehren', [VorfuehrungController::class, 'vorfuehren']);
+    $r->post('/admin/vorfuehrung/{id}/frist', [VorfuehrungController::class, 'frist']);
+    $r->post('/admin/vorfuehrung/{id}/zuruecksetzen', [VorfuehrungController::class, 'reset']);
+    $r->post('/admin/vorfuehrung/{id}/loeschen', [VorfuehrungController::class, 'delete']);
     $r->post('/admin/termine', [AdminTermineController::class, 'save']);
     $r->get('/admin/praesentation', [PraesentationController::class, 'index']);
     $r->get('/admin/praesentation/{datei}', [PraesentationController::class, 'asset']);

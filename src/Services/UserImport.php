@@ -42,7 +42,7 @@ final class UserImport
             }
             $existing = $this->db->fetchOne('SELECT id, role FROM users WHERE login = ?', [$login]);
             if ($existing !== null && $existing['role'] !== 'student') {
-                $result['errors'][] = "Zeile {$line}: {$login} ist ein Admin-Konto und wird nicht überschrieben.";
+                $result['errors'][] = "Zeile {$line}: {$login} ist kein Schülerkonto (Admin- oder Vorführkonto) und wird nicht überschrieben.";
                 continue;
             }
             if ($existing !== null && !$updatePasswords) {

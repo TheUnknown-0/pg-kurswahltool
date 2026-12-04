@@ -160,7 +160,10 @@ function save(){
 function applyProfile(){
   // Zum Ausprobieren gilt der Jahrgang, dessen Kursangebot geladen ist
   if(PROBE && typeof BOOT.jahrgang==='string') st.jahrgang=BOOT.jahrgang;
-  const p=profile(); if(!p) return;
+  const p=profile();
+  // Vorführkonto: Vorgaben aus dem Admin-Bereich, solange noch nichts eingetragen ist
+  if(!p && SERVER && BOOT.demo){ ['name','klasse','jahrgang'].forEach(k=>{ if(!st[k]) st[k]=BOOT.demo[k]||''; }); return; }
+  if(!p) return;
   st.name=p.name||''; st.klasse=p.klasse||''; st.jahrgang=p.jahrgang||''; st.schuelerId=p.schuelerId||'';
 }
 
@@ -1429,7 +1432,7 @@ function setupAccountBar(){
   const bar=document.createElement('div'); bar.className='kw-account';
   const who=document.createElement('span'); who.className='kw-who';
   who.textContent = !SERVER ? 'Ohne Anmeldung – alles bleibt in diesem Browser'
-    : BOOT.adminView ? `Wahl von ${(BOOT.profile&&BOOT.profile.name)||BOOT.displayName||BOOT.login} (${BOOT.login})` : `Angemeldet als ${BOOT.login}`;
+    : BOOT.adminView ? `Wahl von ${(BOOT.profile&&BOOT.profile.name)||BOOT.displayName||BOOT.login} (${BOOT.login})` : BOOT.demo ? `Vorführkonto ${BOOT.login}` : `Angemeldet als ${BOOT.login}`;
   syncEl=document.createElement('span'); syncEl.className='kw-sync';
   const file=document.createElement('input'); file.type='file'; file.accept='.pdf,application/pdf'; file.hidden=true;
   const up=document.createElement('button'); up.type='button'; up.className='btn kw-up'; up.textContent='Eigene Schul-PDF hochladen';

@@ -56,7 +56,7 @@ final class PlanerController extends Controller
     {
         $user = $this->ctx->auth->require();
         $this->verifyCsrf();
-        if ($user['role'] !== 'student') {
+        if (!in_array($user['role'], ['student', 'demo'], true)) {
             throw new HttpException(403);
         }
         $raw = (string) file_get_contents('php://input');
@@ -98,7 +98,7 @@ final class PlanerController extends Controller
     {
         $user = $this->ctx->auth->require();
         $this->verifyCsrf();
-        if ($user['role'] !== 'student') {
+        if (!in_array($user['role'], ['student', 'demo'], true)) {
             throw new HttpException(403);
         }
         $this->assertUnlocked((int) $user['id']);

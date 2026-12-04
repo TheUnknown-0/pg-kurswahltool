@@ -601,6 +601,8 @@ final class AdminController extends Controller
             'deadlineModes' => Deadline::MODES,
             'oeffentlich' => (new OeffentlicherBereich($this->ctx->db))->isOpen(),
             'datenschutz' => (new \App\Services\Datenschutz($this->ctx->db))->settings(),
+            'vorfuehrkonten' => VorfuehrungController::konten($this->ctx->db),
+            'jahrgaenge' => \App\Services\Jahrgaenge::all($this->ctx->db),
             'termine' => (new \App\Services\Termine($this->ctx->db))->all(),
         ]);
     }
