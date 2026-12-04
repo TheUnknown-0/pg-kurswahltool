@@ -23,7 +23,7 @@ php /var/www/html/bin/migrate.php
 php /var/www/html/bin/create-admin.php
 
 # Volumes gehören nach dem ersten Start root – Webserver und Worker müssen schreiben können
-chown www-data:www-data /var/www/html/uploads /var/www/html/uploads/queue /var/www/html/import 2>/dev/null || true
+chown www-data:www-data /var/www/html/uploads /var/www/html/uploads/queue /var/www/html/import /var/lib/php/sessions 2>/dev/null || true
 mkdir -p /var/www/html/uploads/queue && chown www-data:www-data /var/www/html/uploads/queue
 
 exec "$@"

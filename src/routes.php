@@ -6,6 +6,7 @@ use App\Controllers\AccountController;
 use App\Controllers\AdminTermineController;
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
+use App\Controllers\DatenschutzController;
 use App\Controllers\HealthController;
 use App\Controllers\HilfeController;
 use App\Controllers\JahrgaengeController;
@@ -28,6 +29,7 @@ return static function (Router $r): void {
     $r->get('/ausprobieren', [ProbeController::class, 'index']);
     $r->get('/kursangebot', [KursangebotController::class, 'index']);
     $r->get('/termine', [TermineController::class, 'index']);
+    $r->get('/datenschutz', [DatenschutzController::class, 'index']);
 
     $r->get('/login', [AuthController::class, 'form']);
     $r->post('/login', [AuthController::class, 'login']);
@@ -54,6 +56,7 @@ return static function (Router $r): void {
     $r->get('/admin/pdfs/{id}', [AdminController::class, 'downloadPdf']);
     $r->post('/admin/settings', [AdminController::class, 'saveSettings']);
     $r->post('/admin/settings/oeffentlich', [AdminController::class, 'saveOeffentlich']);
+    $r->post('/admin/settings/datenschutz', [AdminController::class, 'saveDatenschutz']);
     $r->post('/admin/termine', [AdminTermineController::class, 'save']);
     $r->get('/admin/praesentation', [PraesentationController::class, 'index']);
     $r->get('/admin/praesentation/{datei}', [PraesentationController::class, 'asset']);

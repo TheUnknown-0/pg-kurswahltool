@@ -31,6 +31,7 @@ final class AdminLog
         'eigenes_passwort' => 'Eigenes Passwort geändert',
         'oeffentlicher_bereich' => 'Öffentlicher Bereich umgestellt',
         'termine' => 'Termine geändert',
+        'datenschutz' => 'Datenschutzangaben geändert',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

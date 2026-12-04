@@ -55,9 +55,9 @@ docker compose up -d --build
 ```
 
 Anwendung: `http://localhost:9020`. Anmeldung als `admin` mit `ADMIN_PASSWORD`, dann im Admin-Bereich
-PDFs und Konten importieren. phpMyAdmin bei Bedarf: `docker compose --profile tools up -d` (Port 8091).
+PDFs und Konten importieren. phpMyAdmin bei Bedarf: `docker compose --profile tools up -d` (Port 8091, nur auf dem Server selbst erreichbar, z. B. per SSH-Tunnel).
 
-Container: `db` (MariaDB), `app` (Apache/PHP), `worker` (Hintergrund-Import). Der Import-Ordner liegt
+Container: `db` (MariaDB), `app` (Apache/PHP), `worker` (Hintergrund-Import, Löschfristen, Update-Prüfung), `backup` (tägliche Datenbanksicherung). Der Import-Ordner liegt
 auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wandern nach
 `import/verarbeitet/`, fehlerhafte nach `import/fehler/`. Das Protokoll steht im Admin-Bereich.
 
@@ -68,11 +68,17 @@ auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wand
 | `DB_PASS` / `DB_ROOT_PASS` | *(leer)* | **Pflicht** |
 | `ADMIN_LOGIN` / `ADMIN_PASSWORD` | `admin` / *(leer)* | Admin-Konto, wird beim ersten Start angelegt (Passwort ≥ 10 Zeichen). Neu setzen: `docker compose exec app php bin/create-admin.php --reset` |
 | `APP_PORT` | `9020` | Host-Port |
+| `APP_BIND` | `0.0.0.0` | `127.0.0.1`, wenn nur ein Reverse-Proxy auf demselben Server zugreift |
+| `PMA_BIND` / `PMA_PORT` | `127.0.0.1` / `8091` | phpMyAdmin; `PMA_BIND=0.0.0.0` macht ihn im Netz erreichbar |
 | `BASE_URL` | `/` | Basis-Pfad bei Betrieb im Unterverzeichnis |
 | `IMPORT_PATH` | `./import` | Import-Ordner auf dem Host |
 | `IMPORT_INTERVAL` | `15` | Sekunden zwischen zwei Durchläufen des Workers |
-| `SECURE_COOKIES` | Auto | `1` hinter einem HTTPS-Reverse-Proxy |
-| `TRUSTED_PROXIES` | *(leer)* | Adressen des eigenen Reverse-Proxys für X-Forwarded-For |
+| `SECURE_COOKIES` | Auto | `1` erzwingt sichere Cookies; sonst automatisch bei HTTPS (auch über X-Forwarded-Proto eines vertrauten Proxys), dann zusätzlich HSTS |
+| `TRUSTED_PROXIES` | *(leer)* | Adressen des eigenen Reverse-Proxys; nur ihnen werden X-Forwarded-For und X-Forwarded-Proto geglaubt |
+| `BACKUP_PATH` | `./backup` | Ordner auf dem Host für die täglichen Sicherungen |
+| `BACKUP_TIME` / `BACKUP_KEEP` | `02:30` / `14` | Uhrzeit der Sicherung und Anzahl der aufgehobenen Sicherungen |
+| `LOG_RETENTION_DAYS` | `365` | Import- und Admin-Protokoll so viele Tage aufheben |
+| `IMPORT_RETENTION_DAYS` | `30` | Dateien in `import/verarbeitet` und `import/fehler` so viele Tage aufheben |
 | `UPDATE_CHECK` | `1` | `0` schaltet die Update-Prüfung ab |
 | `UPDATE_URL` | `https://raw.githubusercontent.com/TheUnknown-0/pg-kurswahltool/main` | Hier liegen `VERSION` und `CHANGELOG.md` des neuesten Stands |
 
@@ -105,11 +111,25 @@ sonst merken die laufenden Installationen nichts vom Update.
 
 ## Backup
 
+Der Container `backup` sichert die Datenbank täglich um `BACKUP_TIME` nach `BACKUP_PATH`
+(`kurswahl-JJJJ-MM-TT_HHMM.sql.gz`) und behält die letzten `BACKUP_KEEP` Sicherungen. Beim ersten Start sichert er
+sofort. Die Datenbank enthält alles: Konten, PDFs und gespeicherte Wahlen. Den Ordner am besten zusätzlich auf
+ein anderes Gerät kopieren.
+
+Wiederherstellen (überschreibt den aktuellen Stand):
+
 ```bash
-docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump -u"$MYSQL_USER" "$MYSQL_DATABASE"' > backup.sql
+gunzip -c backup/kurswahl-2026-12-04_0230.sql.gz | docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mariadb -u"$MYSQL_USER" "$MYSQL_DATABASE"'
 ```
 
-Die Datenbank enthält alles: Konten, PDFs und gespeicherte Wahlen.
+Sitzungen liegen in einem eigenen Volume und überstehen damit ein Update; niemand wird mitten in der Wahl abgemeldet.
+
+## Datenschutz
+
+`/datenschutz` erklärt, was gespeichert und wann es gelöscht wird; die verantwortliche Stelle und den Impressum-Link
+trägt der Admin unter Einstellungen ein. Der Worker löscht täglich alte Protokolle und Import-Dateien (siehe
+`LOG_RETENTION_DAYS`, `IMPORT_RETENTION_DAYS`), „Jahrgang löschen“ entfernt Konten, Wahlen, PDFs und deren
+Protokolleinträge.
 
 ## Lokale Entwicklung ohne Docker
 

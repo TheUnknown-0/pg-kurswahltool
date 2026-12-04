@@ -18,8 +18,12 @@ header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+if ($ctx->config['app']['https']) {
+    // Browser merken sich ein Jahr lang, die Seite nur verschlüsselt aufzurufen
+    header('Strict-Transport-Security: max-age=31536000');
+}
 // 'wasm-unsafe-eval': der Planer komprimiert die PDF mit zlib-ng als WebAssembly.
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://5pk.pg-hub.de; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 
 // ---------- Pfad ermitteln (BASE_URL-Präfix abstreifen) ----------
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';

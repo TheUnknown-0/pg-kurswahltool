@@ -70,6 +70,9 @@ details.nachfrist summary::-webkit-details-marker{display:none}
 details.nachfrist[open] summary{margin-bottom:4px}
 details.nachfrist .inline{flex-wrap:wrap}
 details.nachfrist input[type=datetime-local]{max-width:13.5em}
+.app-footer{padding-top:0;padding-bottom:32px;font-size:.85rem;color:var(--ink-2)}
+.app-footer .pub-links{display:flex;gap:16px;flex-wrap:wrap}
+.app-footer a{color:inherit}
 .tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:.8rem;font-weight:650}
 .tag.importiert,.tag.aktualisiert{background:var(--green-soft);color:var(--green)}
 .tag.doppelt{background:var(--paper-3);color:var(--ink-2)}
@@ -90,6 +93,7 @@ code{background:var(--blue-tint);border-radius:4px;padding:1px 5px;font-size:.9e
 .adminnav .tabs{margin:0}
 .narrow{max-width:440px}
 textarea.bigtext{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:12px;font:15px/1.5 system-ui,sans-serif}
+#datenschutz textarea{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;font:inherit;background:#fff;resize:vertical}
 .bar{display:block;height:8px;border-radius:4px;background:var(--blue-tint)}
 .bar i{display:block;height:100%;border-radius:4px;background:var(--blue2)}
 .num{text-align:right;font-variant-numeric:tabular-nums}

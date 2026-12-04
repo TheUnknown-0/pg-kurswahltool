@@ -112,6 +112,13 @@ final class JahrgaengeController extends Controller
         $n = $this->counts($jg);
         $this->ctx->db->transaction(function () use ($jg): void {
             $db = $this->ctx->db;
+            // Fehlversuche und Import-Protokoll nennen Logins und Namen: mit löschen
+            $db->run(
+                "DELETE a FROM login_attempts a JOIN users u ON u.login = a.username
+                 JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1 WHERE p.jahrgang = ? AND u.role = 'student'",
+                [$jg],
+            );
+            $db->run('DELETE l FROM import_log l JOIN school_pdfs p ON p.id = l.pdf_id WHERE p.jahrgang = ?', [$jg]);
             $db->run(
                 "DELETE u FROM users u JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
                  WHERE p.jahrgang = ? AND u.role = 'student'",
