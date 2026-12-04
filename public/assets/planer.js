@@ -774,7 +774,7 @@ function renderPrint(){
       <tbody>${sportRows}</tbody></table>
     <div class="pv-legend" style="margin-top:3mm">✗ muss behoben werden · ! mit dem Päko besprechen · i Hinweis · ✓ erfüllt</div>
     ${cl}
-    <p class="pv-legend" style="margin-top:3mm">Dieser Planer ersetzt nicht die Beratung durch den Pädagogischen Koordinator und nicht den offiziellen digitalen Kurswahlbogen im Lernraum. Grundlage: Kursangebot 19.11.2025, Sportangebot 10.12.2025, VO-GO §§ 23, 25, 26, AV Prüfungen Anlage 6a.</p>
+    <p class="pv-legend" style="margin-top:3mm">Dieser Planer ersetzt nicht die Beratung durch den Pädagogischen Koordinator. Grundlage: Kursangebot 19.11.2025, Sportangebot 10.12.2025, VO-GO §§ 23, 25, 26, AV Prüfungen Anlage 6a.</p>
   </div>`;
 
   $('#printview').innerHTML=page1+page2;
@@ -1405,7 +1405,7 @@ async function submitChoice(){
     if(!r.ok){ showIo(j.error||'Die Abgabe ist fehlgeschlagen.','error'); return; }
     BOOT.lock={...(BOOT.lock||{}), submittedAt:j.submittedAt, locked:true};
     applyReadOnly(); setSync('locked', lockText());
-    showIo('Deine Wahl ist abgegeben. Lade jetzt dein Kurswahlformular herunter, prüfe es und gib es ab.','ok');
+    showIo('Deine Wahl ist abgegeben und bei der Schule gespeichert. Du musst nichts mehr hochladen oder ausdrucken.','ok');
   }catch(e){ showIo('Die Abgabe ist fehlgeschlagen. Prüfe deine Internetverbindung.','error'); }
 }
 
@@ -1423,7 +1423,8 @@ function setupAccountBar(){
   sub.hidden=!SERVER || localMode(); sub.onclick=submitChoice;
   const dl=document.createElement('span'); dl.className='kw-deadline';
   const L=SERVER?BOOT.lock||{}:{};
-  if(L.deadline && !L.expired) dl.textContent=`Abgabe bis ${fmtDeadline(L.deadline)}`;
+  if(L.extendedUntil) dl.textContent=`Nachfrist bis ${fmtDeadline(L.extendedUntil)}`;
+  else if(L.deadline && !L.expired) dl.textContent=`Abgabe bis ${fmtDeadline(L.deadline)}`;
   else if(L.deadline && L.mode==='hint') dl.textContent=`Abgabefrist am ${fmtDeadline(L.deadline)} abgelaufen`;
   const rm=document.createElement('button'); rm.type='button'; rm.className='btn'; rm.textContent=SERVER?'Eigene PDF entfernen (Server-Stand laden)':'Eigene PDF entfernen';
   rm.hidden=!localMode();
@@ -1571,7 +1572,7 @@ async function fillFromSchoolPdf(p){
     const out=patchSchoolPdf(await schoolPdfBytes(), checks, st.pkForm==='bll'?'BLL_0':'Praesentation_0');
     const created=p.pdfCreatedAt ? new Date(String(p.pdfCreatedAt).replace(' ','T')) : new Date();
     downloadPdf(out, fileName(p.klasse, p.jahrgang, p.name, fileStamp(isNaN(created)?new Date():created)));
-    showIo(`Kurswahlformular erstellt (${checks.length} Kreuze) und heruntergeladen. Öffne die PDF, prüfe sie und drucke sie in Originalgröße (100 %, nicht „an Seite anpassen“).`,'ok');
+    showIo(`Kurswahlformular erstellt (${checks.length} Kreuze) und heruntergeladen. Abgegeben ist deine Wahl mit „Wahl abgeben“; ausdrucken musst du nichts. Falls doch: in Originalgröße (100 %, nicht „an Seite anpassen“).`,'ok');
   }catch(err){
     showIo(err instanceof FormError ? err.message : 'Das Kurswahlformular konnte nicht erstellt werden.','error');
     console.error(err);
@@ -1610,7 +1611,7 @@ $('#fillform').onclick=async()=>{
       return;
     }
     downloadPdf(r.bytes, fileName(klasse, jahrgang, name, fileStamp(date)));
-    showIo(`Kurswahlformular erstellt (${checks.length} Kreuze) und heruntergeladen. Öffne die PDF, prüfe sie und drucke sie in Originalgröße (100 %, nicht „an Seite anpassen“).`
+    showIo(`Kurswahlformular erstellt (${checks.length} Kreuze) und heruntergeladen. Abgegeben ist deine Wahl mit „Wahl abgeben“; ausdrucken musst du nichts. Falls doch: in Originalgröße (100 %, nicht „an Seite anpassen“).`
       + (r.inexact.length?` Hinweis: ${r.inexact.map(k=>FONT_LABEL[k]).join(', ')} auf deinem Rechner ist eine andere Version als auf dem Schulserver und wurde nicht verwendet.`:''),'ok');
   }catch(err){
     showIo('Das Kurswahlformular konnte nicht erstellt werden.','error');
@@ -2087,7 +2088,7 @@ const WZ_STEPS = [
 
   {id:'summary', title:'Deine Wahl im Überblick',
     plan:()=>({ask:true}),
-    hint:()=>'Mit „Übernehmen“ wechselst du in den Ankreuzmodus. Dort kannst du alles weiter ändern, die Prüfung ansehen und '+(PROBE?'deinen Plan drucken.':'das Kurswahlformular ausfüllen.'),
+    hint:()=>'Mit „Übernehmen“ wechselst du in den Ankreuzmodus. Dort kannst du alles weiter ändern, die Prüfung ansehen und '+(PROBE?'deinen Plan drucken.':'deine Wahl abgeben.'),
     valid:()=>true,
     render:(el,d)=>withState(d,()=>{
       normalize();
@@ -2183,7 +2184,7 @@ $('#wz-finish').onclick=()=>{
   st=d; wz=null;
   syncControls(); update();
   setMode('check');
-  const m=$('#mode-msg'); m.textContent='Deine Wahl aus dem Assistenten ist übernommen. Prüfe sie unten und '+(PROBE?'drucke dir danach den Übersichtsplan aus.':'fülle danach das Kurswahlformular aus.'); m.className='io-msg ok'; m.hidden=false;
+  const m=$('#mode-msg'); m.textContent='Deine Wahl aus dem Assistenten ist übernommen. Prüfe sie unten und '+(PROBE?'drucke dir danach den Übersichtsplan aus.':'gib sie danach mit „Wahl abgeben“ ab.'); m.className='io-msg ok'; m.hidden=false;
   $('#modebar').scrollIntoView({block:'start'});
 };
 function setMode(m){

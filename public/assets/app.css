@@ -62,6 +62,14 @@ th{color:var(--ink-2);font-weight:650;background:var(--paper-2)}
 .tablewrap{overflow-x:auto}
 .inline{display:inline-flex;gap:6px;align-items:center;margin:0}
 .inline input,.inline select{width:auto;padding:5px 8px;font-size:.85rem}
+label.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0}
+label.check input{width:auto;margin:0}
+details.nachfrist{margin-top:4px}
+details.nachfrist summary{list-style:none;display:inline-block;cursor:pointer}
+details.nachfrist summary::-webkit-details-marker{display:none}
+details.nachfrist[open] summary{margin-bottom:4px}
+details.nachfrist .inline{flex-wrap:wrap}
+details.nachfrist input[type=datetime-local]{max-width:13.5em}
 .tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:.8rem;font-weight:650}
 .tag.importiert,.tag.aktualisiert{background:var(--green-soft);color:var(--green)}
 .tag.doppelt{background:var(--paper-3);color:var(--ink-2)}

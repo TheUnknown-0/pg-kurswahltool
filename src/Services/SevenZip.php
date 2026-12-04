@@ -56,14 +56,34 @@ final class SevenZip
                 file_put_contents("{$dir}/{$name}", $bytes);
                 $names[] = $name;
             }
-            if ($names === []) {
-                throw new \InvalidArgumentException('Ein Archiv ohne Dateien wird nicht angelegt.');
-            }
-            @unlink($archive);
-            $list = self::listFile($dir, $names);
-            self::run(['a', '-t7z', '-mx=5', '-spd', '-scsUTF-8', '-y', self::arg($archive), '@' . $list], $dir);
+            self::createFromDir($archive, $dir);
         } finally {
             self::removeDir($dir);
+        }
+    }
+
+    /**
+     * Packt alle Dateien eines Verzeichnisses (ohne Unterordner) in ein .7z-Archiv. Für große Exporte: Die Dateien
+     * liegen schon auf der Platte und müssen nicht gleichzeitig im Speicher gehalten werden.
+     */
+    public static function createFromDir(string $archive, string $dir): void
+    {
+        $names = [];
+        foreach (scandir($dir) ?: [] as $name) {
+            if ($name !== '.' && $name !== '..' && is_file("{$dir}/{$name}")) {
+                $names[] = $name;
+            }
+        }
+        if ($names === []) {
+            throw new \InvalidArgumentException('Ein Archiv ohne Dateien wird nicht angelegt.');
+        }
+        $listDir = self::tempDir();
+        try {
+            @unlink($archive);
+            $list = self::listFile($listDir, $names);
+            self::run(['a', '-t7z', '-mx=5', '-spd', '-scsUTF-8', '-y', self::arg($archive), '@' . $list], $dir);
+        } finally {
+            self::removeDir($listDir);
         }
     }
 

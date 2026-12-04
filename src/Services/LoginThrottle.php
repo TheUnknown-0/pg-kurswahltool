@@ -9,25 +9,26 @@ use App\Core\Database;
 /**
  * Rate-Limiting für Logins.
  *
- * Konto und IP werden GETRENNT gezählt, nicht über ODER zusammengeworfen:
- * Eine Schule sitzt hinter einer einzigen öffentlichen IP. Eine gemeinsame
- * Grenze von zehn Fehlversuchen würde am Morgen der Kurswahl — wenn sich viele
- * Schüler:innen anmelden und sich einige vertippen — den Login für ALLE
- * sperren. Deshalb:
+ * Eine Schule sitzt hinter einer einzigen öffentlichen IP, und am Morgen der Kurswahl melden sich viele
+ * Schüler:innen gleichzeitig an. Deshalb gibt es drei getrennte Zähler (je 5 Minuten):
  *
- *   - je Benutzername eng  (10 Fehlversuche / 5 Minuten) — gegen gezieltes
- *     Durchprobieren eines Kontos;
- *   - je IP-Adresse weit   (60 Fehlversuche / 5 Minuten) — fängt automatisierte
- *     Angriffe ab, liegt aber weit über dem, was eine ganze Schule im
- *     Normalbetrieb erzeugt.
+ *   - je Konto UND IP hart (10 Fehlversuche): gegen gezieltes Durchprobieren eines Kontos. Wer sich von
+ *     einem anderen Rechner aus anmeldet, ist davon nicht betroffen; so kann niemand ein fremdes Konto
+ *     durch absichtliche Fehlversuche aussperren.
+ *   - je Konto über alle IPs weich: ab 10 Fehlversuchen wird jede Antwort spürbar verzögert (bis 3 s),
+ *     ab 100 wird gesperrt. Das bremst verteilte Angriffe, ohne den echten Schüler zu blockieren.
+ *   - je IP weit (150 Fehlversuche): fängt automatisierte Angriffe ab, liegt aber weit über dem, was
+ *     eine ganze Schule im Normalbetrieb erzeugt.
  */
 final class LoginThrottle
 {
-    /** Fehlversuche je Benutzername im Zeitfenster. */
-    private const MAX_PER_USER = 10;
+    private const MAX_PER_USER_IP = 10;
 
-    /** Fehlversuche je IP im Zeitfenster — bewusst hoch wegen NAT. */
-    private const MAX_PER_IP = 60;
+    private const SLOW_PER_USER = 10;
+
+    private const MAX_PER_USER = 100;
+
+    private const MAX_PER_IP = 150;
 
     private const WINDOW_MINUTES = 5;
 
@@ -35,11 +36,20 @@ final class LoginThrottle
     {
     }
 
-    /** Ist der Login für dieses Konto oder von dieser IP aus gesperrt? */
+    /** Ist der Login für dieses Konto von dieser IP aus gesperrt? */
     public function isBlocked(string $username, string $ip): bool
     {
-        return $this->countForUser($username) >= self::MAX_PER_USER
-            || $this->countForIp($ip) >= self::MAX_PER_IP;
+        return $this->count('username = ? AND ip_address = ?', [$username, $ip]) >= self::MAX_PER_USER_IP
+            || $this->count('username = ?', [$username]) >= self::MAX_PER_USER
+            || $this->count('ip_address = ?', [$ip]) >= self::MAX_PER_IP;
+    }
+
+    /** Verzögerung in Millisekunden vor der Prüfung, wenn das Konto auffällig viele Fehlversuche hat. */
+    public function delayMs(string $username): int
+    {
+        $n = $this->count('username = ?', [$username]) - self::SLOW_PER_USER;
+
+        return $n < 0 ? 0 : min(3000, 250 * ($n + 1));
     }
 
     public function recordFailure(string $username, string $ip): void
@@ -55,31 +65,22 @@ final class LoginThrottle
     }
 
     /**
-     * Räumt nach erfolgreichem Login die Fehlversuche des Kontos ab —
-     * bewusst NUR die des Kontos: Würde hier auch die IP geleert, könnte ein
-     * beliebiges gültiges Konto den Schutz für alle anderen Konten derselben
-     * IP aufheben.
+     * Räumt nach erfolgreichem Login die Fehlversuche des Kontos ab, bewusst NUR die des Kontos:
+     * Würde hier auch die IP geleert, könnte ein beliebiges gültiges Konto den Schutz für alle anderen
+     * Konten derselben IP aufheben.
      */
     public function clear(string $username): void
     {
         $this->db->run('DELETE FROM login_attempts WHERE username = ?', [$username]);
     }
 
-    private function countForUser(string $username): int
+    /** @param list<string> $params */
+    private function count(string $where, array $params): int
     {
         return (int) $this->db->fetchValue(
-            'SELECT COUNT(*) FROM login_attempts
-             WHERE username = ? AND attempted_at > (NOW() - INTERVAL ' . self::WINDOW_MINUTES . ' MINUTE)',
-            [$username],
-        );
-    }
-
-    private function countForIp(string $ip): int
-    {
-        return (int) $this->db->fetchValue(
-            'SELECT COUNT(*) FROM login_attempts
-             WHERE ip_address = ? AND attempted_at > (NOW() - INTERVAL ' . self::WINDOW_MINUTES . ' MINUTE)',
-            [$ip],
+            "SELECT COUNT(*) FROM login_attempts
+             WHERE {$where} AND attempted_at > (NOW() - INTERVAL " . self::WINDOW_MINUTES . ' MINUTE)',
+            $params,
         );
     }
 }

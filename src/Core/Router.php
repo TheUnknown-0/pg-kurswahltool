@@ -71,6 +71,10 @@ final class Router
     public function match(string $method, string $path): ?array
     {
         $method = strtoupper($method);
+        // HEAD wie GET behandeln (Monitoring, Link-Prüfer); den Rumpf verwirft der Webserver
+        if ($method === 'HEAD') {
+            $method = 'GET';
+        }
 
         foreach ($this->routes as $route) {
             if ($route['method'] !== $method) {

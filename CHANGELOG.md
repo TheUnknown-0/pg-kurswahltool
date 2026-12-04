@@ -4,6 +4,18 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.4.0 – 2026-12-04
+
+- Freischalten nach Fristende: Der Schüler bekommt eine eigene Nachfrist (voreingestellt drei Tage, Datum wählbar). Bisher war er nach dem Freischalten sofort wieder gesperrt. Nach Fristende lässt sich so auch Schülern ohne Abgabe eine Nachfrist geben; der Planer zeigt „Nachfrist bis …“.
+- Login-Sperre: Zehn Fehlversuche sperren nur noch die Kombination aus Konto und Rechner. Fremde können ein Konto so nicht mehr absichtlich aussperren; bei vielen Fehlversuchen von verschiedenen Rechnern wird die Anmeldung nur verzögert.
+- Konten-Import: Vorhandene Konten behalten ihr Passwort. Überschreiben nur mit dem neuen Häkchen.
+- Gleichnamige Schüler: Eine PDF mit anderer Schüler-ID wird einem Konto nicht mehr automatisch zugeordnet, und beide Personen erscheinen getrennt unter „nicht zugeordnet“. Von Hand gelöste Zuordnungen bleiben gelöst.
+- Abgabe: Prüfung und Abgabe in einem Schritt, eine Änderung aus einem zweiten Tab kann nicht mehr mit abgegeben werden.
+- Formular-Export: Die PDFs werden einzeln auf die Platte geschrieben statt alle im Speicher gehalten; während des Exports bleiben andere Admin-Tabs bedienbar.
+- Abgelaufene Formulare zeigen eine Meldung statt einer Fehlerseite (auch bei der Anmeldung); unbekannter Login beim Zuordnen ebenso.
+- Texte im Planer und README an die Abgabe im Tool angepasst (Ausdruck und Lernraum sind nicht mehr nötig).
+- Die Update-Prüfung läuft nicht mehr bei der Admin-Anmeldung (das erledigt der Worker); HEAD-Anfragen werden beantwortet; Health-Checks legen keine Sessions mehr an.
+
 ## 1.3.6 – 2026-12-04
 
 - Admin-Schülerliste: Live-Suche. Die Liste filtert beim Tippen (Login oder Name) und sofort beim Wechsel des Filters, ohne Neuladen der Seite. Die Adresse merkt sich Suche und Filter, sodass Speichern und Zurück dieselbe Ansicht zeigen.
