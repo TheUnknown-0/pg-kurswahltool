@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.6.1 – 2026-12-04
+
+- Behoben: `docker compose up` brach mit „invalid IP address“ ab, wenn in der `.env` schon eine Adresse im Port stand (z. B. `APP_PORT=127.0.0.1:9020`). Die Variablen `APP_BIND` und `PMA_BIND` aus 1.5.0 entfallen wieder; die Adresse gehört wie früher in `APP_PORT` bzw. `PMA_PORT`.
+
 ## 1.6.0 – 2026-12-04
 
 - Vorführkonto (Einstellungen): ein Konto mit frei gewähltem Namen, Klasse und Abiturjahrgang zum Zeigen, wie der Planer funktioniert, z. B. am Elternabend. Es hat eine eigene Abgabefrist und ein eigenes Verhalten nach Fristende (nur ansehen, Anmeldung gesperrt oder nur Hinweis), unabhängig von der Frist der Schule.
@@ -19,7 +23,7 @@ sonst merken die laufenden Installationen nichts vom Update.
 - Löschfristen: Der Worker löscht täglich Import- und Admin-Protokoll nach 365 Tagen (`LOG_RETENTION_DAYS`) und eingelesene Import-Dateien nach 30 Tagen (`IMPORT_RETENTION_DAYS`).
 - „Jahrgang löschen“ entfernt auch die Einträge im Import-Protokoll und die Anmeldeversuche des Jahrgangs.
 - HTTPS hinter einem Reverse-Proxy wird über X-Forwarded-Proto erkannt (nur von `TRUSTED_PROXIES`): dann sichere Cookies und HSTS.
-- phpMyAdmin ist nur noch auf dem Server selbst erreichbar (`PMA_BIND`, Standard 127.0.0.1) und auf Version 5.2 festgelegt; `APP_BIND` erlaubt dasselbe für die Anwendung.
+- phpMyAdmin ist standardmäßig nur noch auf dem Server selbst erreichbar (`PMA_PORT=127.0.0.1:8091`) und auf Version 5.2 festgelegt.
 - Das Schullogo liegt jetzt in der Anwendung, es werden keine Inhalte mehr von fremden Servern geladen.
 - Der Worker startet ohne Migrationen und erst, wenn die App bereit ist.
 - Termine: Hinweis zur Abgabefrist ohne Ausdruck.

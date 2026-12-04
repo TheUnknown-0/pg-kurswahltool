@@ -27,8 +27,8 @@ services:
     image: kurswahl-app
     container_name: kurswahl-app
     ports:
-      # APP_BIND=127.0.0.1, wenn nur der Reverse-Proxy auf demselben Server zugreifen soll
-      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-9020}:80"
+      # APP_PORT=127.0.0.1:9020, wenn nur der Reverse-Proxy auf demselben Server zugreifen soll
+      - "${APP_PORT:-9020}:80"
     environment: &appenv
       TZ: Europe/Berlin
       DB_HOST: db
@@ -121,8 +121,8 @@ services:
     profiles: ["tools"]
     restart: unless-stopped
     ports:
-      # Nur auf dem Server selbst erreichbar (z. B. per SSH-Tunnel); PMA_BIND=0.0.0.0 öffnet ihn im Netz
-      - "${PMA_BIND:-127.0.0.1}:${PMA_PORT:-8091}:80"
+      # Standard: nur auf dem Server selbst erreichbar (z. B. per SSH-Tunnel); PMA_PORT=8091 öffnet ihn im Netz
+      - "${PMA_PORT:-127.0.0.1:8091}:80"
     environment:
       PMA_HOST: db
     depends_on:
