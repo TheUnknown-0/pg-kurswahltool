@@ -49,18 +49,32 @@ button,input,select{font:inherit;color:inherit}
 /* Angaben */
 .setup{background:var(--paper);border-bottom:1px solid var(--line);padding-block:16px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-height:60vh;overflow:auto;position:relative;z-index:4;box-shadow:0 10px 24px #19365314}
 .setup-in{max-width:1100px;margin:0 auto;display:grid;gap:14px}
-.setup-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;align-items:start}
+.grp{margin:0;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--paper-2);padding:10px 14px 14px;display:grid;gap:10px;align-content:start}
+.grp.full{grid-column:1/-1}
+.grp legend,.grp summary{font-size:.78rem;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);padding:0 6px;margin-left:-6px}
+details.grp{padding-top:12px}
+details.grp summary{cursor:pointer;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--navy)}
+details.grp summary small{font-weight:500;color:var(--ink-2);margin-left:6px}
+.fields.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.fields.contact{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.fld.wide{grid-column:1/-1}
+.setup-bar{position:sticky;bottom:-18px;background:var(--paper);border-top:1px solid var(--line);padding:10px 0 12px;margin-bottom:-18px;z-index:1}
+.setup-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}
+.setup-head > div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .setup-head b{font-size:1.08rem;color:var(--head)}
 .setup-head span{color:var(--ink-2);font-size:.9rem}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 14px}
-.fld{display:grid;gap:4px;font-size:.84rem;font-weight:650;color:var(--gktxt)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 14px;align-items:start}
+.fld{display:grid;gap:4px;align-content:start;font-size:.84rem;font-weight:650;color:var(--gktxt)}
 .fld input,.fld select,.trow input{border:1px solid var(--strong);border-radius:7px;padding:7px 9px;background:var(--paper);font-weight:500;color:var(--ink);font-size:.95rem;min-width:0;width:100%}
 .fld small{font-weight:500;color:var(--ink-2);font-size:.8rem}
 .switch{display:flex;align-items:center;gap:10px;font-size:.92rem;font-weight:650;color:var(--head);cursor:pointer;flex-wrap:wrap}
 .switch input{width:20px;height:20px;accent-color:var(--navy);margin:0}
 .switch small{font-weight:500;color:var(--ink-2)}
 .trows{display:grid;gap:6px}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;gap:8px}
+.trow{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 2.4em;gap:8px}
+.trow-h span{font-size:.8rem;font-weight:650;color:var(--gktxt)}
+.trow-h{margin-bottom:-4px}
 .trow button{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:0 10px;color:var(--red);font-weight:700;cursor:pointer}
 .sub-h{font-size:.84rem;font-weight:750;color:var(--gktxt);margin-bottom:6px}
 @media (max-width:760px){.present .setup{max-height:32vh}}
@@ -69,7 +83,7 @@ button,input,select{font:inherit;color:inherit}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn-p{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
 .msg{font-size:.86rem;color:var(--green);font-weight:650}
-@media (max-width:560px){ .trow{grid-template-columns:1fr auto} .trow input:nth-child(2){grid-column:1} }
+@media (max-width:560px){ .trow{grid-template-columns:1fr 2.4em} .trow input:nth-child(2){grid-column:1} .trow-h{display:none} .fields.contact{grid-template-columns:1fr} }
 
 /* ---------- Bühne (Vortrag) ---------- */
 .stage{position:relative;overflow:hidden;display:flex;gap:16px;align-items:center;justify-content:center;padding:14px;min-height:0}
@@ -373,30 +387,43 @@ b,strong{font-weight:700}
 
   <section class="setup" id="setup" hidden aria-label="Angaben für diese Präsentation">
     <div class="setup-in">
-      <div class="setup-head"><b>Angaben für diese Präsentation</b><span>Alles wird sofort übernommen und in diesem Browser gespeichert.</span></div>
-      <label class="switch" for="c-anim"><input type="checkbox" id="c-anim"> Animationen <small>Folienwechsel, Linien, die sich aufbauen, hochzählende Zahlen</small></label>
-      <div class="fields">
-        <label class="fld" for="c-schule">Schule<input id="c-schule" autocomplete="organization"></label>
-        <label class="fld" for="c-q1">Q1 beginnt im Schuljahr<select id="c-q1"></select><small id="c-q1-info"></small></label>
-        <label class="fld" for="c-planer">Adresse des Kurswahl-Planers<input id="c-planer" type="url" inputmode="url" placeholder="https://…"><small>Für Link und QR-Code; die Hilfeseite ist diese Adresse + /hilfe</small></label>
-        <label class="fld" for="c-name">Pädagogische Koordination<input id="c-name" placeholder="Name"></label>
-        <label class="fld" for="c-mail">E-Mail<input id="c-mail" type="email" placeholder="name@schule.de"></label>
-        <label class="fld" for="c-raum">Raum<input id="c-raum" placeholder="z. B. 011"></label>
+      <div class="setup-head">
+        <div><b>Angaben für diese Präsentation</b><span>Alles wird sofort übernommen und in diesem Browser gespeichert.</span></div>
+        <label class="switch" for="c-anim"><input type="checkbox" id="c-anim"> Animationen <small>Folienwechsel, Linien, Zahlen</small></label>
       </div>
-      <div>
-        <div class="sub-h">Termine bis zur Abgabe</div>
-        <div class="trows" id="c-termine"></div>
-        <div class="actions" style="margin-top:8px"><button class="tb" type="button" id="c-add">Termin hinzufügen</button></div>
+      <div class="setup-grid">
+        <fieldset class="grp">
+          <legend>Schule und Jahrgang</legend>
+          <div class="fields two">
+            <label class="fld" for="c-schule">Schule<input id="c-schule" autocomplete="organization"></label>
+            <label class="fld" for="c-q1">Q1 beginnt im Schuljahr<select id="c-q1"></select><small id="c-q1-info"></small></label>
+            <label class="fld wide" for="c-planer">Adresse des Kurswahl-Planers<input id="c-planer" type="url" inputmode="url" placeholder="https://…"><small>Für Link und QR-Code. Die Hilfeseite ist diese Adresse + /hilfe.</small></label>
+          </div>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Ansprechperson (Pädagogische Koordination)</legend>
+          <div class="fields contact">
+            <label class="fld wide" for="c-name">Name<input id="c-name" placeholder="z. B. Frau Muster" autocomplete="off"></label>
+            <label class="fld" for="c-mail">E-Mail<input id="c-mail" type="email" placeholder="name@schule.de" autocomplete="off"></label>
+            <label class="fld" for="c-raum">Raum<input id="c-raum" placeholder="z. B. 011"></label>
+          </div>
+        </fieldset>
+        <fieldset class="grp full">
+          <legend>Termine bis zur Abgabe</legend>
+          <div class="trow trow-h" aria-hidden="true"><span>Datum</span><span>Was passiert?</span><span></span></div>
+          <div class="trows" id="c-termine"></div>
+          <div><button class="tb" type="button" id="c-add">+ Termin hinzufügen</button></div>
+        </fieldset>
+        <details class="grp full">
+          <summary>Weitere Links <small>Homepage, Lernraum, Senatsverwaltung</small></summary>
+          <div class="fields">
+            <label class="fld" for="c-home">Schul-Homepage, Oberstufe<input id="c-home" type="url" placeholder="https://…"></label>
+            <label class="fld" for="c-lern">Lernraum<input id="c-lern" type="url" placeholder="https://…"></label>
+            <label class="fld" for="c-sen">Senatsverwaltung, Abitur<input id="c-sen" type="url" placeholder="https://…"></label>
+          </div>
+        </details>
       </div>
-      <details>
-        <summary>Weitere Links</summary>
-        <div class="fields">
-          <label class="fld" for="c-home">Schul-Homepage, Oberstufe<input id="c-home" type="url"></label>
-          <label class="fld" for="c-lern">Lernraum<input id="c-lern" type="url"></label>
-          <label class="fld" for="c-sen">Senatsverwaltung, Abitur<input id="c-sen" type="url"></label>
-        </div>
-      </details>
-      <div class="actions">
+      <div class="actions setup-bar">
         <button class="btn-p" type="button" id="c-done">Fertig</button>
         <button class="tb" type="button" id="c-file">Als Datei mit diesen Angaben speichern</button>
         <button class="tb" type="button" id="c-reset">Angaben zurücksetzen</button>
@@ -1201,7 +1228,7 @@ b,strong{font-weight:700}
     var box=$('#c-termine'); box.innerHTML='';
     (C.termine||[]).forEach(function(t,i){
       var r=document.createElement('div'); r.className='trow';
-      r.innerHTML='<input aria-label="Datum, Termin '+(i+1)+'" placeholder="Datum, z. B. 12.–16.01." id="c-td'+i+'"><input aria-label="Beschreibung, Termin '+(i+1)+'" placeholder="Was passiert?" id="c-tt'+i+'"><button type="button" aria-label="Termin '+(i+1)+' entfernen">×</button>';
+      r.innerHTML='<input aria-label="Datum, Termin '+(i+1)+'" placeholder="z. B. 12.–16.01." id="c-td'+i+'"><input aria-label="Beschreibung, Termin '+(i+1)+'" placeholder="Was passiert?" id="c-tt'+i+'"><button type="button" aria-label="Termin '+(i+1)+' entfernen">×</button>';
       r.children[0].value=t[0]||''; r.children[1].value=t[1]||'';
       r.children[0].addEventListener('input',function(e){ C.termine[i][0]=e.target.value; changed(); });
       r.children[1].addEventListener('input',function(e){ C.termine[i][1]=e.target.value; changed(); });

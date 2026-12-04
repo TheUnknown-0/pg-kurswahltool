@@ -47,3 +47,34 @@ document.querySelectorAll('.pbox').forEach(cb => {
     history.replaceState(null, '', location.pathname + location.search);
   }
 })();
+
+// Nach dem Speichern an derselben Stelle bleiben statt nach oben zu springen.
+// Beim Absenden merkt sich die Seite die Scrollposition; lädt danach dieselbe Seite, springt sie dorthin
+// und zeigt die Rückmeldung (gespeichert, Fehler) als Hinweis unten rechts.
+(() => {
+  const KEY = 'kw-scroll';
+  document.addEventListener('submit', e => {
+    const f = e.target;
+    if (e.defaultPrevented || !(f instanceof HTMLFormElement) || f.method.toLowerCase() !== 'post') return;
+    if (!f.querySelector('input[name="_back"]')) {
+      const i = document.createElement('input');
+      i.type = 'hidden'; i.name = '_back'; i.value = location.pathname + location.search;
+      f.appendChild(i);
+    }
+    try { sessionStorage.setItem(KEY, JSON.stringify({p: location.pathname, y: Math.round(scrollY), t: Date.now()})); } catch (err) { /* ohne Speicher: normal oben */ }
+  });
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (err) { s = null; }
+  if (!s || s.p !== location.pathname || Date.now() - s.t > 60000 || s.y < 40) return;
+  const go = () => window.scrollTo({top: s.y, behavior: 'instant'});
+  go(); addEventListener('load', go, {once: true});
+  const flashes = [...document.querySelectorAll('.msg.flash')];
+  if (!flashes.length) return;
+  const box = document.createElement('div');
+  box.className = 'toasts'; box.setAttribute('role', 'status');
+  flashes.forEach(m => { const c = m.cloneNode(true); c.classList.remove('flash'); box.appendChild(c); });
+  document.body.appendChild(box);
+  const close = () => { box.classList.add('weg'); setTimeout(() => box.remove(), 400); };
+  box.addEventListener('click', close);
+  setTimeout(close, flashes.some(m => m.classList.contains('error')) ? 9000 : 4000);
+})();

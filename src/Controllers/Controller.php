@@ -35,7 +35,18 @@ abstract class Controller
 
     protected function redirect(string $path): string
     {
-        header('Location: ' . $this->ctx->url($path), true, 303);
+        $url = $this->ctx->url($path);
+        // Nach einem Formular zurück auf dieselbe Ansicht: Seite, Suche und Filter der Herkunftsseite behalten
+        // (app.js schickt sie als _back mit). Nur wenn das Ziel derselbe Pfad ist, sonst gilt das Ziel.
+        $back = (string) ($_POST['_back'] ?? '');
+        if ($back !== '' && $back[0] === '/' && !str_starts_with($back, '//')) {
+            $b = parse_url($back);
+            $t = parse_url($url);
+            if (($b['path'] ?? null) === ($t['path'] ?? '') && isset($b['query']) && !isset($t['query'])) {
+                $url = strtok($url, '#') . '?' . $b['query'] . (isset($t['fragment']) ? '#' . $t['fragment'] : '');
+            }
+        }
+        header('Location: ' . $url, true, 303);
 
         return '';
     }

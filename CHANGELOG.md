@@ -4,6 +4,11 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.3.5 – 2026-12-04
+
+- Admin-Bereich: Nach dem Speichern (Passwort setzen, zuordnen, Einstellungen, Termine usw.) bleibt die Seite an derselben Stelle, statt nach oben zu springen. Seite, Suche und Filter der Schülerliste bleiben erhalten, die Rückmeldung erscheint kurz unten rechts.
+- Präsentation, „Angaben“: Formular neu geordnet in „Schule und Jahrgang“, „Ansprechperson“, „Termine“ und „Weitere Links“. Die Eingabefelder stehen bündig, das Datumsfeld der Termine ist schmaler, und die Knöpfe „Fertig“, „Als Datei speichern“ und „Zurücksetzen“ bleiben beim Scrollen unten sichtbar.
+
 ## 1.3.4 – 2026-12-04
 
 - Admin-Übersicht bei Browser-Zoom: Lange Dateinamen (z. B. `10B_Kurswahl_Abitur_…pdf`) brechen um, statt die Tabelle zu verbreitern. Bei schmaler Ansicht (etwa ab 150 % Zoom auf Laptops) erscheinen „PDFs ohne Konto“, Schülerliste und Import-Protokoll als Karten untereinander, ohne seitlichen Scrollbalken.

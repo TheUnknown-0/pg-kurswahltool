@@ -142,3 +142,8 @@ td.file{overflow-wrap:anywhere;min-width:12ch}
   table.cards .inline{flex-wrap:wrap}
   table.cards .inline input{flex:1 1 9em;min-width:0}
 }
+
+/* Rückmeldung nach dem Speichern, wenn die Seite an der alten Stelle bleibt */
+.toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;display:grid;gap:8px;max-width:min(420px,calc(100vw - 32px));cursor:pointer;transition:opacity .35s,transform .35s}
+.toasts .msg{margin:0;box-shadow:0 8px 24px #14305033}
+.toasts.weg{opacity:0;transform:translateY(8px)}
