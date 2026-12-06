@@ -1432,7 +1432,8 @@ function lockText(){
   const L=BOOT.lock||{};
   const code=BOOT.receipt&&BOOT.receipt.code ? ` · Prüfcode ${BOOT.receipt.code}` : '';
   if(BOOT.adminEdit) return null;
-  if(BOOT.adminView) return `Ansicht als Admin – nur lesen${L.submittedAt?` · abgegeben am ${fmtDateTime(L.submittedAt)}${code}`:''}`;
+  if(BOOT.adminView) return `Ansicht als Admin – nur lesen${L.archived?` · ${L.archived} archiviert`:''}${L.submittedAt?` · abgegeben am ${fmtDateTime(L.submittedAt)}${code}`:''}`;
+  if(L.archived) return `${L.archived} ist archiviert – nur noch ansehen${L.submittedAt?` · abgegeben am ${fmtDateTime(L.submittedAt)}${code}`:''}`;
   if(L.submittedAt) return `Abgegeben am ${fmtDateTime(L.submittedAt)}${code} – Änderungen nur nach Freischaltung durch die Schule`;
   if(L.expired && L.mode!=='hint') return `Abgabefrist am ${fmtDeadline(L.deadline)} abgelaufen – nur noch ansehen`;
   return null;

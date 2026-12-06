@@ -76,7 +76,9 @@ final class SammelController extends Controller
             return $this->redirect('/admin');
         }
 
-        // Freischalten: abgegebene Wahlen öffnen; nach Fristende bekommen alle Treffer die Nachfrist
+        // Freischalten: abgegebene Wahlen öffnen; nach Fristende bekommen alle Treffer die Nachfrist.
+        // Archivierte Jahrgänge bleiben eingefroren.
+        $rows = array_values(array_filter($rows, fn (array $r): bool => \App\Services\Jahrgangsarchiv::forUser($this->ctx->db, (int) $r['id']) === null));
         $ts = null;
         if (Freigabe::fristGesperrt($this->ctx->db)) {
             $ts = Freigabe::bis((string) ($_POST['bis'] ?? ''));

@@ -132,6 +132,9 @@ final class PlanerController extends Controller
     private function assertUnlocked(int $userId): void
     {
         $lock = (new Deadline($this->ctx->db))->stateFor($userId);
+        if ($lock['archived'] !== null) {
+            throw new HttpException(423, "{$lock['archived']} ist archiviert. Deine Wahl kann nur noch angesehen werden.");
+        }
         if ($lock['locked']) {
             throw new HttpException(423, $lock['submittedAt'] !== null
                 ? 'Deine Wahl ist abgegeben. Änderungen sind erst nach Freischaltung durch die Schule möglich.'

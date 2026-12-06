@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.11.0 – 2026-12-06
+
+- Betrieb: `bin/restore.sh` stellt eine Sicherung wieder her (Liste der Sicherungen, `--neueste`, Rückfrage, sichert vorher den aktuellen Stand, hält App und Worker an, entfernt auch später hinzugekommene Tabellen, Migrationen laufen beim Neustart)
+- Jahrgänge: Archiv für Jahrgänge nach dem Abitur. Wahlen, Pflichtkurse und Kursangebot sind dann eingefroren; Ansehen, Export, Verlauf und Bestätigung bleiben möglich, Löschen auch. „Alle Wahlen neu prüfen“ und Sammel-Freischalten lassen archivierte Jahrgänge aus
+- README: Abschnitt zum Wiederherstellen überarbeitet
+
 ## 1.10.1 – 2026-12-06
 
 - Planer: Kurzhilfe mit häufigen Fragen (Rot und Orange, Speichern, Abgabe, Prüfcode, Ersatzwunsch, gesperrte Fächer) direkt im Planer

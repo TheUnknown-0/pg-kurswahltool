@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\HttpException;
 use App\Services\AdminLog;
 use App\Services\Jahrgaenge;
+use App\Services\Jahrgangsarchiv;
 use App\Services\Kursangebot;
 use App\Services\Pflicht;
 
@@ -41,6 +42,8 @@ final class JahrgaengeController extends Controller
             'angebotStored' => $selected === '' || $angebot->isStored($selected),
             'catalog' => Kursangebot::catalog(),
             'counts' => $selected === '' ? null : $this->counts($selected),
+            'archiv' => Jahrgangsarchiv::all($db),
+            'archiviert' => Jahrgangsarchiv::isArchived($db, $selected),
         ]);
     }
 
@@ -101,7 +104,8 @@ final class JahrgaengeController extends Controller
      */
     public function delete(): string
     {
-        $jg = $this->postedJahrgang();
+        // Auch archivierte Jahrgänge lassen sich löschen
+        $jg = $this->postedJahrgang(false);
         if ($jg === '') {
             throw new HttpException(400);
         }
@@ -178,13 +182,34 @@ final class JahrgaengeController extends Controller
         return $this->back($jg, 'streichen');
     }
 
-    private function postedJahrgang(): string
+    /** Jahrgang nach dem Abitur einfrieren oder wieder öffnen */
+    public function archiv(): string
+    {
+        $jg = $this->postedJahrgang(false);
+        if ($jg === '') {
+            throw new HttpException(400);
+        }
+        $an = ($_POST['archiv'] ?? '') === '1';
+        Jahrgangsarchiv::set($this->ctx->db, $jg, $an);
+        AdminLog::add($this->ctx, 'jahrgang_archiv', $jg . ($an ? ': archiviert' : ': Archivierung aufgehoben'));
+        $this->ctx->session->flash('ok', $an
+            ? "{$jg} ist archiviert. Schüler und Schule können die Wahlen nur noch ansehen und exportieren."
+            : "{$jg} ist nicht mehr archiviert. Wahlen, Pflichtkurse und Kursangebot lassen sich wieder ändern.");
+
+        return $this->back($jg, 'archiv');
+    }
+
+    /** @param bool $offen true: Änderungen an einem archivierten Jahrgang ablehnen */
+    private function postedJahrgang(bool $offen = true): string
     {
         $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
         $jg = trim((string) ($_POST['jg'] ?? ''));
         if ($jg !== '' && !in_array($jg, Jahrgaenge::all($this->ctx->db), true)) {
             throw new HttpException(400, 'Unbekannter Jahrgang.');
+        }
+        if ($offen && Jahrgangsarchiv::isArchived($this->ctx->db, $jg)) {
+            throw new HttpException(423, "{$jg} ist archiviert. Erst die Archivierung aufheben.");
         }
 
         return $jg;

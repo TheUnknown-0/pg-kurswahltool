@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tägliche Datenbanksicherung (läuft im Container "backup", siehe compose.yaml).
 # Schreibt /backup/kurswahl-JJJJ-MM-TT_HHMM.sql.gz und behält die letzten BACKUP_KEEP Dateien.
-# Wiederherstellen: siehe README, Abschnitt „Backup“.
+# Wiederherstellen: bin/restore.sh (siehe README, Abschnitt „Backup“).
 
 BACKUP_TIME="${BACKUP_TIME:-02:30}"
 BACKUP_KEEP="${BACKUP_KEEP:-14}"

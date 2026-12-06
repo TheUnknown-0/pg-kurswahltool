@@ -22,6 +22,7 @@ final class WahlController extends Controller
     {
         $this->ctx->auth->requireWriter();
         $student = $this->studentOr404((int) $p['id']);
+        \App\Services\Jahrgangsarchiv::assertOffen($this->ctx->db, (int) $student['id']);
 
         return PlanerPage::render($this->ctx, $student, ['adminView' => true, 'adminEdit' => true]);
     }
@@ -31,6 +32,7 @@ final class WahlController extends Controller
         $admin = $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
         $student = $this->studentOr404((int) $p['id']);
+        \App\Services\Jahrgangsarchiv::assertOffen($this->ctx->db, (int) $student['id']);
         $res = Wahlspeicher::save($this->ctx->db, (int) $student['id'], Wahlspeicher::readBody());
         if ($res['success'] === true && (new Verlauf($this->ctx->db))->admin((int) $student['id'], (string) $admin['login'])) {
             AdminLog::add($this->ctx, 'wahl_geaendert', $student['login']);
@@ -87,9 +89,12 @@ final class WahlController extends Controller
     public function recheckList(): array
     {
         $this->ctx->auth->requireAdmin();
+        // Archivierte Jahrgänge sind eingefroren und werden nicht neu geprüft
+        [$offen, $params] = \App\Services\Jahrgangsarchiv::nichtArchiviertSql($this->ctx->db);
         $rows = $this->ctx->db->fetchAll(
             "SELECT u.id, u.login, s.version, JSON_VALUE(s.summary, '$.errors') AS errors
-             FROM selections s JOIN users u ON u.id = s.user_id WHERE u.role = 'student' ORDER BY u.login",
+             FROM selections s JOIN users u ON u.id = s.user_id WHERE u.role = 'student' AND {$offen} ORDER BY u.login",
+            $params,
         );
 
         return ['success' => true, 'students' => array_map(static fn (array $r): array => [

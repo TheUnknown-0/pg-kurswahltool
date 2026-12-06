@@ -362,6 +362,7 @@ final class AdminController extends Controller
         $this->verifyCsrf();
         $id = (int) $p['id'];
         $this->studentOr404($id);
+        \App\Services\Jahrgangsarchiv::assertOffen($this->ctx->db, $id);
         $ts = null;
         if (Freigabe::fristGesperrt($this->ctx->db)) {
             $ts = Freigabe::bis((string) ($_POST['bis'] ?? ''));
