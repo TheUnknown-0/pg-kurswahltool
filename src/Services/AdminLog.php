@@ -33,6 +33,8 @@ final class AdminLog
         'termine' => 'Termine geändert',
         'datenschutz' => 'Datenschutzangaben geändert',
         'vorfuehrung' => 'Vorführkonto',
+        'wahl_geaendert' => 'Wahl geändert',
+        'neu_geprueft' => 'Wahlen neu geprüft',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

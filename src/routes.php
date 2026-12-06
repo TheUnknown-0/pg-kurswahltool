@@ -18,6 +18,7 @@ use App\Controllers\StartController;
 use App\Controllers\StatistikController;
 use App\Controllers\TermineController;
 use App\Controllers\VorfuehrungController;
+use App\Controllers\WahlController;
 use App\Core\Router;
 
 return static function (Router $r): void {
@@ -43,6 +44,7 @@ return static function (Router $r): void {
     $r->get('/api/pdf', [PlanerController::class, 'pdf']);
     $r->post('/api/state', [PlanerController::class, 'saveState']);
     $r->post('/api/submit', [PlanerController::class, 'submit']);
+    $r->get('/api/bestaetigung', [PlanerController::class, 'bestaetigung']);
 
     // Admin
     $r->get('/admin', [AdminController::class, 'index']);
@@ -78,6 +80,15 @@ return static function (Router $r): void {
     $r->get('/admin/students/{id}/pdf', [AdminController::class, 'studentPdf']);
     $r->get('/admin/students/{id}/form', [AdminController::class, 'studentForm']);
     $r->get('/admin/students/{id}/csv', [AdminController::class, 'studentCsv']);
+    $r->get('/admin/students/{id}/bearbeiten', [WahlController::class, 'edit']);
+    $r->post('/admin/students/{id}/state', [WahlController::class, 'save']);
+    $r->get('/admin/students/{id}/verlauf', [WahlController::class, 'history']);
+    $r->get('/admin/students/{id}/bestaetigung', [WahlController::class, 'receipt']);
+    $r->get('/admin/students/{id}/pruefen', [WahlController::class, 'recheckFrame']);
+    $r->get('/admin/pruefen', [WahlController::class, 'recheckPage']);
+    $r->get('/admin/api/pruefen', [WahlController::class, 'recheckList']);
+    $r->post('/admin/api/pruefen/fertig', [WahlController::class, 'recheckDone']);
+    $r->post('/admin/api/pruefen/{id}', [WahlController::class, 'recheckSave']);
     $r->post('/admin/students/{id}/unlock', [AdminController::class, 'unlock']);
     $r->get('/admin/export/formulare', [AdminController::class, 'exportForms']);
     $r->get('/admin/export/wahlen', [AdminController::class, 'exportCsv']);

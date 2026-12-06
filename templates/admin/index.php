@@ -125,6 +125,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       </select>
       <button class="btn sm" type="submit">Filtern</button>
       <span class="muted small" id="live-status" aria-live="polite"></span>
+      <a class="btn sm" href="<?= e($ctx->url('/admin/pruefen')) ?>" title="Nach Änderungen an Pflichtkursen, Kursangebot oder Regeln">Alle Wahlen neu prüfen</a>
     </form>
     <div id="schueler-liste">
     <div class="tablewrap"><table class="cards">
@@ -146,7 +147,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
           <?php else: ?><span class="muted">keine</span><?php endif; ?>
           <?php if ($s['errors'] !== null && (int) $s['errors'] > 0): ?><br><span class="tag fehler"><?= (int) $s['errors'] ?> Fehler</span>
           <?php elseif ($s['errors'] !== null): ?><br><span class="tag importiert">zulässig</span><?php endif; ?>
-          <?php if ($s['saved_at']): ?><br><a href="<?= e($ctx->url('/admin/students/' . $s['id'])) ?>">ansehen</a><?php endif; ?>
+          <br><?php if ($s['saved_at']): ?><a href="<?= e($ctx->url('/admin/students/' . $s['id'])) ?>">ansehen</a> · <?php endif; ?><a href="<?= e($ctx->url('/admin/students/' . $s['id'] . '/bearbeiten')) ?>">bearbeiten</a> · <a href="<?= e($ctx->url('/admin/students/' . $s['id'] . '/verlauf')) ?>">Verlauf</a>
           <?php if ($s['extended_until']): ?><br><span class="tag aktualisiert">Nachfrist bis <?= e($fmt($s['extended_until'])) ?></span><?php endif; ?>
           <?php if ($s['submitted_at'] && !$nachfrist): ?>
             <form method="post" action="<?= e($ctx->url('/admin/students/' . $s['id'] . '/unlock')) ?>" class="inline" data-confirm="Wahl von <?= e($s['login']) ?> wieder freischalten?">

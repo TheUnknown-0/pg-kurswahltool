@@ -14,12 +14,16 @@ final class PlanerPage
 {
     /**
      * @param array<string, mixed> $student Zeile aus users (id, login, display_name)
-     * @param array{adminView?: bool} $opt
+     * @param array{adminView?: bool, adminEdit?: bool, recheck?: bool} $opt
      */
     public static function render(Context $ctx, array $student, array $opt = []): string
     {
         $id = (int) $student['id'];
         $adminView = $opt['adminView'] ?? false;
+        // Bearbeiten durch die Schule: wie die Admin-Ansicht, aber änderbar (auch nach Abgabe oder Fristende)
+        $adminEdit = $adminView && ($opt['adminEdit'] ?? false);
+        $verlauf = new Verlauf($ctx->db);
+        $abgabe = $verlauf->letzteAbgabe($id);
         $pdf = $ctx->db->fetchOne(
             'SELECT name, klasse, jahrgang, schueler_id, abitur_jahrgang_id, pdf_created_at, filename
              FROM school_pdfs WHERE user_id = ? AND active = 1',
@@ -58,7 +62,20 @@ final class PlanerPage
             'angebot' => $pdf === null && is_array($demo) ? (new Kursangebot($ctx->db))->peek((string) $jg) : (new Kursangebot($ctx->db))->forJahrgang($jg),
             'demo' => is_array($demo) ? $demo : null,
             'adminView' => $adminView,
-            'readOnly' => $adminView || $lock['locked'],
+            'adminEdit' => $adminEdit,
+            'recheck' => $adminView && ($opt['recheck'] ?? false),
+            'userId' => $adminView ? $id : null,
+            'readOnly' => $adminView ? !$adminEdit : $lock['locked'],
+            'stateUrl' => $adminEdit ? "admin/students/{$id}/state" : 'api/state',
+            'editUrl' => $adminView && !$adminEdit ? "admin/students/{$id}/bearbeiten" : null,
+            'historyUrl' => $adminView ? "admin/students/{$id}/verlauf" : null,
+            // Prüfcode der gültigen Abgabe und Link zur Bestätigung
+            'receipt' => $lock['submittedAt'] !== null && $abgabe !== null ? [
+                'code' => $abgabe['code'],
+                'url' => $adminView ? "admin/students/{$id}/bestaetigung?eintrag={$abgabe['id']}" : 'api/bestaetigung',
+            ] : null,
+            // Hat die Schule die Wahl zuletzt geändert, sieht der Schüler einen Hinweis
+            'schoolChange' => $adminView ? null : $verlauf->letzteSchulAenderung($id),
             'pdfUrl' => $adminView ? "admin/students/{$id}/pdf" : 'api/pdf',
             'adminUrl' => $adminView ? 'admin' : null,
         ];

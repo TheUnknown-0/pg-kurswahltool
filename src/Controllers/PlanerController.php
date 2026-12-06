@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\HttpException;
+use App\Services\Bestaetigung;
 use App\Services\Deadline;
 use App\Services\PlanerPage;
+use App\Services\Verlauf;
+use App\Services\Wahlspeicher;
 
 /**
  * Planer für Schüler: liefert die Seite mit den Startdaten aus, die eigene Schul-PDF und
@@ -14,8 +17,6 @@ use App\Services\PlanerPage;
  */
 final class PlanerController extends Controller
 {
-    private const MAX_STATE_BYTES = 128 * 1024;
-
     public function index(): string
     {
         $user = $this->ctx->auth->require();
@@ -59,38 +60,10 @@ final class PlanerController extends Controller
         if (!in_array($user['role'], ['student', 'demo'], true)) {
             throw new HttpException(403);
         }
-        $raw = (string) file_get_contents('php://input');
-        if (strlen($raw) > self::MAX_STATE_BYTES) {
-            throw new HttpException(400, 'Die Wahl ist zu groß.');
-        }
-        $body = json_decode($raw, true);
-        if (!is_array($body) || !is_array($body['state'] ?? null) || !is_int($body['version'] ?? null)) {
-            throw new HttpException(400);
-        }
+        $body = Wahlspeicher::readBody();
         $this->assertUnlocked((int) $user['id']);
-        $state = json_encode($body['state'], JSON_UNESCAPED_UNICODE);
-        $summary = is_array($body['summary'] ?? null) ? json_encode($body['summary'], JSON_UNESCAPED_UNICODE) : null;
-        $force = ($body['force'] ?? false) === true;
 
-        return $this->ctx->db->transaction(function () use ($user, $state, $summary, $body, $force): array {
-            $cur = $this->ctx->db->fetchOne('SELECT state, version, updated_at FROM selections WHERE user_id = ? FOR UPDATE', [$user['id']]);
-            $curVersion = $cur === null ? 0 : (int) $cur['version'];
-            if (!$force && $curVersion !== $body['version']) {
-                http_response_code(409);
-
-                return ['success' => false, 'conflict' => true, 'version' => $curVersion,
-                    'state' => $cur === null ? null : json_decode((string) $cur['state'], true), 'savedAt' => $cur['updated_at'] ?? null];
-            }
-            $next = $curVersion + 1;
-            $this->ctx->db->run(
-                'INSERT INTO selections (user_id, state, version, summary) VALUES (?, ?, ?, ?)
-                 ON DUPLICATE KEY UPDATE state = VALUES(state), version = VALUES(version), summary = VALUES(summary), updated_at = CURRENT_TIMESTAMP',
-                [$user['id'], $state, $next, $summary],
-            );
-
-            return ['success' => true, 'version' => $next,
-                'savedAt' => $this->ctx->db->fetchValue('SELECT updated_at FROM selections WHERE user_id = ?', [$user['id']])];
-        });
+        return Wahlspeicher::save($this->ctx->db, (int) $user['id'], $body);
     }
 
     /** Wahl verbindlich abgeben – danach gesperrt, bis der Admin freischaltet. */
@@ -120,7 +93,25 @@ final class PlanerController extends Controller
             throw new HttpException(409, 'Deine Wahl wurde inzwischen geändert. Bitte lade die Seite neu und gib dann ab.');
         }
 
-        return ['success' => true, 'submittedAt' => $this->ctx->db->fetchValue('SELECT submitted_at FROM selections WHERE user_id = ?', [$user['id']])];
+        $code = (new Verlauf($this->ctx->db))->abgabe((int) $user['id'], (string) $user['login']);
+
+        return ['success' => true, 'code' => $code,
+            'submittedAt' => $this->ctx->db->fetchValue('SELECT submitted_at FROM selections WHERE user_id = ?', [$user['id']])];
+    }
+
+    /** Bestätigung der eigenen, zuletzt abgegebenen Wahl als PDF */
+    public function bestaetigung(): string
+    {
+        $user = $this->ctx->auth->require();
+        $entry = (new Verlauf($this->ctx->db))->letzteAbgabe((int) $user['id']);
+        if ($entry === null || $this->ctx->db->fetchValue('SELECT submitted_at FROM selections WHERE user_id = ?', [$user['id']]) === null) {
+            throw new HttpException(404, 'Deine Wahl ist noch nicht abgegeben.');
+        }
+        header('Content-Type: application/pdf');
+        header('Cache-Control: private, no-store');
+        header('Content-Disposition: attachment; filename="Kurswahl-Bestaetigung_' . preg_replace('/[^a-z0-9.-]/', '', (string) $user['login']) . '.pdf"');
+
+        return Bestaetigung::pdf($this->ctx->db, $entry);
     }
 
     private function assertUnlocked(int $userId): void

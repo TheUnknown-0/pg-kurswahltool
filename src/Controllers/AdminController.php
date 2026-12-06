@@ -426,6 +426,7 @@ final class AdminController extends Controller
             $details .= $until !== null ? ', Nachfrist bis ' . date('d.m.Y H:i', $ts) : ', Nachfrist beendet';
         }
         AdminLog::add($this->ctx, 'freigeschaltet', $details);
+        (new \App\Services\Verlauf($this->ctx->db))->freigabe($id, (string) $this->ctx->auth->user()['login'], $msg);
         $this->ctx->session->flash('ok', $msg);
 
         return $this->redirect('/admin');

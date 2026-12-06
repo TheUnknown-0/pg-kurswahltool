@@ -52,7 +52,7 @@ final class JahrgaengeController extends Controller
         AdminLog::add($this->ctx, 'pflicht', $jg === '' ? 'Vorlage' : $jg);
         $this->ctx->session->flash('ok', $jg === ''
             ? 'Vorlage gespeichert. Sie gilt für Jahrgänge, die noch nicht festgelegt sind, und für Schüler ohne Schul-PDF.'
-            : "Pflichtkurse für {$jg} gespeichert. Sie gelten ab dem nächsten Öffnen des Planers (abgegebene Wahlen bleiben unverändert).");
+            : "Pflichtkurse für {$jg} gespeichert. Sie gelten ab dem nächsten Öffnen des Planers (abgegebene Wahlen bleiben unverändert). Mit „Alle Wahlen neu prüfen“ in der Übersicht siehst du gleich, welche Wahlen dadurch nicht mehr passen.");
 
         return $this->back($jg, 'pflicht');
     }
@@ -89,7 +89,7 @@ final class JahrgaengeController extends Controller
         AdminLog::add($this->ctx, 'angebot', $jg === '' ? 'Vorlage' : $jg);
         $this->ctx->session->flash('ok', $jg === ''
             ? 'Vorlage für das Kursangebot gespeichert.'
-            : "Kursangebot für {$jg} gespeichert. Es gilt ab dem nächsten Öffnen des Planers.");
+            : "Kursangebot für {$jg} gespeichert. Es gilt ab dem nächsten Öffnen des Planers. Mit „Alle Wahlen neu prüfen“ in der Übersicht siehst du gleich, welche Wahlen dadurch nicht mehr passen.");
 
         return $this->back($jg, 'angebot');
     }
