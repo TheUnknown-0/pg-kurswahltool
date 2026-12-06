@@ -4,6 +4,13 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.7.0 – 2026-12-06
+
+- Abgabe mit Prüfcode: Nach „Wahl abgeben“ bekommt der Schüler einen Prüfcode und kann eine Bestätigung als PDF herunterladen (Name, Zeitpunkt, Prüfungsfächer, Kurse je Halbjahr).
+- Verlauf je Schüler (Übersicht → „Verlauf“): jede Abgabe mit ihrem Stand und Prüfcode, jede Freischaltung und jede Änderung durch die Schule. Zu jeder Abgabe gibt es die Bestätigung als PDF.
+- Die Schule kann eine Wahl bearbeiten (Übersicht → „bearbeiten“), auch nach Abgabe oder Fristende. Jede Bearbeitung steht im Verlauf und im Protokoll; der Schüler sieht beim nächsten Öffnen einen Hinweis.
+- „Alle Wahlen neu prüfen“ (Übersicht): rechnet nach Änderungen an Pflichtkursen, Kursangebot oder Regeln jede gespeicherte Wahl neu durch und zeigt, bei wem sich das Ergebnis geändert hat. Wahlen, Abgaben und Speicherzeitpunkte bleiben unverändert.
+
 ## 1.6.1 – 2026-12-04
 
 - Behoben: `docker compose up` brach mit „invalid IP address“ ab, wenn in der `.env` schon eine Adresse im Port stand (z. B. `APP_PORT=127.0.0.1:9020`). Die Variablen `APP_BIND` und `PMA_BIND` aus 1.5.0 entfallen wieder; die Adresse gehört wie früher in `APP_PORT` bzw. `PMA_PORT`.

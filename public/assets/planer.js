@@ -208,7 +208,7 @@ async function serverSave(force=false){
   if(saving){ saveAgain=true; return; }
   saving=true; saveAgain=false; dirty=false; clearTimeout(saveTimer);
   try{
-    const r=await fetch('api/state',{method:'POST', credentials:'same-origin',
+    const r=await fetch(BOOT.stateUrl||'api/state',{method:'POST', credentials:'same-origin',
       headers:{'Content-Type':'application/json','X-CSRF-Token':BOOT.csrf,'Accept':'application/json'},
       body:JSON.stringify({state:st, version:srvVersion, force, summary:buildSummary()})});
     const j=await r.json().catch(()=>({}));
@@ -1404,8 +1404,10 @@ function applyReadOnly(){
 const fmtDeadline = d => fmtDateTime(d)+' Uhr';
 function lockText(){
   const L=BOOT.lock||{};
-  if(BOOT.adminView) return `Ansicht als Admin – nur lesen${L.submittedAt?` · abgegeben am ${fmtDateTime(L.submittedAt)}`:''}`;
-  if(L.submittedAt) return `Abgegeben am ${fmtDateTime(L.submittedAt)} – Änderungen nur nach Freischaltung durch die Schule`;
+  const code=BOOT.receipt&&BOOT.receipt.code ? ` · Prüfcode ${BOOT.receipt.code}` : '';
+  if(BOOT.adminEdit) return null;
+  if(BOOT.adminView) return `Ansicht als Admin – nur lesen${L.submittedAt?` · abgegeben am ${fmtDateTime(L.submittedAt)}${code}`:''}`;
+  if(L.submittedAt) return `Abgegeben am ${fmtDateTime(L.submittedAt)}${code} – Änderungen nur nach Freischaltung durch die Schule`;
   if(L.expired && L.mode!=='hint') return `Abgabefrist am ${fmtDeadline(L.deadline)} abgelaufen – nur noch ansehen`;
   return null;
 }
@@ -1421,11 +1423,20 @@ async function submitChoice(){
     const j=await r.json().catch(()=>({}));
     if(!r.ok){ showIo(j.error||'Die Abgabe ist fehlgeschlagen.','error'); return; }
     BOOT.lock={...(BOOT.lock||{}), submittedAt:j.submittedAt, locked:true};
-    applyReadOnly(); setSync('locked', lockText());
-    showIo('Deine Wahl ist abgegeben und bei der Schule gespeichert. Du musst nichts mehr hochladen oder ausdrucken.','ok');
+    BOOT.receipt={code:j.code, url:'api/bestaetigung'};
+    applyReadOnly(); setSync('locked', lockText()); addReceiptLink();
+    showIo(`Deine Wahl ist abgegeben und bei der Schule gespeichert. Dein Prüfcode: ${j.code}. Die Bestätigung kannst du oben als PDF herunterladen; ausdrucken oder hochladen musst du nichts.`,'ok');
   }catch(e){ showIo('Die Abgabe ist fehlgeschlagen. Prüfe deine Internetverbindung.','error'); }
 }
 
+// Link zur Abgabebestätigung (PDF) in der Kontoleiste
+function addReceiptLink(){
+  const bar=document.querySelector('.kw-account');
+  if(!bar || !BOOT || !BOOT.receipt || !BOOT.receipt.url || bar.querySelector('.kw-receipt')) return;
+  const a=document.createElement('a'); a.className='btn kw-receipt'; a.href=BOOT.receipt.url; a.textContent='Bestätigung (PDF)';
+  a.title=`Bestätigung der Abgabe mit Prüfcode ${BOOT.receipt.code}`;
+  bar.querySelector('.kw-submit').after(a);
+}
 /* ---- Kontoleiste: Anmeldung, Speicherstand, eigene PDF ---- */
 function setupAccountBar(){
   if(PROBE) return setupProbeBar();
@@ -1437,7 +1448,7 @@ function setupAccountBar(){
   const file=document.createElement('input'); file.type='file'; file.accept='.pdf,application/pdf'; file.hidden=true;
   const up=document.createElement('button'); up.type='button'; up.className='btn kw-up'; up.textContent='Eigene Schul-PDF hochladen';
   const sub=document.createElement('button'); sub.type='button'; sub.className='btn primary kw-submit'; sub.textContent='Wahl abgeben';
-  sub.hidden=!SERVER || localMode(); sub.onclick=submitChoice;
+  sub.hidden=!SERVER || localMode() || !!BOOT.adminView; sub.onclick=submitChoice;
   const dl=document.createElement('span'); dl.className='kw-deadline';
   const L=SERVER?BOOT.lock||{}:{};
   if(L.extendedUntil) dl.textContent=`Nachfrist bis ${fmtDeadline(L.extendedUntil)}`;
@@ -1445,6 +1456,7 @@ function setupAccountBar(){
   else if(L.deadline && L.mode==='hint') dl.textContent=`Abgabefrist am ${fmtDeadline(L.deadline)} abgelaufen`;
   const rm=document.createElement('button'); rm.type='button'; rm.className='btn'; rm.textContent=SERVER?'Eigene PDF entfernen (Server-Stand laden)':'Eigene PDF entfernen';
   rm.hidden=!localMode();
+  if(SERVER && BOOT.adminView) up.hidden=true;
   up.onclick=()=>file.click();
   file.onchange=async()=>{
     const f=file.files[0]; file.value=''; if(!f) return;
@@ -1475,6 +1487,8 @@ function setupAccountBar(){
   };
   bar.append(who, syncEl, dl, sub, up, rm, file);
   if(SERVER && BOOT.adminView){
+    if(BOOT.editUrl){ const ed=document.createElement('a'); ed.className='btn'; ed.href=BOOT.editUrl; ed.textContent='Wahl bearbeiten'; bar.append(ed); }
+    if(BOOT.historyUrl){ const h=document.createElement('a'); h.className='btn'; h.href=BOOT.historyUrl; h.textContent='Verlauf'; bar.append(h); }
     const back=document.createElement('a'); back.className='btn'; back.href=BOOT.adminUrl||'admin'; back.textContent='Zurück zur Übersicht';
     bar.append(back);
   } else if(SERVER){
@@ -1487,6 +1501,7 @@ function setupAccountBar(){
     out.append(t,b); bar.append(out);
   }
   document.querySelector('header.hero .wrap').prepend(bar);
+  addReceiptLink();
   if(localMode()) setSync('local');
   else if(SERVER && lockText()) setSync('locked', lockText());
   else if(SERVER) setSync(BOOT.savedAt?'saved':'pending', BOOT.savedAt||undefined);
@@ -2236,4 +2251,17 @@ if(SERVER && !localMode()){ applyProfile(); normalize(); renderAll(); }  // ohne
 else update();
 if(readOnly) applyReadOnly();
 else if(draft){ scheduleServerSave(); showIo('Deine letzte, noch nicht gespeicherte Änderung ist wiederhergestellt und wird jetzt gespeichert.','ok'); }
-else if(SERVER && !localMode() && BOOT.needsSummary) serverSave();   // Kurzfassung für ältere Speicherstände nachtragen
+else if(SERVER && !localMode() && BOOT.needsSummary && !BOOT.adminView) serverSave();   // Kurzfassung für ältere Speicherstände nachtragen
+if(SERVER && BOOT.adminEdit) showIo(`Du bearbeitest die Wahl von ${(BOOT.profile&&BOOT.profile.name)||BOOT.login} als Schule. Jede Änderung wird sofort gespeichert und im Verlauf festgehalten.${BOOT.lock&&BOOT.lock.submittedAt?' Die Wahl bleibt abgegeben.':''}`,'warn');
+// Die Schule hat die Wahl geändert: einmal je Änderung darauf hinweisen
+if(SERVER && !BOOT.adminView && BOOT.schoolChange && lsGet('kurswahl-schulaenderung:'+BOOT.login)!==BOOT.schoolChange){
+  showIo(`Die Schule hat deine Wahl am ${fmtDateTime(BOOT.schoolChange)} angepasst. Bitte sieh sie dir an.`,'warn');
+  lsSet('kurswahl-schulaenderung:'+BOOT.login, BOOT.schoolChange);
+}
+// Prüfseite des Admins: Kurzfassung mit den aktuellen Regeln berechnen und an die Seite melden
+if(SERVER && BOOT.recheck && window.parent!==window){
+  let msg;
+  try{ msg={kwRecheck:true, id:BOOT.userId, version:srvVersion, summary:buildSummary()}; }
+  catch(e){ msg={kwRecheck:true, id:BOOT.userId, error:String(e&&e.message||e)}; }
+  window.parent.postMessage(msg, location.origin);
+}
