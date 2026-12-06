@@ -2268,6 +2268,12 @@ $('#copy').onclick=async()=>{
   try{ await navigator.clipboard.writeText(lines.join('\n')); $('#copy').textContent='Kopiert'; setTimeout(()=>$('#copy').textContent='Zusammenfassung kopieren',1500);}catch(e){ alert(lines.join('\n')); }
 };
 
+// Kurzhilfe (häufige Fragen) als Dialog
+(()=>{ const d=$('#kurzhilfe'), o=$('#kurzhilfe-open'), c=$('#kurzhilfe-close');
+  if(!d || !o || typeof d.showModal!=='function'){ if(o) o.hidden=true; return; }
+  o.onclick=()=>d.showModal(); c.onclick=()=>d.close();
+  d.addEventListener('click', e=>{ if(e.target===d) d.close(); });
+})();
 setupAccountBar();
 offerProbeTakeover();
 renderLangs();
