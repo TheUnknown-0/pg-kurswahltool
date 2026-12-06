@@ -48,6 +48,9 @@ final class Bestaetigung
             $list = is_array($sems[$i] ?? null) ? array_map('strval', $sems[$i]) : [];
             $pdf->field('Q' . ($i + 1) . ' (' . count($list) . ' Kurse)', $list ? implode(', ', $list) : '–');
         }
+        foreach ((array) ($sum['ersatz'] ?? []) as $kurs => $alt) {
+            $pdf->field('Ersatzwunsch', "statt {$kurs}: " . (is_scalar($alt) ? $alt : ''));
+        }
         $pdf->space(6)
             ->field('Kurse insgesamt', (string) ($sum['total'] ?? '–'))
             ->field('Jahreswochenstunden', (string) ($sum['hours'] ?? '–'));

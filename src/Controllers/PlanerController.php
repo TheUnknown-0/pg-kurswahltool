@@ -99,6 +99,21 @@ final class PlanerController extends Controller
             'submittedAt' => $this->ctx->db->fetchValue('SELECT submitted_at FROM selections WHERE user_id = ?', [$user['id']])];
     }
 
+    /** Hinweise der Schule wurden im Planer angezeigt */
+    public function hinweiseGelesen(): array
+    {
+        $user = $this->ctx->auth->require();
+        $this->verifyCsrf();
+        $body = json_decode((string) file_get_contents('php://input'), true);
+        $ids = array_slice(array_values(array_filter(array_map('intval', (array) ($body['ids'] ?? [])))), 0, 100);
+        if ($ids !== []) {
+            $this->ctx->db->run('UPDATE hinweise SET gelesen_at = NOW() WHERE gelesen_at IS NULL AND user_id = ? AND id IN ('
+                . implode(',', $ids) . ')', [$user['id']]);
+        }
+
+        return ['success' => true];
+    }
+
     /** Bestätigung der eigenen, zuletzt abgegebenen Wahl als PDF */
     public function bestaetigung(): string
     {

@@ -172,3 +172,10 @@ form.sammel{margin-top:12px;padding:10px 12px;border:1px solid var(--line, #d9e2
 }
 /* Lesekonto: Formulare zum Ändern ausblenden (der Server lehnt sie ohnehin ab) */
 .nur-lesen main form[method="post"]:not(.keep),.nur-lesen .schreiben,.nur-lesen [data-schreiben]{display:none!important}
+/* Kombinationsmatrix in der Statistik */
+table.matrix{border-collapse:collapse;font-size:13px}
+table.matrix td,table.matrix th{border:1px solid var(--line);padding:3px 6px;text-align:center;min-width:26px}
+table.matrix th.row{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--paper)}
+table.matrix th.vert{vertical-align:bottom;height:150px;padding:4px 2px}
+table.matrix th.vert span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;max-height:145px;overflow:hidden;text-overflow:ellipsis}
+table.matrix td.diag{font-weight:700;background:var(--paper-3)}

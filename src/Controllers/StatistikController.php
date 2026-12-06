@@ -29,6 +29,7 @@ final class StatistikController extends Controller
             'title' => 'Statistik', 'subtitle' => 'Administration', 'nav' => 'statistik',
             'jahrgaenge' => $jahrgaenge, 'jg' => $jg, 'nurAbgegeben' => $nurAbgegeben, 'stat' => $this->compute($jg, $nurAbgegeben),
             'min' => $this->min(),
+            'mq' => max(1, min(4, (int) ($_GET['mq'] ?? 1))),
             'flashes' => $this->ctx->session->pullFlashes(),
             'ohnePdf' => (int) $db->fetchValue("SELECT COUNT(*) FROM users u LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1 WHERE u.role = 'student' AND p.id IS NULL"),
         ]);
@@ -57,6 +58,21 @@ final class StatistikController extends Controller
             $rows[] = [$title, 'Anzahl'];
             foreach ($s[$g] as $name => $n) {
                 $rows[] = [$name, $n];
+            }
+        }
+        foreach ($s['ersatz'] as $kurs => $alts) {
+            $rows[] = [];
+            $rows[] = ["Ersatzwünsche für {$kurs}", 'Anzahl'];
+            foreach ($alts as $alt => $n) {
+                $rows[] = [$alt, $n];
+            }
+        }
+        foreach ($s['matrix'] as $i => $m) {
+            $names = array_keys($m);
+            $rows[] = [];
+            $rows[] = ['Kombinationen Q' . ($i + 1) . ' (gemeinsame Schüler; Diagonale = Kursgröße)', ...$names];
+            foreach ($names as $a) {
+                $rows[] = [$a, ...array_map(static fn (string $b): int => $m[$a][$b] ?? 0, $names)];
             }
         }
         AdminLog::add($this->ctx, 'export', 'Statistik (CSV): ' . ($jg === '' ? 'ohne Schul-PDF' : $jg) . ($nur ? ', nur abgegebene' : ''));
@@ -112,7 +128,9 @@ final class StatistikController extends Controller
         );
 
         $stat = ['students' => count($rows), 'saved' => 0, 'submitted' => 0, 'errors' => 0, 'counted' => 0,
-            'kurse' => [], 'sport' => [], 'zusatz' => [], 'lk' => [], 'lkPaare' => [], 'pf3' => [], 'pf4' => [], 'pk5' => [], 'pkForm' => []];
+            'kurse' => [], 'sport' => [], 'zusatz' => [], 'lk' => [], 'lkPaare' => [], 'pf3' => [], 'pf4' => [], 'pk5' => [], 'pkForm' => [],
+            // Je Halbjahr: wie viele Schüler zwei Kurse zugleich belegen (für die Bänder im Stundenplan); LK und GK getrennt
+            'matrix' => [[], [], [], []], 'ersatz' => []];
         $inc = static function (array &$a, string $k, int $by = 1): void { $a[$k] = ($a[$k] ?? 0) + $by; };
         foreach ($rows as $r) {
             if ($r['has_sel'] !== null) {
@@ -138,6 +156,24 @@ final class StatistikController extends Controller
                 }
             }
             $roles = $sum['roles'] ?? [];
+            $lks = array_filter([(string) ($roles['lk1'] ?? ''), (string) ($roles['lk2'] ?? '')]);
+            foreach (($sum['sems'] ?? []) as $i => $names) {
+                if (!is_int($i) || $i < 0 || $i > 3) {
+                    continue;
+                }
+                $labels = array_values(array_unique(array_map(static fn (mixed $n): string => in_array((string) $n, $lks, true) ? $n . ' (LK)' : (string) $n, (array) $names)));
+                foreach ($labels as $x => $a) {
+                    $stat['matrix'][$i][$a][$a] = ($stat['matrix'][$i][$a][$a] ?? 0) + 1;
+                    for ($y = $x + 1; $y < count($labels); $y++) {
+                        $b = $labels[$y];
+                        $stat['matrix'][$i][$a][$b] = ($stat['matrix'][$i][$a][$b] ?? 0) + 1;
+                        $stat['matrix'][$i][$b][$a] = ($stat['matrix'][$i][$b][$a] ?? 0) + 1;
+                    }
+                }
+            }
+            foreach ((array) ($sum['ersatz'] ?? []) as $kurs => $alt) {
+                $stat['ersatz'][(string) $kurs][(string) $alt] = ($stat['ersatz'][(string) $kurs][(string) $alt] ?? 0) + 1;
+            }
             foreach (['lk1', 'lk2'] as $r2) {
                 if (($roles[$r2] ?? '') !== '') {
                     $inc($stat['lk'], $roles[$r2]);
@@ -160,6 +196,15 @@ final class StatistikController extends Controller
         }
         foreach (['lk', 'lkPaare', 'pf3', 'pf4', 'pk5', 'pkForm'] as $g) {
             arsort($stat[$g]);
+        }
+        // Matrix: Kurse nach Größe sortieren
+        foreach ($stat['matrix'] as $i => $m) {
+            uksort($m, static fn (string $a, string $b): int => [$m[$b][$b], $a] <=> [$m[$a][$a], $b]);
+            $stat['matrix'][$i] = $m;
+        }
+        foreach ($stat['ersatz'] as $k => $alts) {
+            arsort($alts);
+            $stat['ersatz'][$k] = $alts;
         }
 
         return $stat;

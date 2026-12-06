@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.10.0 – 2026-12-06
+
+- Statistik: Kombinationsmatrix je Halbjahr. Sie zeigt, wie viele Schüler zwei Kurse zugleich belegen (LK und GK getrennt); Kurse ohne gemeinsame Schüler können im selben Band liegen. Auch im CSV.
+- Unsichere Kurse: Im Kursangebot lassen sich Fächer als „unsicher“ markieren. Wer sie wählt, gibt im Planer einen Ersatzwunsch an; die Statistik zählt die Ersatzwünsche, CSV und Abgabebestätigung enthalten sie.
+- „Kurs kommt nicht zustande“ (Jahrgänge): nimmt den Kurs für die gewählten Halbjahre aus dem Angebot, zeigt allen Betroffenen beim nächsten Öffnen des Planers einen Hinweis (mit ihrem Ersatzwunsch) und öffnet ihre abgegebenen Wahlen wieder, nach Fristende mit Nachfrist.
+
 ## 1.9.0 – 2026-12-06
 
 - Mehrere Konten für den Admin-Bereich (Einstellungen → „Konten für den Admin-Bereich“): Vollzugriff oder **nur lesen**. Lesekonten sehen Übersicht, Wahlen, Statistik und Protokoll und dürfen exportieren, aber nichts ändern. Neue Konten müssen ihr Startpasswort beim ersten Anmelden ändern.
