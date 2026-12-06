@@ -27,6 +27,29 @@ final class ExportController extends Controller
         return $this->formsArchive($where, $params, Schuelerfilter::describe($in));
     }
 
+    /**
+     * Fachwahlbögen für den Import in die Berliner LUSD (Unterricht > Abiturplanung > Fachwahlexport/Import):
+     * ein ZIP je Abiturjahrgang, nur ausgefüllte Bögen, keine weiteren Dateien (die LUSD nimmt nur .zip an).
+     * Standard: nur abgegebene Wahlen; ?alle=1 nimmt jede gespeicherte Wahl.
+     */
+    public function lusd(): string
+    {
+        $this->ctx->auth->requireAdmin();
+        $jg = trim((string) ($_GET['jg'] ?? ''));
+        if ($jg === '' || $jg === Schuelerfilter::OHNE) {
+            $this->ctx->session->flash('error', 'Für den LUSD-Export bitte einen Abiturjahrgang wählen: Die LUSD importiert die Bögen je Jahrgang.');
+
+            return $this->redirect('/admin#export');
+        }
+        $in = ['jg' => $jg];
+        if (($_GET['alle'] ?? '') !== '1') {
+            $in['filter'] = 'abgegeben';
+        }
+        [$where, $params] = Schuelerfilter::where($in);
+
+        return $this->formsArchive($where, $params, Schuelerfilter::describe($in), true);
+    }
+
     /** Wahlen als CSV; Filter wie bei forms() */
     public function csv(): string
     {
@@ -82,9 +105,17 @@ final class ExportController extends Controller
     /**
      * Alle Formulare als 7z-Archiv (gepackt mit 7-Zip): jede Original-PDF mit den Kreuzen der gespeicherten Wahl, unter dem
      * Original-Dateinamen. Ohne gespeicherte Wahl bleibt die PDF unausgefüllt (siehe Hinweise.txt).
+     * $lusd: ZIP für die Berliner LUSD, nur ausgefüllte Bögen und keine Hinweise.txt (die LUSD erwartet nur PDFs).
      */
-    public function formsArchive(string $where, array $params, string $desc): string
+    public function formsArchive(string $where, array $params, string $desc, bool $lusd = false): string
     {
+        // LUSD: nur ausgefüllte Bögen. Vorher prüfen, solange die Session noch Meldungen speichern kann
+        if ($lusd && array_filter($this->formRows($where . ' AND p.id IS NOT NULL', $params, false),
+            static fn (array $r): bool => is_array(json_decode((string) $r['summary'], true)['checks'] ?? null)) === []) {
+            $this->ctx->session->flash('error', "Keine ausgefüllten Bögen für den LUSD-Export ({$desc}). Die Schüler müssen ihre Wahl zuerst im Planer speichern (und abgeben).");
+
+            return $this->redirect('/admin#export');
+        }
         // Die PDFs einzeln nachladen statt alle auf einmal mit der Liste: halbiert den Speicherbedarf des Exports
         $rows = $this->formRows($where . ' AND p.id IS NOT NULL', $params, false);
         // Jede ausgefüllte PDF sofort in ein temporäres Verzeichnis schreiben: bei vielen hundert Formularen
@@ -109,6 +140,10 @@ final class ExportController extends Controller
                 }
                 if ($note !== null) {
                     $notes[] = "{$r['login']}: {$note}";
+                    if ($lusd) {
+                        // Unausgefüllte Bögen gehören nicht in den LUSD-Import
+                        continue;
+                    }
                 }
                 // Nur der Dateiname zählt; Pfadteile und Steuerzeichen gehören nicht ins Archiv
                 $name = preg_replace('/[\x00-\x1F\/\\\\]+/', '_', basename(str_replace('\\', '/', (string) $r['filename']))) ?: 'formular.pdf';
@@ -123,14 +158,26 @@ final class ExportController extends Controller
             if ($used === [] && $notes === []) {
                 $notes[] = 'Keine Formulare vorhanden.';
             }
-            if ($notes !== []) {
+            if ($lusd && $used === []) {
+                throw new \App\Core\HttpException(422, 'Keiner der Bögen ließ sich ausfüllen. Die Gründe nennt Hinweise.txt im Export „Formulare (7z)“.');
+            }
+            if ($notes !== [] && !$lusd) {
                 file_put_contents($dir . '/Hinweise.txt', "Hinweise zum Export vom " . date('d.m.Y H:i') . " ({$desc})\r\n\r\n" . implode("\r\n", $notes) . "\r\n");
             }
-            SevenZip::createFromDir($tmp, $dir);
-            AdminLog::add($this->ctx, 'export', "Formulare (7z, {$desc}): " . count($used) . ' PDFs');
-            header('Content-Type: application/x-7z-compressed');
-            header('Content-Length: ' . filesize($tmp));
-            header('Content-Disposition: ' . Download::attachment('Kurswahlformulare_' . self::slug($desc) . date('Y-m-d_Hi') . '.7z'));
+            if ($lusd) {
+                $tmp = $dir . '.zip';
+                SevenZip::createFromDir($tmp, $dir, 'zip');
+                AdminLog::add($this->ctx, 'export', "LUSD-Fachwahlbögen (zip, {$desc}): " . count($used) . ' PDFs' . ($notes !== [] ? ', ' . count($notes) . ' ohne Wahl ausgelassen' : ''));
+                header('Content-Type: application/zip');
+                header('Content-Length: ' . filesize($tmp));
+                header('Content-Disposition: ' . Download::attachment('LUSD_Fachwahlen_' . self::slug($desc) . date('Y-m-d_Hi') . '.zip'));
+            } else {
+                SevenZip::createFromDir($tmp, $dir);
+                AdminLog::add($this->ctx, 'export', "Formulare (7z, {$desc}): " . count($used) . ' PDFs');
+                header('Content-Type: application/x-7z-compressed');
+                header('Content-Length: ' . filesize($tmp));
+                header('Content-Disposition: ' . Download::attachment('Kurswahlformulare_' . self::slug($desc) . date('Y-m-d_Hi') . '.7z'));
+            }
             readfile($tmp);
         } finally {
             foreach (glob($dir . '/*') ?: [] as $f) {

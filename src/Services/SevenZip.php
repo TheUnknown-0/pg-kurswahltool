@@ -63,11 +63,15 @@ final class SevenZip
     }
 
     /**
-     * Packt alle Dateien eines Verzeichnisses (ohne Unterordner) in ein .7z-Archiv. Für große Exporte: Die Dateien
-     * liegen schon auf der Platte und müssen nicht gleichzeitig im Speicher gehalten werden.
+     * Packt alle Dateien eines Verzeichnisses (ohne Unterordner) in ein .7z-Archiv (oder mit $type = 'zip' in ein ZIP,
+     * z. B. für den Import in die Berliner LUSD). Für große Exporte: Die Dateien liegen schon auf der Platte und müssen
+     * nicht gleichzeitig im Speicher gehalten werden.
      */
-    public static function createFromDir(string $archive, string $dir): void
+    public static function createFromDir(string $archive, string $dir, string $type = '7z'): void
     {
+        if (!in_array($type, ['7z', 'zip'], true)) {
+            throw new \InvalidArgumentException('Unbekanntes Archivformat: ' . $type);
+        }
         $names = [];
         foreach (scandir($dir) ?: [] as $name) {
             if ($name !== '.' && $name !== '..' && is_file("{$dir}/{$name}")) {
@@ -81,7 +85,7 @@ final class SevenZip
         try {
             @unlink($archive);
             $list = self::listFile($listDir, $names);
-            self::run(['a', '-t7z', '-mx=5', '-spd', '-scsUTF-8', '-y', self::arg($archive), '@' . $list], $dir);
+            self::run(['a', '-t' . $type, '-mx=5', '-spd', '-scsUTF-8', '-y', self::arg($archive), '@' . $list], $dir);
         } finally {
             self::removeDir($listDir);
         }
