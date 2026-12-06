@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.12.3 – 2026-12-06
+
+- Schülerpasswörter: mindestens 5 Zeichen, sowohl selbst gewählt (bisher 8) als auch von der Schule vergeben, importiert oder für das Vorführkonto (bisher 4). Admin- und Lesekonten unverändert
+
 ## 1.12.2 – 2026-12-06
 
 - Pflicht zum Passwortwechsel beim ersten Anmelden entfernt (Schüler, Admin- und Lesekonten); die Einstellung dazu entfällt

@@ -36,8 +36,8 @@ final class UserImport
                 $result['errors'][] = "Zeile {$line}: ungültiger Login „{$login}“.";
                 continue;
             }
-            if (strlen($password) < 4) {
-                $result['errors'][] = "Zeile {$line}: Passwort für {$login} ist kürzer als 4 Zeichen.";
+            if (strlen($password) < 5) {
+                $result['errors'][] = "Zeile {$line}: Passwort für {$login} ist kürzer als 5 Zeichen.";
                 continue;
             }
             $existing = $this->db->fetchOne('SELECT id, role FROM users WHERE login = ?', [$login]);

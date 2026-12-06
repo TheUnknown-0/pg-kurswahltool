@@ -36,7 +36,7 @@
 
   <section class="card" id="sicherheit">
     <h2>Anmeldung und Passwörter</h2>
-    <p class="muted small">Eigene Passwörter: Schüler mindestens 8 Zeichen, Admin- und Lesekonten mindestens 12; nicht der eigene Name oder Login
+    <p class="muted small">Eigene Passwörter: Schüler mindestens 5 Zeichen, Admin- und Lesekonten mindestens 12; nicht der eigene Name oder Login
       und keine sehr häufigen Passwörter. Nach <?= $idleMinutes > 0 ? '<b>' . $idleMinutes . ' Minuten</b> ohne Aktivität' : 'Inaktivität <b>nie</b>' ?>
       wird abgemeldet (Umgebungsvariable <code>SESSION_IDLE_MINUTES</code>). Wer sein Passwort ändert oder von der Schule ein neues bekommt,
       ist auf allen anderen Geräten abgemeldet.</p>

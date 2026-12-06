@@ -55,7 +55,7 @@ final class VorfuehrungController extends Controller
             $fristFehler !== null => $fristFehler,
             !in_array($jahrgang, Jahrgaenge::all($this->ctx->db), true) => 'Wähle einen Abiturjahrgang aus.',
             !preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)?$/', $login) => "Ungültiger Login „{$login}“ (nur a–z, 0–9, Bindestrich, ein Punkt).",
-            $pw !== '' && strlen($pw) < 4 => 'Das Passwort muss mindestens 4 Zeichen haben (oder leer bleiben).',
+            $pw !== '' && strlen($pw) < 5 => 'Das Passwort muss mindestens 5 Zeichen haben (oder leer bleiben).',
             $this->ctx->db->fetchValue('SELECT id FROM users WHERE login = ?', [$login]) !== null => "Das Konto {$login} gibt es schon.",
             default => null,
         };
