@@ -36,6 +36,9 @@ final class AdminLog
         'wahl_geaendert' => 'Wahl geändert',
         'neu_geprueft' => 'Wahlen neu geprüft',
         'mindestgroesse' => 'Mindestgröße der Kurse geändert',
+        'sitzungen_beendet' => 'Sitzungen beendet',
+        'admin_konto' => 'Admin-Konto',
+        'konten_sicherheit' => 'Kontoeinstellungen geändert',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

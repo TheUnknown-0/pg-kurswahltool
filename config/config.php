@@ -25,6 +25,8 @@ return [
         // Secure-Cookie-Flag automatisch bei HTTPS, per Env erzwingbar.
         'secure_cookies' => $env('SECURE_COOKIES') === '1' || $https,
         'trusted_proxies' => $trusted,
+        // Abmelden nach so vielen Minuten ohne Aktivität (0 = nie)
+        'idle_minutes' => max(0, (int) $env('SESSION_IDLE_MINUTES', '60')),
     ],
     'db' => [
         'host' => $env('DB_HOST', '127.0.0.1'),

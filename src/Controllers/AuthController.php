@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Services\AdminLog;
 use App\Services\Deadline;
 use App\Services\OeffentlicherBereich;
@@ -18,7 +19,9 @@ final class AuthController extends Controller
             return $this->redirect($this->ctx->auth->isAdmin() ? '/admin' : '/planer');
         }
 
-        return $this->page(null, '');
+        $minutes = (int) $this->ctx->config['app']['idle_minutes'];
+
+        return $this->page(isset($_GET['pause']) ? "Du wurdest nach {$minutes} Minuten ohne Aktivität abgemeldet. Bitte melde dich neu an." : null, '');
     }
 
     public function login(): string
@@ -50,7 +53,7 @@ final class AuthController extends Controller
 
             return $this->page('Login oder Passwort ist falsch.', $login);
         }
-        if ($user['role'] !== 'admin' && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
+        if (!in_array($user['role'], Auth::STAFF, true) && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
             return $this->page('Die Abgabefrist ist abgelaufen. Die Anmeldung ist geschlossen.', $login);
         }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
@@ -59,11 +62,11 @@ final class AuthController extends Controller
         $throttle->clear($login);
         $this->ctx->auth->login((int) $user['id']);
 
-        if ($user['role'] === 'admin') {
+        if (in_array($user['role'], Auth::STAFF, true)) {
             AdminLog::add($this->ctx, 'login');
         }
 
-        return $this->redirect($user['role'] === 'admin' ? '/admin' : '/planer');
+        return $this->redirect(in_array($user['role'], Auth::STAFF, true) ? '/admin' : '/planer');
     }
 
     private function page(?string $error, string $login): string

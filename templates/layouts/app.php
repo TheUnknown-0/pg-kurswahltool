@@ -7,7 +7,7 @@
 <title><?= e($title ?? 'Kurswahl') ?> – Kurswahl-Planer</title>
 <link rel="stylesheet" href="<?= e($ctx->url('/assets/app.css')) ?>">
 </head>
-<body>
+<body<?= $auth->isAdmin() && !$auth->canWrite() ? ' class="nur-lesen"' : '' ?>>
 <header class="wrap top">
   <div>
     <h1>Kurswahl-Planer</h1>

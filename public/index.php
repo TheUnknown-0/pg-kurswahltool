@@ -37,6 +37,24 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $isApi = str_contains($path, '/api/');
 
 try {
+    // Abmelden nach Inaktivität; die Statusabfrage der Übersicht (alle paar Sekunden) zählt nicht als Aktivität
+    if ($ctx->auth->checkIdle((int) $ctx->config['app']['idle_minutes'], $path !== '/admin/api/status')) {
+        if ($isApi) {
+            throw new HttpException(401, 'Du wurdest nach einer längeren Pause abgemeldet. Bitte melde dich neu an.');
+        }
+        header('Location: ' . $ctx->url('/login?pause=1'), true, 303);
+        exit;
+    }
+    // Passwort vom Admin gesetzt und Wechsel vorgeschrieben: erst ein eigenes Passwort wählen
+    $me = $ctx->auth->user();
+    if ($me !== null && (int) $me['must_change_pw'] === 1 && !in_array($path, ['/passwort', '/logout', '/datenschutz'], true)) {
+        if ($isApi) {
+            throw new HttpException(403, 'Bitte wähle zuerst ein eigenes Passwort.');
+        }
+        header('Location: ' . $ctx->url('/passwort'), true, 303);
+        exit;
+    }
+
     $router = new Router();
     (require dirname(__DIR__) . '/src/routes.php')($router);
 

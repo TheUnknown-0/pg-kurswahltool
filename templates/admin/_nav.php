@@ -8,9 +8,9 @@ $items = ['uebersicht' => ['/admin', 'Übersicht'], 'jahrgaenge' => ['/admin/jah
       <a class="tab <?= $nav === $k ? 'on' : '' ?>" href="<?= e($ctx->url($href)) ?>"><?= e($label) ?></a>
     <?php endforeach; ?>
   </div>
-  <form method="post" action="<?= e($ctx->url('/logout')) ?>" class="inline">
+  <form method="post" action="<?= e($ctx->url('/logout')) ?>" class="inline keep">
     <?= $csrf->field() ?>
-    <span class="muted small"><?= e($auth->user()['login']) ?></span>
+    <span class="muted small"><?= e($auth->user()['login']) ?><?= $auth->canWrite() ? '' : ' (nur lesen)' ?></span>
     <a class="btn sm" href="<?= e($ctx->url('/passwort')) ?>">Passwort ändern</a>
     <button class="btn sm" type="submit">Abmelden</button>
   </form>

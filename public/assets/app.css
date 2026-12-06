@@ -170,3 +170,5 @@ form.sammel{margin-top:12px;padding:10px 12px;border:1px solid var(--line, #d9e2
   .card{box-shadow:none;border:0;padding:0}
   .tablewrap{overflow:visible}
 }
+/* Lesekonto: Formulare zum Ändern ausblenden (der Server lehnt sie ohnehin ab) */
+.nur-lesen main form[method="post"]:not(.keep),.nur-lesen .schreiben,.nur-lesen [data-schreiben]{display:none!important}
