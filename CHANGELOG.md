@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.12.0 – 2026-12-06
+
+- Export für die Berliner LUSD: je Abiturjahrgang ein ZIP mit den ausgefüllten Fachwahlbögen, passend zum Fachwahl-Import der LUSD (Unterricht › Abiturplanung › Fachwahlexport/Import, dort ist nur .zip zulässig). Standard nur abgegebene Wahlen, wahlweise alle gespeicherten; Bögen ohne Wahl und Hinweisdateien kommen nicht ins ZIP
+
 ## 1.11.0 – 2026-12-06
 
 - Betrieb: `bin/restore.sh` stellt eine Sicherung wieder her (Liste der Sicherungen, `--neueste`, Rückfrage, sichert vorher den aktuellen Stand, hält App und Worker an, entfernt auch später hinzugekommene Tabellen, Migrationen laufen beim Neustart)

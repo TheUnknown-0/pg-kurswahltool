@@ -106,6 +106,16 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       <button class="btn primary" type="submit">Formulare (7z)</button>
       <button class="btn" type="submit" formaction="<?= e($ctx->url('/admin/export/wahlen')) ?>">Wahlen (CSV)</button>
     </form>
+    <h3>Für die LUSD</h3>
+    <p class="muted small">Die ausgefüllten Fachwahlbögen eines Abiturjahrgangs als ZIP, wie es die Berliner LUSD unter
+      <b>Unterricht › Abiturplanung › Fachwahlexport/Import</b> annimmt (dort den Jahrgang wählen, die ZIP-Datei auswählen und
+      bei Bedarf „vorhandene Fachwahlen überschreiben“ ankreuzen). Das ZIP enthält nur ausgefüllte Bögen, sonst nichts;
+      Schüler ohne gespeicherte Wahl fehlen (siehe „noch nicht abgegeben“). Die Bögen müssen aus dem Fachwahlexport der LUSD stammen.</p>
+    <form method="get" action="<?= e($ctx->url('/admin/export/lusd')) ?>" class="filters">
+      <select name="jg" aria-label="Abiturjahrgang" required><?php foreach ($jahrgaengeListe as $j): ?><option value="<?= e($j) ?>"><?= e($j) ?></option><?php endforeach; ?></select>
+      <label class="check small"><input type="checkbox" name="alle" value="1"> auch nicht abgegebene Wahlen</label>
+      <button class="btn primary" type="submit">Fachwahlbögen für die LUSD (ZIP)</button>
+    </form>
   </section>
 
   <section class="card">
