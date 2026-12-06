@@ -19,7 +19,8 @@ Ausdrucken können die Schüler das Formular weiterhin, nötig ist es nicht.
 | **Admin** | stellt je Jahrgang das Kursangebot ein: angebotene Fächer und Halbjahre, Zusatzkurse (nur Halbjahre aus dem Kurswahlformular) und Sportkurse je Halbjahr (frei ergänzbar). Gleiches Vorlagen-Prinzip wie bei den Pflichtkursen; Standard steht in `public/assets/kursangebot.js`. |
 | **Admin** | sieht unter „Statistik“ je Jahrgang die belegten Kurse je Halbjahr, Leistungskurse, LK-Kombinationen, Prüfungsfächer, Sport- und Zusatzkurse – wahlweise nur abgegebene Wahlen, auch als CSV. Kurse unter einer einstellbaren Mindestgröße werden markiert. |
 | **Admin** | löscht nach dem Abitur einen ganzen Jahrgang (Konten, Wahlen, PDFs, Einstellungen). Alle Admin-Aktionen stehen im Protokoll. |
-| **Alle** | können ihr Passwort selbst ändern (mindestens 8 Zeichen). |
+| **Alle** | können ihr Passwort selbst ändern (Schüler mindestens 8 Zeichen, Admin- und Lesekonten 12; nicht Name oder Login, keine sehr häufigen Passwörter) und sich auf allen anderen Geräten abmelden. Nach einem Passwortwechsel sind alle anderen Sitzungen beendet; nach `SESSION_IDLE_MINUTES` ohne Aktivität wird abgemeldet. |
+| **Admin** | legt weitere Konten für den Admin-Bereich an: Vollzugriff oder nur lesen (ansehen und exportieren, nichts ändern). Neue Konten wählen beim ersten Anmelden ein eigenes Passwort; für Schüler lässt sich das in den Einstellungen ebenfalls vorschreiben. |
 | **Admin** | stellt eine Abgabefrist ein und wählt, was danach gilt: nur noch ansehen, Anmeldung gesperrt oder nur Hinweis. |
 | **Admin** | sieht in der Schülerliste, wer gespeichert bzw. abgegeben hat und wie viele Fehler die Wahl noch hat, öffnet die Wahl eines Schülers im Planer (nur lesen oder zum Bearbeiten), sieht ihren Verlauf (Abgaben mit Prüfcode, Freischaltungen, Änderungen durch die Schule) und exportiert direkt aus der Liste je Schüler das ausgefüllte Formular (PDF) oder seine Wahl (CSV). |
 | **Admin** | lässt nach Änderungen an Pflichtkursen, Kursangebot oder Regeln „Alle Wahlen neu prüfen“: Der Planer rechnet jede gespeicherte Wahl im Browser des Admins neu durch; die Wahlen selbst bleiben unverändert. |
@@ -79,6 +80,7 @@ auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wand
 | `BACKUP_TIME` / `BACKUP_KEEP` | `02:30` / `14` | Uhrzeit der Sicherung und Anzahl der aufgehobenen Sicherungen |
 | `LOG_RETENTION_DAYS` | `365` | Import- und Admin-Protokoll so viele Tage aufheben |
 | `IMPORT_RETENTION_DAYS` | `30` | Dateien in `import/verarbeitet` und `import/fehler` so viele Tage aufheben |
+| `SESSION_IDLE_MINUTES` | `60` | Abmelden nach so vielen Minuten ohne Aktivität (`0` = nie) |
 | `UPDATE_CHECK` | `1` | `0` schaltet die Update-Prüfung ab |
 | `UPDATE_URL` | `https://raw.githubusercontent.com/TheUnknown-0/pg-kurswahltool/main` | Hier liegen `VERSION` und `CHANGELOG.md` des neuesten Stands |
 

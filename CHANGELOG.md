@@ -4,6 +4,14 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.9.0 – 2026-12-06
+
+- Mehrere Konten für den Admin-Bereich (Einstellungen → „Konten für den Admin-Bereich“): Vollzugriff oder **nur lesen**. Lesekonten sehen Übersicht, Wahlen, Statistik und Protokoll und dürfen exportieren, aber nichts ändern. Neue Konten müssen ihr Startpasswort beim ersten Anmelden ändern.
+- Passwortregeln: Schüler mindestens 8 Zeichen, Admin- und Lesekonten 12; abgelehnt werden der eigene Name oder Login, sehr häufige Passwörter und Passwörter aus nur wenigen verschiedenen Zeichen.
+- Wahlweise müssen Schüler ein von der Schule vergebenes Passwort beim ersten Anmelden ändern (Einstellungen → „Anmeldung und Passwörter“).
+- Abmelden nach Inaktivität, voreingestellt 60 Minuten (`SESSION_IDLE_MINUTES`). Eine ungespeicherte Änderung im Planer bleibt als Entwurf im Browser.
+- „Auf allen anderen Geräten abmelden“ auf der Passwortseite. Ein Passwortwechsel und ein vom Admin gesetztes Passwort beenden alle älteren Sitzungen des Kontos; Admins können Admin- und Lesekonten überall abmelden.
+
 ## 1.8.0 – 2026-12-06
 
 - Übersicht: Fortschritt je Klasse (gespeichert, abgegeben, mit Fehlern) mit Link zur Liste „noch nicht abgegeben“. Die Liste lässt sich je Klasse drucken oder als Text kopieren, z. B. für die Klassenleitung.

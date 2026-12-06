@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\AccountController;
 use App\Controllers\AdminTermineController;
 use App\Controllers\AdminController;
+use App\Controllers\AdminKontenController;
 use App\Controllers\AuthController;
 use App\Controllers\DatenschutzController;
 use App\Controllers\ExportController;
@@ -40,6 +41,7 @@ return static function (Router $r): void {
     $r->post('/logout', [AuthController::class, 'logout']);
     $r->get('/passwort', [AccountController::class, 'passwordForm']);
     $r->post('/passwort', [AccountController::class, 'savePassword']);
+    $r->post('/sitzungen/beenden', [AccountController::class, 'endSessions']);
 
     // Schüler
     $r->get('/planer', [PlanerController::class, 'index']);
@@ -62,6 +64,11 @@ return static function (Router $r): void {
     $r->post('/admin/settings', [AdminController::class, 'saveSettings']);
     $r->post('/admin/settings/oeffentlich', [AdminController::class, 'saveOeffentlich']);
     $r->post('/admin/settings/datenschutz', [AdminController::class, 'saveDatenschutz']);
+    $r->post('/admin/konten', [AdminKontenController::class, 'create']);
+    $r->post('/admin/konten/{id}/passwort', [AdminKontenController::class, 'password']);
+    $r->post('/admin/konten/{id}/loeschen', [AdminKontenController::class, 'delete']);
+    $r->post('/admin/konten/{id}/abmelden', [AdminKontenController::class, 'endSessions']);
+    $r->post('/admin/settings/sicherheit', [AdminKontenController::class, 'saveSecurity']);
     $r->post('/admin/vorfuehrung', [VorfuehrungController::class, 'create']);
     $r->post('/admin/vorfuehrung/{id}/vorfuehren', [VorfuehrungController::class, 'vorfuehren']);
     $r->post('/admin/vorfuehrung/{id}/frist', [VorfuehrungController::class, 'frist']);

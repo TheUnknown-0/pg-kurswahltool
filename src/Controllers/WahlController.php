@@ -20,7 +20,7 @@ final class WahlController extends Controller
     /** Planer mit der Wahl des Schülers zum Bearbeiten; jede Änderung landet im Verlauf. */
     public function edit(array $p): string
     {
-        $this->ctx->auth->requireAdmin();
+        $this->ctx->auth->requireWriter();
         $student = $this->studentOr404((int) $p['id']);
 
         return PlanerPage::render($this->ctx, $student, ['adminView' => true, 'adminEdit' => true]);
@@ -76,7 +76,7 @@ final class WahlController extends Controller
 
     public function recheckPage(): string
     {
-        $this->ctx->auth->requireAdmin();
+        $this->ctx->auth->requireWriter();
 
         return $this->ctx->view->render('admin/pruefen', [
             'title' => 'Wahlen neu prüfen', 'subtitle' => 'Administration', 'nav' => 'uebersicht',

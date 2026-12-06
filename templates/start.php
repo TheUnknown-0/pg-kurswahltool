@@ -11,7 +11,7 @@ use App\Controllers\TermineController;
 $asset = static fn (string $f): string => e($ctx->url('/assets/hilfe/' . $f));
 if ($user === null) {
     [$zielHref, $zielText] = ['/login', 'Anmelden'];
-} elseif ($user['role'] === 'admin') {
+} elseif (in_array($user['role'], \App\Core\Auth::STAFF, true)) {
     [$zielHref, $zielText] = ['/admin', 'Zum Admin-Bereich'];
 } else {
     [$zielHref, $zielText] = ['/planer', 'Zu meiner Kurswahl'];

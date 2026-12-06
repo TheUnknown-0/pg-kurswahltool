@@ -21,7 +21,7 @@ $user = $auth->user();
     </nav>
     <?php if ($user === null): ?>
       <a class="pub-login" href="<?= e($ctx->url('/login')) ?>">Anmelden</a>
-    <?php elseif ($user['role'] === 'admin'): ?>
+    <?php elseif (in_array($user['role'], \App\Core\Auth::STAFF, true)): ?>
       <a class="pub-login" href="<?= e($ctx->url('/admin')) ?>">Admin</a>
     <?php else: ?>
       <a class="pub-login" href="<?= e($ctx->url('/planer')) ?>">Meine Kurswahl</a>

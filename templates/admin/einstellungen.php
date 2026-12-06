@@ -34,6 +34,60 @@
     </form>
   </section>
 
+  <section class="card" id="sicherheit">
+    <h2>Anmeldung und Passwörter</h2>
+    <p class="muted small">Eigene Passwörter: Schüler mindestens 8 Zeichen, Admin- und Lesekonten mindestens 12; nicht der eigene Name oder Login
+      und keine sehr häufigen Passwörter. Nach <?= $idleMinutes > 0 ? '<b>' . $idleMinutes . ' Minuten</b> ohne Aktivität' : 'Inaktivität <b>nie</b>' ?>
+      wird abgemeldet (Umgebungsvariable <code>SESSION_IDLE_MINUTES</code>). Wer sein Passwort ändert oder von der Schule ein neues bekommt,
+      ist auf allen anderen Geräten abgemeldet.</p>
+    <form method="post" action="<?= e($ctx->url('/admin/settings/sicherheit')) ?>" class="narrow">
+      <?= $csrf->field() ?>
+      <label class="check"><input type="checkbox" name="wechsel" value="1" <?= $wechselPflicht ? 'checked' : '' ?>>
+        Schüler müssen ein von der Schule vergebenes Passwort beim ersten Anmelden ändern</label>
+      <p class="muted small">Gilt für Passwörter, die ab jetzt vergeben werden (Import, Anlegen, „Passwort setzen“). Admin- und Lesekonten müssen ihr Startpasswort immer ändern.</p>
+      <p><button class="btn primary" type="submit">Speichern</button></p>
+    </form>
+  </section>
+
+  <section class="card" id="admins">
+    <h2>Konten für den Admin-Bereich</h2>
+    <p class="muted small"><b>Vollzugriff</b> darf alles. <b>Nur lesen</b> sieht Übersicht, Wahlen, Statistik und Protokoll und darf exportieren,
+      aber nichts ändern, z. B. für Koordination oder Klassenleitungen. Alle Aktionen stehen im Protokoll mit dem jeweiligen Login.</p>
+    <div class="tablewrap"><table class="cards">
+      <tr><th>Login</th><th>Name</th><th>Rolle</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr>
+      <?php foreach ($adminKonten as $k): ?>
+      <tr>
+        <td data-label="Login"><code><?= e($k['login']) ?></code><?= (int) $k['id'] === (int) $auth->user()['id'] ? ' <span class="muted small">(du)</span>' : '' ?></td>
+        <td data-label="Name"><?= e($k['display_name']) ?></td>
+        <td data-label="Rolle"><?= e(\App\Controllers\AdminKontenController::ROLLEN[$k['role']] ?? $k['role']) ?><?= (int) $k['must_change_pw'] ? ' <span class="tag aktualisiert">Startpasswort</span>' : '' ?></td>
+        <td data-label="Letzte Anmeldung"><?= $k['last_login_at'] ? e(date('d.m.Y H:i', (int) strtotime($k['last_login_at']))) : '–' ?></td>
+        <td data-label="Aktionen"><?php if ((int) $k['id'] !== (int) $auth->user()['id']): ?>
+          <form method="post" action="<?= e($ctx->url('/admin/konten/' . $k['id'] . '/passwort')) ?>" class="inline">
+            <?= $csrf->field() ?><input type="password" name="password" placeholder="neues Startpasswort" minlength="10" required autocomplete="new-password">
+            <button class="btn sm" type="submit">setzen</button>
+          </form>
+          <form method="post" action="<?= e($ctx->url('/admin/konten/' . $k['id'] . '/abmelden')) ?>" class="inline">
+            <?= $csrf->field() ?><input type="hidden" name="zurueck" value="admins"><button class="btn sm" type="submit">überall abmelden</button>
+          </form>
+          <form method="post" action="<?= e($ctx->url('/admin/konten/' . $k['id'] . '/loeschen')) ?>" class="inline" data-confirm="Konto <?= e($k['login']) ?> löschen?">
+            <?= $csrf->field() ?><button class="btn sm danger" type="submit">löschen</button>
+          </form>
+        <?php else: ?><a class="btn sm" href="<?= e($ctx->url('/passwort')) ?>">eigenes Passwort</a><?php endif; ?></td>
+      </tr>
+      <?php endforeach; ?>
+    </table></div>
+    <form method="post" action="<?= e($ctx->url('/admin/konten')) ?>" class="addform">
+      <?= $csrf->field() ?>
+      <div><label for="ak-login">Login</label><input type="text" id="ak-login" name="login" required autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="z. B. koordination"></div>
+      <div><label for="ak-name">Name <span class="muted small">(optional)</span></label><input type="text" id="ak-name" name="name" autocomplete="off"></div>
+      <div><label for="ak-rolle">Rolle</label><select id="ak-rolle" name="rolle">
+        <?php foreach (\App\Controllers\AdminKontenController::ROLLEN as $r => $l): ?><option value="<?= e($r) ?>" <?= $r === 'leser' ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
+      </select></div>
+      <div><label for="ak-pw">Startpasswort</label><input type="text" id="ak-pw" name="password" minlength="10" required autocomplete="new-password"></div>
+      <div><button class="btn primary" type="submit">Anlegen</button></div>
+    </form>
+  </section>
+
   <section class="card" id="vorfuehrung">
     <h2>Vorführkonto</h2>
     <p class="muted small">Zum Zeigen, wie der Planer funktioniert (z. B. am Elternabend): ein Konto mit frei gewähltem Namen, ohne Schul-PDF.

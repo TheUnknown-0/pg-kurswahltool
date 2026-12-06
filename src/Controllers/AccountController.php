@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Services\AdminLog;
+use App\Services\Passwortregeln;
 
 /**
- * Eigenes Passwort ändern (Schüler und Admin).
+ * Eigenes Konto: Passwort ändern (auch der vorgeschriebene Wechsel nach dem ersten Anmelden)
+ * und alle anderen Sitzungen beenden.
  */
 final class AccountController extends Controller
 {
-    private const MIN_LENGTH = 8;
-
     public function passwordForm(): string
     {
         $user = $this->ctx->auth->require();
@@ -27,32 +28,51 @@ final class AccountController extends Controller
         $current = (string) ($_POST['current'] ?? '');
         $new = (string) ($_POST['new'] ?? '');
         $hash = (string) $this->ctx->db->fetchValue('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
+        $name = (string) ($this->ctx->db->fetchValue('SELECT name FROM school_pdfs WHERE user_id = ? AND active = 1', [$user['id']]) ?? $user['display_name']);
         $error = match (true) {
             !password_verify($current, $hash) => 'Das bisherige Passwort stimmt nicht.',
-            mb_strlen($new) < self::MIN_LENGTH => 'Das neue Passwort muss mindestens ' . self::MIN_LENGTH . ' Zeichen haben.',
             $new !== (string) ($_POST['confirm'] ?? '') => 'Die beiden neuen Passwörter stimmen nicht überein.',
             $new === $current => 'Das neue Passwort muss sich vom bisherigen unterscheiden.',
-            default => null,
+            default => Passwortregeln::check($new, (string) $user['login'], (string) $user['role'], $name),
         };
         if ($error !== null) {
             return $this->page($user, $error);
         }
-        $this->ctx->db->run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
-        if ($user['role'] === 'admin') {
+        $this->ctx->db->run('UPDATE users SET password_hash = ?, must_change_pw = 0 WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
+        // Wer das alte Passwort kannte, ist danach überall abgemeldet
+        $this->ctx->auth->endOtherSessions((int) $user['id']);
+        if (in_array($user['role'], Auth::STAFF, true)) {
             AdminLog::add($this->ctx, 'eigenes_passwort');
         }
-        $this->ctx->session->regenerate();
-        $this->ctx->session->flash('ok', 'Dein Passwort wurde geändert.');
+        $this->ctx->session->flash('ok', 'Dein Passwort wurde geändert. Auf anderen Geräten bist du jetzt abgemeldet.');
 
-        return $this->redirect($user['role'] === 'admin' ? '/admin' : '/');
+        return $this->redirect(in_array($user['role'], Auth::STAFF, true) ? '/admin' : '/planer');
+    }
+
+    /** Auf allen anderen Geräten abmelden */
+    public function endSessions(): string
+    {
+        $user = $this->ctx->auth->require();
+        $this->verifyCsrf();
+        $this->ctx->auth->endOtherSessions((int) $user['id']);
+        if (in_array($user['role'], Auth::STAFF, true)) {
+            AdminLog::add($this->ctx, 'sitzungen_beendet', 'eigene');
+        }
+        $this->ctx->session->flash('ok', 'Du bist jetzt auf allen anderen Geräten abgemeldet.');
+
+        return $this->redirect('/passwort');
     }
 
     private function page(array $user, ?string $error): string
     {
+        $staff = in_array($user['role'], Auth::STAFF, true);
+
         return $this->ctx->view->render('passwort', [
-            'title' => 'Passwort ändern', 'error' => $error, 'minLength' => self::MIN_LENGTH,
-            'back' => $user['role'] === 'admin' ? '/admin' : '/planer',
-            'nav' => $user['role'] === 'admin' ? 'passwort' : null,
+            'title' => 'Passwort ändern', 'error' => $error, 'minLength' => Passwortregeln::minLength((string) $user['role']),
+            'forced' => (int) ($user['must_change_pw'] ?? 0) === 1,
+            'flashes' => $this->ctx->session->pullFlashes(),
+            'back' => $staff ? '/admin' : '/planer',
+            'nav' => $staff ? 'passwort' : null,
         ]);
     }
 }

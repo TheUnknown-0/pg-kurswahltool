@@ -67,7 +67,7 @@ final class PlanerPage
             'userId' => $adminView ? $id : null,
             'readOnly' => $adminView ? !$adminEdit : $lock['locked'],
             'stateUrl' => $adminEdit ? "admin/students/{$id}/state" : 'api/state',
-            'editUrl' => $adminView && !$adminEdit ? "admin/students/{$id}/bearbeiten" : null,
+            'editUrl' => $adminView && !$adminEdit && $ctx->auth->canWrite() ? "admin/students/{$id}/bearbeiten" : null,
             'historyUrl' => $adminView ? "admin/students/{$id}/verlauf" : null,
             // Prüfcode der gültigen Abgabe und Link zur Bestätigung
             'receipt' => $lock['submittedAt'] !== null && $abgabe !== null ? [

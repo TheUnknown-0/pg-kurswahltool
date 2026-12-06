@@ -12,7 +12,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', (int) strtotime(
     </p>
     <p class="actions">
       <?php if ($sel !== null): ?><a class="btn sm" href="<?= e($ctx->url('/admin/students/' . $student['id'])) ?>">Wahl ansehen</a><?php endif; ?>
-      <a class="btn sm" href="<?= e($ctx->url('/admin/students/' . $student['id'] . '/bearbeiten')) ?>">Wahl bearbeiten</a>
+      <a class="btn sm schreiben" href="<?= e($ctx->url('/admin/students/' . $student['id'] . '/bearbeiten')) ?>">Wahl bearbeiten</a>
       <a class="btn sm" href="<?= e($ctx->url('/admin')) ?>">Zurück zur Übersicht</a>
     </p>
     <div class="tablewrap"><table class="cards">

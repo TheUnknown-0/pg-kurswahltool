@@ -144,7 +144,8 @@ final class AdminController extends Controller
             return $this->redirect('/admin');
         }
         $updatePasswords = ($_POST['passwoerter'] ?? '') === '1';
-        $r = (new UserImport($this->ctx->db))->import((string) file_get_contents((string) $file['tmp_name']), $updatePasswords);
+        $r = (new UserImport($this->ctx->db))->import((string) file_get_contents((string) $file['tmp_name']), $updatePasswords,
+            (new \App\Services\Kontosicherheit($this->ctx->db))->wechselPflicht());
         $matched = (new PdfImporter($this->ctx->db))->rematch();
         AdminLog::add($this->ctx, 'konten_import', "{$r['created']} neu, {$r['updated']} Passwörter neu gesetzt, {$r['skipped']} unverändert, " . count($r['errors']) . ' Fehler');
         $this->ctx->session->flash('ok', "Konten: {$r['created']} neu, {$r['updated']} mit neuem Passwort, {$r['skipped']} schon vorhanden (unverändert). {$matched} PDF(s) neu zugeordnet.");
@@ -182,8 +183,8 @@ final class AdminController extends Controller
             return $this->redirect('/admin');
         }
         $this->ctx->db->run(
-            "INSERT INTO users (login, password_hash, role, display_name) VALUES (?, ?, 'student', ?)",
-            [$login, password_hash($pw, PASSWORD_DEFAULT), mb_substr($name, 0, 160)],
+            "INSERT INTO users (login, password_hash, role, display_name, must_change_pw) VALUES (?, ?, 'student', ?, ?)",
+            [$login, password_hash($pw, PASSWORD_DEFAULT), mb_substr($name, 0, 160), (int) (new \App\Services\Kontosicherheit($this->ctx->db))->wechselPflicht()],
         );
         $matched = (new PdfImporter($this->ctx->db))->rematch();
         AdminLog::add($this->ctx, 'konto_neu', $login);
@@ -202,7 +203,10 @@ final class AdminController extends Controller
 
             return $this->redirect('/admin');
         }
-        $this->ctx->db->run("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'student'", [password_hash($pw, PASSWORD_DEFAULT), (int) $p['id']]);
+        $this->ctx->db->run("UPDATE users SET password_hash = ?, must_change_pw = ? WHERE id = ? AND role = 'student'",
+            [password_hash($pw, PASSWORD_DEFAULT), (int) (new \App\Services\Kontosicherheit($this->ctx->db))->wechselPflicht(), (int) $p['id']]);
+        // Wer mit dem alten Passwort noch angemeldet ist, wird abgemeldet
+        $this->ctx->auth->endAllSessions((int) $p['id']);
         AdminLog::add($this->ctx, 'passwort', $this->loginOf((int) $p['id']));
         $this->ctx->session->flash('ok', 'Passwort gesetzt.');
 
@@ -387,6 +391,9 @@ final class AdminController extends Controller
             'oeffentlich' => (new OeffentlicherBereich($this->ctx->db))->isOpen(),
             'datenschutz' => (new \App\Services\Datenschutz($this->ctx->db))->settings(),
             'vorfuehrkonten' => VorfuehrungController::konten($this->ctx->db),
+            'adminKonten' => AdminKontenController::konten($this->ctx->db),
+            'wechselPflicht' => (new \App\Services\Kontosicherheit($this->ctx->db))->wechselPflicht(),
+            'idleMinutes' => (int) $this->ctx->config['app']['idle_minutes'],
             'jahrgaenge' => \App\Services\Jahrgaenge::all($this->ctx->db),
             'termine' => (new \App\Services\Termine($this->ctx->db))->all(),
         ]);
