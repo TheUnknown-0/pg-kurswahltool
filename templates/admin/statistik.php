@@ -1,8 +1,8 @@
 <?php
-/** @var list<string> $jahrgaenge @var string $jg @var bool $nurAbgegeben @var array $stat @var int $ohnePdf */
+/** @var list<string> $jahrgaenge @var string $jg @var bool $nurAbgegeben @var array $stat @var int $ohnePdf @var int $min */
 $q = static fn (string $j, bool $nur): string => '/admin/statistik?jg=' . rawurlencode($j) . ($nur ? '&nur=abgegeben' : '');
 $max = static fn (array $rows): int => max(1, ...array_values(array_map(static fn ($v): int => is_array($v) ? max($v) : (int) $v, $rows ?: [1])));
-$semTable = static function (string $title, array $rows) use ($max): string {
+$semTable = static function (string $title, array $rows) use ($max, $min): string {
     if ($rows === []) {
         return '';
     }
@@ -11,7 +11,10 @@ $semTable = static function (string $title, array $rows) use ($max): string {
     foreach ($rows as $name => $n) {
         $h .= '<tr><td>' . e($name) . '</td>';
         foreach ($n as $v) {
-            $h .= '<td class="num">' . ($v ?: '<span class="muted">–</span>') . '</td>';
+            // Unter der Mindestgröße: Kurs käme so vermutlich nicht zustande
+            $h .= $min > 0 && $v > 0 && $v < $min
+                ? '<td class="num"><span class="tag fehler" title="unter der Mindestgröße von ' . $min . '">' . $v . '</span></td>'
+                : '<td class="num">' . ($v ?: '<span class="muted">–</span>') . '</td>';
         }
         $h .= '<td><span class="bar"><i style="width:' . round(100 * max($n) / $m) . '%"></i></span></td></tr>';
     }
@@ -32,7 +35,7 @@ $countTable = static function (string $title, array $rows) use ($max): string {
 };
 ?>
 <main class="wrap">
-  <?= $view->renderPartial('admin/_nav', ['nav' => 'statistik', 'flashes' => []]) ?>
+  <?= $view->renderPartial('admin/_nav', ['nav' => 'statistik', 'flashes' => $flashes]) ?>
 
   <section class="card">
     <h2>Statistik</h2>
@@ -48,8 +51,16 @@ $countTable = static function (string $title, array $rows) use ($max): string {
     </nav>
     <p class="small">
       <a href="<?= e($ctx->url($q($jg, false))) ?>" class="<?= $nurAbgegeben ? '' : 'tag importiert' ?>">alle gespeicherten Wahlen</a> ·
-      <a href="<?= e($ctx->url($q($jg, true))) ?>" class="<?= $nurAbgegeben ? 'tag importiert' : '' ?>">nur abgegebene</a>
+      <a href="<?= e($ctx->url($q($jg, true))) ?>" class="<?= $nurAbgegeben ? 'tag importiert' : '' ?>">nur abgegebene</a> ·
+      <a href="<?= e($ctx->url(str_replace('/admin/statistik?', '/admin/statistik/csv?', $q($jg, $nurAbgegeben)))) ?>">als CSV herunterladen</a>
     </p>
+    <form method="post" action="<?= e($ctx->url('/admin/statistik/mindestgroesse')) ?>" class="filters small">
+      <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($jg) ?>"><?php if ($nurAbgegeben): ?><input type="hidden" name="nur" value="abgegeben"><?php endif; ?>
+      <label for="min">Kurse markieren mit weniger als</label>
+      <input type="number" id="min" name="min" min="0" max="99" value="<?= $min ?>" style="width:5em"> Schülern
+      <button class="btn sm" type="submit">Speichern</button>
+      <span class="muted">(0 = keine Markierung)</span>
+    </form>
     <div class="stats">
       <div class="stat"><b><?= $stat['students'] ?></b>Schüler</div>
       <div class="stat"><b><?= $stat['saved'] ?></b>Wahl gespeichert</div>

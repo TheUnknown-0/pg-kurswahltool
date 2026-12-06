@@ -161,3 +161,12 @@ td.file{overflow-wrap:anywhere;min-width:12ch}
 .toasts.weg{opacity:0;transform:translateY(8px)}
 
 [hidden]{display:none!important}
+/* Fortschritt je Klasse, Sammelaktionen, Liste „noch nicht abgegeben“ */
+.fortschritt .bar{display:inline-block;width:70%;vertical-align:middle}
+form.sammel{margin-top:12px;padding:10px 12px;border:1px solid var(--line, #d9e2ec);border-radius:10px}
+@media print{
+  .no-print,.app-footer,header.top,.toasts{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:0;padding:0}
+  .tablewrap{overflow:visible}
+}
