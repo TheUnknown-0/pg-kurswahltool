@@ -30,7 +30,7 @@ final class Auth
         if ($this->user === false) {
             $id = $this->session->get('user_id');
             $u = is_int($id)
-                ? $this->db->fetchOne('SELECT id, login, role, display_name, must_change_pw, session_epoch FROM users WHERE id = ?', [$id])
+                ? $this->db->fetchOne('SELECT id, login, role, display_name, session_epoch FROM users WHERE id = ?', [$id])
                 : null;
             // Sitzung von einem anderen Gerät beendet (oder Konto gelöscht)
             if ($u !== null && (int) $u['session_epoch'] !== (int) $this->session->get('epoch', 0)) {

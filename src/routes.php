@@ -72,7 +72,6 @@ return static function (Router $r): void {
     $r->post('/admin/konten/{id}/passwort', [AdminKontenController::class, 'password']);
     $r->post('/admin/konten/{id}/loeschen', [AdminKontenController::class, 'delete']);
     $r->post('/admin/konten/{id}/abmelden', [AdminKontenController::class, 'endSessions']);
-    $r->post('/admin/settings/sicherheit', [AdminKontenController::class, 'saveSecurity']);
     $r->post('/admin/vorfuehrung', [VorfuehrungController::class, 'create']);
     $r->post('/admin/vorfuehrung/{id}/vorfuehren', [VorfuehrungController::class, 'vorfuehren']);
     $r->post('/admin/vorfuehrung/{id}/frist', [VorfuehrungController::class, 'frist']);
@@ -109,7 +108,6 @@ return static function (Router $r): void {
     $r->post('/admin/students/{id}/unlock', [AdminController::class, 'unlock']);
     $r->get('/admin/export/formulare', [ExportController::class, 'forms']);
     $r->get('/admin/export/wahlen', [ExportController::class, 'csv']);
-    $r->get('/admin/export/lusd', [ExportController::class, 'lusd']);
     $r->post('/admin/sammel', [SammelController::class, 'run']);
     $r->get('/admin/offen', [SammelController::class, 'offen']);
 };

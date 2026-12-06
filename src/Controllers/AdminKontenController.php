@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Services\AdminLog;
-use App\Services\Kontosicherheit;
 use App\Services\LoginName;
 use App\Services\Passwortregeln;
 
@@ -20,7 +19,7 @@ final class AdminKontenController extends Controller
     /** @return list<array<string, mixed>> */
     public static function konten(\App\Core\Database $db): array
     {
-        return $db->fetchAll("SELECT id, login, role, display_name, last_login_at, must_change_pw FROM users WHERE role IN ('admin', 'leser') ORDER BY role, login");
+        return $db->fetchAll("SELECT id, login, role, display_name, last_login_at FROM users WHERE role IN ('admin', 'leser') ORDER BY role, login");
     }
 
     public function create(): string
@@ -34,7 +33,7 @@ final class AdminKontenController extends Controller
             !isset(self::ROLLEN[$role]) => 'Unbekannte Rolle.',
             !preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)?$/', $login) => 'Login bitte nur aus a–z, 0–9, Bindestrich und höchstens einem Punkt.',
             $this->ctx->db->fetchValue('SELECT id FROM users WHERE login = ?', [$login]) !== null => "Den Login {$login} gibt es schon.",
-            mb_strlen($pw) < 10 => 'Das Startpasswort muss mindestens 10 Zeichen haben (es wird beim ersten Anmelden geändert).',
+            mb_strlen($pw) < 10 => 'Das Passwort muss mindestens 10 Zeichen haben.',
             default => null,
         };
         if ($error !== null) {
@@ -43,11 +42,11 @@ final class AdminKontenController extends Controller
             return $this->redirect('/admin/einstellungen#admins');
         }
         $this->ctx->db->run(
-            'INSERT INTO users (login, password_hash, role, display_name, must_change_pw) VALUES (?, ?, ?, ?, 1)',
+            'INSERT INTO users (login, password_hash, role, display_name) VALUES (?, ?, ?, ?)',
             [$login, password_hash($pw, PASSWORD_DEFAULT), $role, mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 160)],
         );
         AdminLog::add($this->ctx, 'admin_konto', "{$login} angelegt (" . self::ROLLEN[$role] . ')');
-        $this->ctx->session->flash('ok', "Konto {$login} angelegt (" . self::ROLLEN[$role] . '). Beim ersten Anmelden muss ein eigenes Passwort gewählt werden.');
+        $this->ctx->session->flash('ok', "Konto {$login} angelegt (" . self::ROLLEN[$role] . ').');
 
         return $this->redirect('/admin/einstellungen#admins');
     }
@@ -59,14 +58,14 @@ final class AdminKontenController extends Controller
         $u = $this->konto((int) $p['id']);
         $pw = (string) ($_POST['password'] ?? '');
         if (mb_strlen($pw) < 10) {
-            $this->ctx->session->flash('error', 'Das Startpasswort muss mindestens 10 Zeichen haben.');
+            $this->ctx->session->flash('error', 'Das Passwort muss mindestens 10 Zeichen haben.');
 
             return $this->redirect('/admin/einstellungen#admins');
         }
-        $this->ctx->db->run('UPDATE users SET password_hash = ?, must_change_pw = 1 WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
+        $this->ctx->db->run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
         $this->ctx->auth->endAllSessions((int) $u['id']);
         AdminLog::add($this->ctx, 'admin_konto', "{$u['login']}: Passwort zurückgesetzt");
-        $this->ctx->session->flash('ok', "Passwort von {$u['login']} gesetzt. Es muss beim nächsten Anmelden geändert werden.");
+        $this->ctx->session->flash('ok', "Passwort von {$u['login']} gesetzt. Das Konto ist auf allen Geräten abgemeldet.");
 
         return $this->redirect('/admin/einstellungen#admins');
     }
@@ -106,21 +105,6 @@ final class AdminKontenController extends Controller
         $this->ctx->session->flash('ok', "{$u['login']} ist auf allen Geräten abgemeldet.");
 
         return $this->redirect((string) ($_POST['zurueck'] ?? '') === 'admins' ? '/admin/einstellungen#admins' : '/admin');
-    }
-
-    /** Einstellung „Passwortwechsel beim ersten Anmelden“ für Schülerkonten */
-    public function saveSecurity(): string
-    {
-        $this->ctx->auth->requireWriter();
-        $this->verifyCsrf();
-        $on = ($_POST['wechsel'] ?? '') === '1';
-        (new Kontosicherheit($this->ctx->db))->setWechselPflicht($on);
-        AdminLog::add($this->ctx, 'konten_sicherheit', 'Passwortwechsel beim ersten Anmelden: ' . ($on ? 'ja' : 'nein'));
-        $this->ctx->session->flash('ok', $on
-            ? 'Schüler müssen ein von der Schule vergebenes Passwort ab jetzt beim ersten Anmelden ändern (gilt für neu gesetzte Passwörter).'
-            : 'Schüler müssen vergebene Passwörter nicht mehr ändern.');
-
-        return $this->redirect('/admin/einstellungen#sicherheit');
     }
 
     /** @return array<string, mixed> */
