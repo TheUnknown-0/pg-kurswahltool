@@ -179,3 +179,13 @@ table.matrix th.row{text-align:left;white-space:nowrap;position:sticky;left:0;ba
 table.matrix th.vert{vertical-align:bottom;height:150px;padding:4px 2px}
 table.matrix th.vert span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;max-height:145px;overflow:hidden;text-overflow:ellipsis}
 table.matrix td.diag{font-weight:700;background:var(--paper-3)}
+/* Schmale Fenster (Handy, starker Zoom): Raster für Pflichtkurse, Kursangebot und Sport ohne seitliches Scrollen */
+@media (max-width:600px){
+  .pgrid th,.pgrid td{padding:6px 3px}
+  .pgrid th:not(:first-child),.pgrid td:not(:first-child){width:auto}
+  .pgrid th{font-size:12px}
+  .sportgrid th,.sportgrid td{padding:6px 2px}
+  .sportgrid th:nth-child(n+3),.sportgrid td:nth-child(n+3){width:auto}
+  .sportgrid td:first-child input{width:52px;padding:6px 4px}
+  .sportgrid td:nth-child(2) input{min-width:0;width:100%;padding:6px 4px}
+}

@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.10.1 – 2026-12-06
+
+- Planer: Kurzhilfe mit häufigen Fragen (Rot und Orange, Speichern, Abgabe, Prüfcode, Ersatzwunsch, gesperrte Fächer) direkt im Planer
+- Jahrgänge: Tabellen für Pflichtkurse, Kursangebot und Sport passen auch bei starkem Zoom und auf dem Handy ohne seitliches Scrollen
+- Startseite und Hilfe: veralteten Hinweis auf den Kurswahlbogen im Lernraum ersetzt (Prüfcode und Bestätigung als PDF)
+
 ## 1.10.0 – 2026-12-06
 
 - Statistik: Kombinationsmatrix je Halbjahr. Sie zeigt, wie viele Schüler zwei Kurse zugleich belegen (LK und GK getrennt); Kurse ohne gemeinsame Schüler können im selben Band liegen. Auch im CSV.

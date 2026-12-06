@@ -50,10 +50,29 @@
         </ul>
         <a class="text-link" href="#sec-check">Zur Prüfung deiner Wahl →</a>
         <a class="text-link help-link" href="hilfe">Hilfe und Erklärvideo zur Kurswahl →</a>
+        <button type="button" class="text-link help-link linkbtn" id="kurzhilfe-open">Kurzhilfe: häufige Fragen</button>
       </aside>
     </div>
   </div>
 </header>
+
+<dialog id="kurzhilfe" aria-labelledby="kurzhilfe-titel">
+  <div class="kh-head"><h2 id="kurzhilfe-titel">Häufige Fragen</h2><button type="button" class="btn" id="kurzhilfe-close">Schließen</button></div>
+  <details open><summary>Was bedeuten Rot und Orange?</summary>
+    <p>Rot ist ein Fehler: So ist die Wahl nach der Verordnung nicht zulässig, das musst du beheben. Orange ist ein Hinweis: Die Wahl ist möglich, aber besprich den Punkt mit dem Päko.</p></details>
+  <details><summary>Wird meine Wahl gespeichert?</summary>
+    <p>Ja, nach jeder Änderung automatisch auf dem Server; oben steht, wann zuletzt gespeichert wurde. Bist du kurz offline oder abgemeldet, merkt sich dieser Browser die Änderung und speichert sie nach.</p></details>
+  <details><summary>Wie gebe ich ab, und kann ich danach noch ändern?</summary>
+    <p>Mit „Wahl abgeben“ oben. Danach ist die Wahl gesperrt; ändern kannst du erst, wenn die Schule sie wieder freischaltet. Ausdrucken oder hochladen musst du nichts.</p></details>
+  <details><summary>Was ist der Prüfcode?</summary>
+    <p>Nach der Abgabe bekommst du einen Code und eine Bestätigung als PDF. Damit kann die Schule nachsehen, dass genau dieser Stand abgegeben wurde. Hebe die Bestätigung auf.</p></details>
+  <details><summary>Was ist ein Ersatzwunsch?</summary>
+    <p>Bei manchen Kursen steht noch nicht fest, ob sie zustande kommen. Wählst du so einen Kurs, gibst du an, was du stattdessen belegen würdest. Fällt der Kurs weg, siehst du hier einen Hinweis und passt deine Wahl an.</p></details>
+  <details><summary>Warum kann ich ein Fach nicht anklicken?</summary>
+    <p>Es wird in deinem Jahrgang nicht angeboten, du erfüllst eine Voraussetzung nicht (z. B. Fremdsprache nicht belegt, Wahlpflichtfach in Klasse 10) oder es ist Pflicht und schon eingetragen. Der kleine Text unter dem Fach nennt den Grund.</p></details>
+  <details><summary>Ich komme nicht weiter.</summary>
+    <p>Der Assistent oben führt dich Schritt für Schritt durch die Wahl. Ausführlich erklärt alles der <a href="hilfe">Leitfaden mit Erklärvideo</a>. Bei Fragen hilft dir der Päko.</p></details>
+</dialog>
 
 <main class="wrap">
 
