@@ -29,7 +29,6 @@ final class EinstellungenController extends Controller
             'datenschutz' => (new \App\Services\Datenschutz($this->ctx->db))->settings(),
             'vorfuehrkonten' => VorfuehrungController::konten($this->ctx->db),
             'adminKonten' => AdminKontenController::konten($this->ctx->db),
-            'wechselPflicht' => (new \App\Services\Kontosicherheit($this->ctx->db))->wechselPflicht(),
             'idleMinutes' => (int) $this->ctx->config['app']['idle_minutes'],
             'jahrgaenge' => \App\Services\Jahrgaenge::all($this->ctx->db),
             'termine' => (new \App\Services\Termine($this->ctx->db))->all(),

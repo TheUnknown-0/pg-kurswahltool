@@ -26,7 +26,7 @@ final class UserImport
     /**
      * @return array{created: int, updated: int, skipped: int, errors: list<string>}
      */
-    public function import(string $csv, bool $updatePasswords = false, bool $mustChange = false): array
+    public function import(string $csv, bool $updatePasswords = false): array
     {
         $rows = $this->parse($csv);
         $result = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => $rows['errors']];
@@ -56,14 +56,14 @@ final class UserImport
             $hash = password_hash($password, PASSWORD_DEFAULT);
             if ($existing === null) {
                 $this->db->run(
-                    "INSERT INTO users (login, password_hash, role, display_name, must_change_pw) VALUES (?, ?, 'student', ?, ?)",
-                    [$login, $hash, $name, (int) $mustChange],
+                    "INSERT INTO users (login, password_hash, role, display_name) VALUES (?, ?, 'student', ?)",
+                    [$login, $hash, $name],
                 );
                 $result['created']++;
             } else {
                 $this->db->run(
-                    'UPDATE users SET password_hash = ?, display_name = IF(? = \'\', display_name, ?), must_change_pw = ?, session_epoch = session_epoch + 1 WHERE id = ?',
-                    [$hash, $name, $name, (int) $mustChange, $existing['id']],
+                    'UPDATE users SET password_hash = ?, display_name = IF(? = \'\', display_name, ?), session_epoch = session_epoch + 1 WHERE id = ?',
+                    [$hash, $name, $name, $existing['id']],
                 );
                 $result['updated']++;
             }

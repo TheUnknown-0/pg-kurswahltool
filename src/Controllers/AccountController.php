@@ -38,7 +38,7 @@ final class AccountController extends Controller
         if ($error !== null) {
             return $this->page($user, $error);
         }
-        $this->ctx->db->run('UPDATE users SET password_hash = ?, must_change_pw = 0 WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
+        $this->ctx->db->run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
         // Wer das alte Passwort kannte, ist danach überall abgemeldet
         $this->ctx->auth->endOtherSessions((int) $user['id']);
         if (in_array($user['role'], Auth::STAFF, true)) {
@@ -69,7 +69,6 @@ final class AccountController extends Controller
 
         return $this->ctx->view->render('passwort', [
             'title' => 'Passwort ändern', 'error' => $error, 'minLength' => Passwortregeln::minLength((string) $user['role']),
-            'forced' => (int) ($user['must_change_pw'] ?? 0) === 1,
             'flashes' => $this->ctx->session->pullFlashes(),
             'back' => $staff ? '/admin' : '/planer',
             'nav' => $staff ? 'passwort' : null,

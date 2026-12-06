@@ -45,15 +45,6 @@ try {
         header('Location: ' . $ctx->url('/login?pause=1'), true, 303);
         exit;
     }
-    // Passwort vom Admin gesetzt und Wechsel vorgeschrieben: erst ein eigenes Passwort wählen
-    $me = $ctx->auth->user();
-    if ($me !== null && (int) $me['must_change_pw'] === 1 && !in_array($path, ['/passwort', '/logout', '/datenschutz'], true)) {
-        if ($isApi) {
-            throw new HttpException(403, 'Bitte wähle zuerst ein eigenes Passwort.');
-        }
-        header('Location: ' . $ctx->url('/passwort'), true, 303);
-        exit;
-    }
 
     $router = new Router();
     (require dirname(__DIR__) . '/src/routes.php')($router);

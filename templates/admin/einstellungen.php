@@ -40,13 +40,6 @@
       und keine sehr häufigen Passwörter. Nach <?= $idleMinutes > 0 ? '<b>' . $idleMinutes . ' Minuten</b> ohne Aktivität' : 'Inaktivität <b>nie</b>' ?>
       wird abgemeldet (Umgebungsvariable <code>SESSION_IDLE_MINUTES</code>). Wer sein Passwort ändert oder von der Schule ein neues bekommt,
       ist auf allen anderen Geräten abgemeldet.</p>
-    <form method="post" action="<?= e($ctx->url('/admin/settings/sicherheit')) ?>" class="narrow">
-      <?= $csrf->field() ?>
-      <label class="check"><input type="checkbox" name="wechsel" value="1" <?= $wechselPflicht ? 'checked' : '' ?>>
-        Schüler müssen ein von der Schule vergebenes Passwort beim ersten Anmelden ändern</label>
-      <p class="muted small">Gilt für Passwörter, die ab jetzt vergeben werden (Import, Anlegen, „Passwort setzen“). Admin- und Lesekonten müssen ihr Startpasswort immer ändern.</p>
-      <p><button class="btn primary" type="submit">Speichern</button></p>
-    </form>
   </section>
 
   <section class="card" id="admins">
@@ -59,11 +52,11 @@
       <tr>
         <td data-label="Login"><code><?= e($k['login']) ?></code><?= (int) $k['id'] === (int) $auth->user()['id'] ? ' <span class="muted small">(du)</span>' : '' ?></td>
         <td data-label="Name"><?= e($k['display_name']) ?></td>
-        <td data-label="Rolle"><?= e(\App\Controllers\AdminKontenController::ROLLEN[$k['role']] ?? $k['role']) ?><?= (int) $k['must_change_pw'] ? ' <span class="tag aktualisiert">Startpasswort</span>' : '' ?></td>
+        <td data-label="Rolle"><?= e(\App\Controllers\AdminKontenController::ROLLEN[$k['role']] ?? $k['role']) ?></td>
         <td data-label="Letzte Anmeldung"><?= $k['last_login_at'] ? e(date('d.m.Y H:i', (int) strtotime($k['last_login_at']))) : '–' ?></td>
         <td data-label="Aktionen"><?php if ((int) $k['id'] !== (int) $auth->user()['id']): ?>
           <form method="post" action="<?= e($ctx->url('/admin/konten/' . $k['id'] . '/passwort')) ?>" class="inline">
-            <?= $csrf->field() ?><input type="password" name="password" placeholder="neues Startpasswort" minlength="10" required autocomplete="new-password">
+            <?= $csrf->field() ?><input type="password" name="password" placeholder="neues Passwort" minlength="10" required autocomplete="new-password">
             <button class="btn sm" type="submit">setzen</button>
           </form>
           <form method="post" action="<?= e($ctx->url('/admin/konten/' . $k['id'] . '/abmelden')) ?>" class="inline">
@@ -83,7 +76,7 @@
       <div><label for="ak-rolle">Rolle</label><select id="ak-rolle" name="rolle">
         <?php foreach (\App\Controllers\AdminKontenController::ROLLEN as $r => $l): ?><option value="<?= e($r) ?>" <?= $r === 'leser' ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
       </select></div>
-      <div><label for="ak-pw">Startpasswort</label><input type="text" id="ak-pw" name="password" minlength="10" required autocomplete="new-password"></div>
+      <div><label for="ak-pw">Passwort</label><input type="text" id="ak-pw" name="password" minlength="10" required autocomplete="new-password"></div>
       <div><button class="btn primary" type="submit">Anlegen</button></div>
     </form>
   </section>
