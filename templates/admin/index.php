@@ -117,7 +117,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       <div><label for="add-login">Login <span class="muted small">(leer = aus dem Namen)</span></label>
         <input type="text" id="add-login" name="login" placeholder="vorname.nachname" autocapitalize="none" spellcheck="false" autocomplete="off"></div>
       <div><label for="add-pw">Passwort</label>
-        <input type="text" id="add-pw" name="password" minlength="4" required autocomplete="new-password"></div>
+        <input type="text" id="add-pw" name="password" minlength="5" required autocomplete="new-password"></div>
       <div><button class="btn primary" type="submit">Anlegen</button></div>
     </form>
   </section>
@@ -217,7 +217,7 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
         <td data-label="Aktionen">
           <form method="post" action="<?= e($ctx->url('/admin/users/' . $s['id'] . '/password')) ?>" class="inline">
             <?= $csrf->field() ?>
-            <input type="password" name="password" placeholder="neues Passwort" autocomplete="new-password" minlength="4" required>
+            <input type="password" name="password" placeholder="neues Passwort" autocomplete="new-password" minlength="5" required>
             <button class="btn sm" type="submit">setzen</button>
           </form>
           <form method="post" action="<?= e($ctx->url('/admin/users/' . $s['id'] . '/delete')) ?>" class="inline" data-confirm="Konto <?= e($s['login']) ?> und gespeicherte Wahl löschen?">

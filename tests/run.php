@@ -72,10 +72,10 @@ $test('Download: CSV-Zellen gegen Formeln geschützt, Dateiname sauber', static 
 
 // ---------------------------------------------------------------- Passwortregeln
 $test('Passwortregeln: Länge je Rolle, Vielfalt, Name, häufige Passwörter', static function () use ($eq, $true): void {
-    $eq(8, Passwortregeln::minLength('student'));
+    $eq(5, Passwortregeln::minLength('student'));
     $eq(12, Passwortregeln::minLength('admin'));
     $eq(12, Passwortregeln::minLength('leser'));
-    $true(Passwortregeln::check('kurz1', 'anna.beispiel', 'student') !== null, 'zu kurz');
+    $true(Passwortregeln::check('kurz', 'anna.beispiel', 'student') !== null, 'zu kurz');
     $true(Passwortregeln::check('aaaaaaaaaa', 'anna.beispiel', 'student') !== null, 'zu wenig verschiedene Zeichen');
     $true(Passwortregeln::check('beispiel2024', 'anna.beispiel', 'student') !== null, 'enthält den Login');
     $true(Passwortregeln::check('Passwort!2024', 'anna.beispiel', 'student') !== null, 'häufiges Passwort');

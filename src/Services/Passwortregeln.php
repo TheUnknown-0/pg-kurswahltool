@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 /**
- * Regeln für selbst gewählte Passwörter. Schüler mindestens 8 Zeichen, Admin- und Lesekonten mindestens 12.
+ * Regeln für selbst gewählte Passwörter. Schüler mindestens 5 Zeichen, Admin- und Lesekonten mindestens 12.
  * Abgelehnt werden außerdem Passwörter, die den Login oder Namen enthalten, nur aus einem Zeichen bestehen
  * oder auf einer kurzen Liste sehr häufiger Passwörter stehen.
  */
@@ -16,7 +16,7 @@ final class Passwortregeln
 
     public static function minLength(string $role): int
     {
-        return in_array($role, ['admin', 'leser'], true) ? 12 : 8;
+        return in_array($role, ['admin', 'leser'], true) ? 12 : 5;
     }
 
     /** Fehlertext oder null, wenn das Passwort passt */

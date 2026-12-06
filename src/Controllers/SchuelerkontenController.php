@@ -53,7 +53,7 @@ final class SchuelerkontenController extends Controller
         $error = match (true) {
             $login === '' => 'Gib einen Namen oder Login an.',
             !preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)?$/', $login) => "Ungültiger Login „{$login}“ (nur a–z, 0–9, Bindestrich, ein Punkt).",
-            strlen($pw) < 4 => 'Das Passwort muss mindestens 4 Zeichen haben.',
+            strlen($pw) < 5 => 'Das Passwort muss mindestens 5 Zeichen haben.',
             $this->ctx->db->fetchValue('SELECT id FROM users WHERE login = ?', [$login]) !== null => "Das Konto {$login} gibt es schon.",
             default => null,
         };
@@ -78,8 +78,8 @@ final class SchuelerkontenController extends Controller
         $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
         $pw = (string) ($_POST['password'] ?? '');
-        if (strlen($pw) < 4) {
-            $this->ctx->session->flash('error', 'Das Passwort muss mindestens 4 Zeichen haben.');
+        if (strlen($pw) < 5) {
+            $this->ctx->session->flash('error', 'Das Passwort muss mindestens 5 Zeichen haben.');
 
             return $this->redirect('/admin');
         }
