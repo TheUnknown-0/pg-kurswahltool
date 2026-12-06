@@ -344,3 +344,10 @@ body:not(.kw-probe) .only-probe{display:none!important}
 @media (pointer:coarse){
   .rchip{padding:7px 10px;font-size:.82rem;min-height:34px}
 }
+/* Ersatzwunsch für unsichere Kurse */
+#ersatz{display:grid;gap:10px}
+.ersatz-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 12px;border:1px solid var(--line,#d7dee8);border-radius:10px}
+.ersatz-row span{display:flex;flex-direction:column;min-width:0}
+.ersatz-row small{color:var(--ink-2,#5d6877)}
+.ersatz-row select{min-width:14em;max-width:100%}
+.kw-hinweise{display:grid;gap:6px;margin-top:10px}

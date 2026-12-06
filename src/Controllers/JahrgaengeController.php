@@ -85,6 +85,7 @@ final class JahrgaengeController extends Controller
         }
         (new Kursangebot($this->ctx->db))->store($jg === '' ? null : $jg, [
             'faecher' => $faecher, 'zusatz' => $zusatz, 'sport' => ['katalog' => $katalog, 'sems' => $sems],
+            'unsicher' => array_keys(array_filter((array) ($_POST['unsicher'] ?? []))),
         ]);
         AdminLog::add($this->ctx, 'angebot', $jg === '' ? 'Vorlage' : $jg);
         $this->ctx->session->flash('ok', $jg === ''
@@ -144,6 +145,37 @@ final class JahrgaengeController extends Controller
             'pdfs' => (int) $db->fetchValue('SELECT COUNT(*) FROM school_pdfs WHERE jahrgang = ?', [$jg]),
             'saved' => (int) $db->fetchValue('SELECT COUNT(*) FROM school_pdfs p JOIN selections s ON s.user_id = p.user_id WHERE p.active = 1 AND p.jahrgang = ?', [$jg]),
         ];
+    }
+
+    /** Kurs kommt nicht zustande: aus dem Angebot nehmen, Betroffene benachrichtigen, abgegebene Wahlen öffnen */
+    public function streichen(): string
+    {
+        $jg = $this->postedJahrgang();
+        $fach = (string) ($_POST['fach'] ?? '');
+        $quarters = Pflicht::blocks((array) ($_POST['q'] ?? []));
+        $offered = (new Kursangebot($this->ctx->db))->forJahrgang($jg)['faecher'][$fach] ?? [];
+        $quarters = array_values(array_intersect($quarters, $offered));
+        if ($jg === '' || $quarters === []) {
+            $this->ctx->session->flash('error', 'Bitte Jahrgang, ein angebotenes Fach und die Halbjahre wählen.');
+
+            return $this->back($jg, 'streichen');
+        }
+        $ts = null;
+        if (\App\Services\Freigabe::fristGesperrt($this->ctx->db)) {
+            $ts = \App\Services\Freigabe::bis((string) ($_POST['bis'] ?? ''));
+            if ($ts === false) {
+                $this->ctx->session->flash('error', 'Das Datum der Nachfrist ist ungültig.');
+
+                return $this->back($jg, 'streichen');
+            }
+        }
+        $r = \App\Services\Kursstreichung::run($this->ctx->db, $jg, $fach, $quarters, (string) $this->ctx->auth->user()['login'], $ts);
+        $q = implode('+', array_map(static fn (int $n): string => 'Q' . $n, $quarters));
+        AdminLog::add($this->ctx, 'kurs_gestrichen', "{$jg}: {$r['name']} {$q}, {$r['affected']} betroffen, {$r['reopened']} Abgaben geöffnet");
+        $this->ctx->session->flash('ok', "{$r['name']} ({$q}) ist aus dem Angebot für {$jg} genommen. {$r['affected']} " . ($r['affected'] === 1 ? 'Schüler hatte den Kurs gewählt und sieht' : 'Schüler hatten den Kurs gewählt und sehen') . ' beim nächsten Öffnen einen Hinweis'
+            . ($r['reopened'] ? ", {$r['reopened']} " . ($r['reopened'] === 1 ? 'abgegebene Wahl ist' : 'abgegebene Wahlen sind') . ' wieder geöffnet' : '') . '. Prüfe danach mit „Alle Wahlen neu prüfen“.');
+
+        return $this->back($jg, 'streichen');
     }
 
     private function postedJahrgang(): string

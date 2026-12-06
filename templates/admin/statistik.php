@@ -1,5 +1,5 @@
 <?php
-/** @var list<string> $jahrgaenge @var string $jg @var bool $nurAbgegeben @var array $stat @var int $ohnePdf @var int $min */
+/** @var list<string> $jahrgaenge @var string $jg @var bool $nurAbgegeben @var array $stat @var int $ohnePdf @var int $min @var int $mq */
 $q = static fn (string $j, bool $nur): string => '/admin/statistik?jg=' . rawurlencode($j) . ($nur ? '&nur=abgegeben' : '');
 $max = static fn (array $rows): int => max(1, ...array_values(array_map(static fn ($v): int => is_array($v) ? max($v) : (int) $v, $rows ?: [1])));
 $semTable = static function (string $title, array $rows) use ($max, $min): string {
@@ -88,6 +88,46 @@ $countTable = static function (string $title, array $rows) use ($max): string {
       <?= $countTable('Form der 5. PK', $stat['pkForm']) ?>
     </section>
   </div>
+  <?php if ($stat['ersatz']): ?>
+  <section class="card">
+    <h3>Ersatzwünsche für unsichere Kurse</h3>
+    <div class="grid2">
+    <?php foreach ($stat['ersatz'] as $kurs => $alts): ?>
+      <div><?= $countTable('statt ' . $kurs, $alts) ?></div>
+    <?php endforeach; ?>
+    </div>
+  </section>
+  <?php endif; ?>
+  <section class="card" id="matrix">
+    <h3>Kombinationen je Halbjahr</h3>
+    <p class="muted small">Wie viele Schüler zwei Kurse im selben Halbjahr belegen. Kurse mit 0 gemeinsamen Schülern können parallel
+      (im selben Band) liegen. Leistungskurse stehen getrennt als „(LK)“. Auf der Diagonale steht die Kursgröße.</p>
+    <nav class="tabs">
+      <?php for ($i = 1; $i <= 4; $i++): ?>
+        <a class="tab <?= $mq === $i ? 'on' : '' ?>" href="<?= e($ctx->url($q($jg, $nurAbgegeben) . '&mq=' . $i)) ?>#matrix">Q<?= $i ?></a>
+      <?php endfor; ?>
+    </nav>
+    <?php $m = $stat['matrix'][$mq - 1]; $names = array_keys($m); $mmax = 1;
+      foreach ($m as $a => $row) {
+          foreach ($row as $b => $v) {
+              $mmax = $a === $b ? $mmax : max($mmax, $v);
+          }
+      } ?>
+    <?php if (!$names): ?><p class="muted">Keine Kurse in Q<?= $mq ?>.</p><?php else: ?>
+    <div class="tablewrap"><table class="matrix">
+      <tr><th></th><?php foreach ($names as $b): ?><th class="vert" title="<?= e($b) ?>"><span><?= e($b) ?></span></th><?php endforeach; ?></tr>
+      <?php foreach ($names as $a): ?>
+      <tr><th class="row"><?= e($a) ?></th>
+        <?php foreach ($names as $b): $v = $m[$a][$b] ?? 0; ?>
+          <?php if ($a === $b): ?><td class="diag"><?= $v ?></td>
+          <?php elseif ($v === 0): ?><td title="<?= e($a . ' + ' . $b) ?>: keine gemeinsamen Schüler"></td>
+          <?php else: ?><td title="<?= e($a . ' + ' . $b . ': ' . $v) ?>" style="background:rgba(35,90,150,<?= round(0.08 + 0.72 * $v / $mmax, 2) ?>);<?= $v / $mmax > 0.5 ? 'color:#fff' : '' ?>"><?= $v ?: '' ?></td><?php endif; ?>
+        <?php endforeach; ?>
+      </tr>
+      <?php endforeach; ?>
+    </table></div>
+    <?php endif; ?>
+  </section>
   <div class="grid2">
     <section class="card"><?= $semTable('Sportkurse', $stat['sport']) ?: '<h3>Sportkurse</h3><p class="muted">keine</p>' ?></section>
     <section class="card"><?= $semTable('Zusatzkurse', $stat['zusatz']) ?: '<h3>Zusatzkurse</h3><p class="muted">keine</p>' ?></section>

@@ -57,7 +57,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
   <section class="card" id="angebot">
     <h2>Kursangebot <?= $isPreset ? '– Vorlage' : '– ' . e($selected) ?></h2>
     <p class="muted small">Was angeboten wird und in welchen Halbjahren. Nicht angebotene Fächer sind im Planer gesperrt, nicht angebotene
-      Zusatz- und Sportkurse erscheinen dort nicht. Ein Kreuz gilt für den Halbjahresblock. Zusatzkurse lassen sich nur in den Halbjahren
+      Zusatz- und Sportkurse erscheinen dort nicht. Bei Fächern mit „unsicher“ geben Schüler einen Ersatzwunsch an. Ein Kreuz gilt für den Halbjahresblock. Zusatzkurse lassen sich nur in den Halbjahren
       anbieten, die im Kurswahlformular der Schule stehen. Sportkurse stehen nicht im Formular und können frei ergänzt werden.</p>
     <?= $followHint($angebotStored) ?>
     <form method="post" action="<?= e($ctx->url('/admin/jahrgaenge/angebot')) ?>">
@@ -66,7 +66,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
         <div>
           <h3>Fächer</h3>
           <div class="tablewrap"><table class="pgrid">
-            <tr><th>Fach</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
+            <tr><th>Fach</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th title="Noch offen, ob der Kurs zustande kommt: Schüler geben einen Ersatzwunsch an">unsicher</th></tr>
             <?php foreach ($catalog['faecher'] as $f):
               $on = $angebot['faecher'][$f['id']] ?? []; ?>
               <tr>
@@ -76,6 +76,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
                     ? '<input type="checkbox" checked disabled aria-label="' . e($f['name']) . ' Q' . $q . ' (immer)">'
                     : $box("fach[{$f['id']}]", $q, in_array($q, $on, true), "f-{$f['id']}-" . ($q <= 2 ? 1 : 2), "{$f['name']} Q{$q}") ?></td>
                 <?php endfor; ?>
+                <td><?php if (empty($f['immer'])): ?><input type="checkbox" name="unsicher[<?= e($f['id']) ?>]" value="1" <?= in_array($f['id'], $angebot['unsicher'] ?? [], true) ? 'checked' : '' ?> aria-label="<?= e($f['name']) ?> unsicher"><?php endif; ?></td>
               </tr>
             <?php endforeach; ?>
           </table></div>
@@ -125,6 +126,25 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
   </section>
 
   <?php if (!$isPreset): ?>
+  <?php if (!$isPreset): $offeredF = array_filter($catalog['faecher'], static fn (array $f): bool => empty($f['immer']) && ($angebot['faecher'][$f['id']] ?? []) !== []); ?>
+  <section class="card" id="streichen">
+    <h2>Kurs kommt nicht zustande</h2>
+    <p class="muted small">Nimmt den Kurs für <?= e($selected) ?> aus dem Angebot. Wer ihn gewählt hat, sieht beim nächsten Öffnen des Planers einen Hinweis
+      (mit seinem Ersatzwunsch, falls angegeben); abgegebene Wahlen werden wieder geöffnet<?= \App\Services\Freigabe::fristGesperrt($ctx->db) ? ', und weil die Frist abgelaufen ist, bekommen die Betroffenen eine Nachfrist' : '' ?>.
+      Danach „Alle Wahlen neu prüfen“.</p>
+    <form method="post" action="<?= e($ctx->url('/admin/jahrgaenge/streichen')) ?>" class="filters" data-confirm="Kurs wirklich aus dem Angebot nehmen und die Betroffenen benachrichtigen?">
+      <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($selected) ?>">
+      <select name="fach" required aria-label="Fach"><option value="">Fach wählen …</option>
+        <?php foreach ($offeredF as $f): ?><option value="<?= e($f['id']) ?>"><?= e($f['name']) ?><?= in_array($f['id'], $angebot['unsicher'] ?? [], true) ? ' (unsicher)' : '' ?></option><?php endforeach; ?>
+      </select>
+      <label class="check small"><input type="checkbox" name="q[]" value="1" checked> Q1+Q2</label>
+      <label class="check small"><input type="checkbox" name="q[]" value="3" checked> Q3+Q4</label>
+      <?php if (\App\Services\Freigabe::fristGesperrt($ctx->db)): ?><label class="small">Nachfrist bis <input type="datetime-local" name="bis" value="<?= e(date('Y-m-d\TH:i', strtotime('+3 days 23:59'))) ?>"></label><?php endif; ?>
+      <button class="btn danger" type="submit">Kurs streichen</button>
+    </form>
+  </section>
+  <?php endif; ?>
+
   <section class="card danger-zone" id="loeschen">
     <h2>Jahrgang löschen</h2>
     <p class="small">Löscht endgültig alle Daten von <b><?= e($selected) ?></b>: die Konten der Schüler, deren Schul-PDF diesen Jahrgang trägt,

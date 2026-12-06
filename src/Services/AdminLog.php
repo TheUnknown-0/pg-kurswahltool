@@ -39,6 +39,7 @@ final class AdminLog
         'sitzungen_beendet' => 'Sitzungen beendet',
         'admin_konto' => 'Admin-Konto',
         'konten_sicherheit' => 'Kontoeinstellungen geändert',
+        'kurs_gestrichen' => 'Kurs kommt nicht zustande',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

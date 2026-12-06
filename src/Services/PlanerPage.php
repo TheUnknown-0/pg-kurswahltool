@@ -76,6 +76,7 @@ final class PlanerPage
             ] : null,
             // Hat die Schule die Wahl zuletzt geändert, sieht der Schüler einen Hinweis
             'schoolChange' => $adminView ? null : $verlauf->letzteSchulAenderung($id),
+            'hinweise' => $adminView ? [] : $ctx->db->fetchAll('SELECT id, text, created_at FROM hinweise WHERE user_id = ? AND gelesen_at IS NULL ORDER BY id', [$id]),
             'pdfUrl' => $adminView ? "admin/students/{$id}/pdf" : 'api/pdf',
             'adminUrl' => $adminView ? 'admin' : null,
         ];

@@ -179,7 +179,7 @@ final class ExportController extends Controller
         $out = fopen('php://temp', 'w+');
         fwrite($out, "\xEF\xBB\xBF");
         $cols = ['Login', 'Name', 'Klasse', 'Schüler-ID', 'Status', 'Abgegeben am', 'Gespeichert am', 'Offene Fehler', 'Hinweise',
-            '1. LK', '2. LK', '3. PF', '4. PF', '5. PK', 'Form 5. PK', 'Kurse', 'Jahreswochenstunden', 'Q1', 'Q2', 'Q3', 'Q4'];
+            '1. LK', '2. LK', '3. PF', '4. PF', '5. PK', 'Form 5. PK', 'Kurse', 'Jahreswochenstunden', 'Q1', 'Q2', 'Q3', 'Q4', 'Ersatzwünsche'];
         fputcsv($out, $cols, ';', '"', '');
         $d = static fn (?string $v): string => $v ? date('d.m.Y H:i', (int) strtotime($v)) : '';
         $list = static fn (mixed $v): string => is_array($v) ? implode(', ', array_map('strval', $v)) : '';
@@ -196,6 +196,7 @@ final class ExportController extends Controller
                 $roles['lk1'] ?? '', $roles['lk2'] ?? '', $roles['pf3'] ?? '', $roles['pf4'] ?? '', $roles['pk5'] ?? '',
                 $sum['pkForm'] ?? '', $sum['total'] ?? '', $sum['hours'] ?? '',
                 $list($q[0] ?? null), $list($q[1] ?? null), $list($q[2] ?? null), $list($q[3] ?? null),
+                implode(', ', array_map(static fn (string $k, mixed $v): string => "{$k} → " . (is_scalar($v) ? $v : ''), array_keys((array) ($sum['ersatz'] ?? [])), (array) ($sum['ersatz'] ?? []))),
             ]), ';', '"', '');
         }
         rewind($out);

@@ -114,6 +114,8 @@ if(ANGEBOT.sport){
   Object.keys(SPORT).forEach(k=>delete SPORT[k]); Object.assign(SPORT, ANGEBOT.sport.katalog||{});
   [0,1,2,3].forEach(i=>{ SPORT_BY_SEM[i]=[...((ANGEBOT.sport.sems||[])[i]||[])]; });
 }
+// Kurse, bei denen die Schule noch nicht weiß, ob sie zustande kommen: Schüler geben dafür einen Ersatzwunsch an
+const UNSICHER = new Set((ANGEBOT.unsicher||[]).filter(id=>S[id] && !S[id].notOffered));
 const semRange = qs => qs.length===2 && qs[1]===qs[0]+1 ? `Q${qs[0]}–Q${qs[1]}` : qs.map(q=>'Q'+q).join(', ');
 
 /* ---- Pflichtkurse der Schule ----
@@ -144,7 +146,7 @@ let st = {
   meta:{wpfInf:false,wpfSw:false,wpfDs:false,ruderAg:false,befreit:false},
   pkForm:'praes',
   roles:{lk1:null,lk2:null,pf3:null,pf4:null,pk5:null},
-  sem:{}, sport:[null,null,null,null], zusatz:{}
+  sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}
 };
 function mergeState(o){ if(o && typeof o==='object') st={...st,...o,langs:{...st.langs,...o.langs},langKl:o.langKl?{...o.langKl}:(o.langs?{}:{...st.langKl}),meta:{...st.meta,...o.meta},roles:{...st.roles,...o.roles}}; }
 function load(){
@@ -183,6 +185,7 @@ function buildSummary(){
     roles:Object.fromEntries(ROLES.map(([r])=>[r, st.roles[r]?name(st.roles[r]):''])),
     pkForm:st.pkForm==='bll'?'Besondere Lernleistung':'Präsentationsprüfung', pkField:st.pkForm==='bll'?'BLL_0':'Praesentation_0',
     sems:perSem, checks, fieldKeys:checks.map(c=>TEMPLATE_KEYS().get(c)).filter(Boolean),
+    ersatz:Object.fromEntries(Object.entries(st.ersatz||{}).filter(([id,alt])=>S[id]&&S[alt]).map(([id,alt])=>[S[id].name, S[alt].name])),
   };
 }
 
@@ -282,6 +285,12 @@ function normalize(){
     let a=toBlocks(st.zusatz[id], z.sems);
     if(z.pair){ const y=pairYear(a); a=[0,1,2,3].map(i=>y!==null && (i<2?0:1)===y); }
     st.zusatz[id]=a;
+  });
+  // Ersatzwunsch nur für gewählte unsichere Kurse und nur mit einem angebotenen, nicht gewählten Fach
+  if(!st.ersatz || typeof st.ersatz!=='object' || Array.isArray(st.ersatz)) st.ersatz={};
+  Object.keys(st.ersatz).forEach(id=>{
+    const alt=st.ersatz[id];
+    if(!UNSICHER.has(id) || !semsOf(id).some(Boolean) || !S[alt] || S[alt].notOffered || alt===id || semsOf(alt).some(Boolean)) delete st.ersatz[id];
   });
 }
 load();
@@ -576,7 +585,7 @@ function renderFaecher(){
       }).join('');
       const pf=pflichtOf(s.id);
       const pfNote=pf ? (s.twin ? `erfüllt die Pflicht ${S[s.twin].name} in ${semText(pf.sems)}` : `Pflicht in ${semText(pf.sems)}${partnerOf(s.id)?' (oder bilingual)':''}`) : '';
-      const offerNote = s.notOffered ? 'wird in deinem Jahrgang nicht angeboten' : (s.sems && s.sems.length<4 && s.id!=='spo' ? `nur ${semRange(s.sems)}` : '');
+      const offerNote = s.notOffered ? 'wird in deinem Jahrgang nicht angeboten' : [s.sems && s.sems.length<4 && s.id!=='spo' ? `nur ${semRange(s.sems)}` : '', UNSICHER.has(s.id) ? 'kommt vielleicht nicht zustande, bitte Ersatzwunsch angeben' : ''].filter(Boolean).join(' · ');
       const note=[offerNote, s.notOffered?'':(s.note||(s.lang?esc(langLabel(s.id)):'')), pfNote].filter(Boolean).map(t=>`<small>${t}</small>`).join('');
       let boxes='';
       if(s.id==='spo'){
@@ -634,6 +643,22 @@ function renderZusatz(){
   });
 }
 
+// Ersatzwunsch für gewählte unsichere Kurse (Abschnitt erscheint nur, wenn es solche gibt)
+function renderErsatz(){
+  const sec=$('#sec-ersatz'), el=$('#ersatz'); if(!sec || !el) return;
+  const chosen=[...UNSICHER].filter(id=>sems(id).some(Boolean));
+  sec.hidden=!chosen.length; el.innerHTML='';
+  chosen.forEach(id=>{
+    const row=document.createElement('label'); row.className='ersatz-row';
+    const opts=SUBJECTS.filter(s=>s.id!==id && s.id!=='spo' && s.id!==partnerOf(id) && !s.notOffered && !(s.lang && st.langs[s.id]==='none') && !sems(s.id).some(Boolean));
+    row.innerHTML=`<span><b>${esc(S[id].name)}</b><small>Falls der Kurs nicht zustande kommt, wähle ich stattdessen:</small></span>`;
+    const sel=document.createElement('select'); sel.dataset.ersatz=id;
+    sel.innerHTML='<option value="">noch offen</option>'+opts.map(s=>`<option value="${s.id}" ${st.ersatz[id]===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+    sel.onchange=()=>{ if(sel.value) st.ersatz[id]=sel.value; else delete st.ersatz[id]; update(); };
+    row.appendChild(sel); el.appendChild(row);
+  });
+}
+
 function renderCheck(ev){
   const pf=$('#pfcards'); pf.innerHTML='';
   ROLES.forEach(([r,l])=>{
@@ -675,7 +700,7 @@ function update(){
 }
 function renderAll(){
   document.body.classList.toggle('bll', st.pkForm==='bll');
-  renderFaecher(); renderSport(); renderZusatz();
+  renderFaecher(); renderSport(); renderZusatz(); renderErsatz();
   renderCheck(evaluate());
 }
 
@@ -879,7 +904,7 @@ function sanitizeImport(o){
     meta:{wpfInf:false,wpfSw:false,wpfDs:false,ruderAg:false,befreit:false},
     pkForm: o.pkForm==='bll' ? 'bll' : 'praes',
     roles:{lk1:null,lk2:null,pf3:null,pf4:null,pk5:null},
-    sem:{}, sport:[null,null,null,null], zusatz:{}
+    sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}
   };
   n.langKl = o.langs ? {} : {en:3};
   if(o.langs) Object.keys(n.langs).forEach(k=>{ if(langVals.includes(o.langs[k])) n.langs[k]=o.langs[k]; });
@@ -889,6 +914,7 @@ function sanitizeImport(o){
   if(o.sem) Object.keys(o.sem).forEach(id=>{ if((S[id]&&id!=='spo') || id==='spt'){ const a=bool4(o.sem[id]); if(a) n.sem[id]=a; } });
   if(Array.isArray(o.sport)) [0,1,2,3].forEach(i=>{ const c=o.sport[i]; if(c && SPORT_BY_SEM[i].includes(c)) n.sport[i]=c; });
   if(o.zusatz) Object.keys(o.zusatz).forEach(id=>{ if(Z[id]){ const a=bool4(o.zusatz[id]); if(a) n.zusatz[id]=a; } });
+  if(o.ersatz && typeof o.ersatz==='object') Object.keys(o.ersatz).forEach(id=>{ if(S[id] && S[o.ersatz[id]]) n.ersatz[id]=o.ersatz[id]; });
   return n;
 }
 $('#import').onclick=()=>$('#importfile').click();
@@ -1392,7 +1418,7 @@ async function schoolPdfBytes(){
 }
 
 /* ---- Nur lesen ---- */
-const READONLY_IDS=['#modebar','#sec-wizard','#sec-basis','#sec-faecher','#sec-sport','#sec-zusatz','.hero-card .namefield'];
+const READONLY_IDS=['#modebar','#sec-wizard','#sec-basis','#sec-faecher','#sec-sport','#sec-zusatz','#sec-ersatz','.hero-card .namefield'];
 function applyReadOnly(){
   readOnly=true;
   if(document.body.classList.contains('mode-wizard')) setMode('check');
@@ -1657,7 +1683,7 @@ const blankState = () => ({
   name:'', klasse:'', jahrgang:'', schuelerId:'', langs:{en:'early',fr:'none',la:'none',sp:'none'}, langKl:{en:3},
   meta:{wpfInf:false,wpfSw:false,wpfDs:false,ruderAg:false,befreit:false},
   pkForm:'praes', roles:{lk1:null,lk2:null,pf3:null,pf4:null,pk5:null},
-  sem:{}, sport:[null,null,null,null], zusatz:{}
+  sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}
 });
 const clone = o => JSON.parse(JSON.stringify(o));
 // Führt fn mit dem Entwurf d als globalem Zustand aus, damit alle bestehenden Regeln wiederverwendet werden
@@ -2257,6 +2283,14 @@ if(SERVER && BOOT.adminEdit) showIo(`Du bearbeitest die Wahl von ${(BOOT.profile
 if(SERVER && !BOOT.adminView && BOOT.schoolChange && lsGet('kurswahl-schulaenderung:'+BOOT.login)!==BOOT.schoolChange){
   showIo(`Die Schule hat deine Wahl am ${fmtDateTime(BOOT.schoolChange)} angepasst. Bitte sieh sie dir an.`,'warn');
   lsSet('kurswahl-schulaenderung:'+BOOT.login, BOOT.schoolChange);
+}
+// Hinweise der Schule (z. B. ein Kurs kommt nicht zustande): anzeigen und als gelesen melden
+if(SERVER && !BOOT.adminView && Array.isArray(BOOT.hinweise) && BOOT.hinweise.length){
+  const box=document.createElement('div'); box.className='kw-hinweise'; box.setAttribute('role','alert');
+  BOOT.hinweise.forEach(h=>{ const p=document.createElement('p'); p.className='io-msg warn'; p.textContent=`${fmtDateTime(h.created_at)}: ${h.text}`; box.appendChild(p); });
+  document.querySelector('header.hero .wrap').appendChild(box);
+  fetch('api/hinweise/gelesen',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':BOOT.csrf,'Accept':'application/json'},
+    body:JSON.stringify({ids:BOOT.hinweise.map(h=>h.id)})}).catch(()=>{});
 }
 // Prüfseite des Admins: Kurzfassung mit den aktuellen Regeln berechnen und an die Seite melden
 if(SERVER && BOOT.recheck && window.parent!==window){

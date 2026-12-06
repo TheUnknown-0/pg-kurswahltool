@@ -49,6 +49,7 @@ return static function (Router $r): void {
     $r->post('/api/state', [PlanerController::class, 'saveState']);
     $r->post('/api/submit', [PlanerController::class, 'submit']);
     $r->get('/api/bestaetigung', [PlanerController::class, 'bestaetigung']);
+    $r->post('/api/hinweise/gelesen', [PlanerController::class, 'hinweiseGelesen']);
 
     // Admin
     $r->get('/admin', [AdminController::class, 'index']);
@@ -81,6 +82,7 @@ return static function (Router $r): void {
     $r->post('/admin/jahrgaenge/pflicht', [JahrgaengeController::class, 'savePflicht']);
     $r->post('/admin/jahrgaenge/angebot', [JahrgaengeController::class, 'saveAngebot']);
     $r->post('/admin/jahrgaenge/loeschen', [JahrgaengeController::class, 'delete']);
+    $r->post('/admin/jahrgaenge/streichen', [JahrgaengeController::class, 'streichen']);
     $r->get('/admin/statistik', [StatistikController::class, 'index']);
     $r->get('/admin/statistik/csv', [StatistikController::class, 'csv']);
     $r->post('/admin/statistik/mindestgroesse', [StatistikController::class, 'saveMin']);

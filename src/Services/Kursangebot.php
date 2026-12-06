@@ -13,6 +13,7 @@ namespace App\Services;
  *   faecher: id => angebotene Halbjahre (fehlt/leer = nicht angeboten)
  *   zusatz:  id => angebotene Halbjahre (nur innerhalb der Halbjahre aus dem Kurswahlformular)
  *   sport:   katalog (Kürzel => Name), sems (4 Listen von Kürzeln für Q1–Q4)
+ *   unsicher: Fächer, bei denen noch offen ist, ob sie zustande kommen (Schüler geben einen Ersatzwunsch an)
  */
 final class Kursangebot extends JahrgangSetting
 {
@@ -45,6 +46,7 @@ final class Kursangebot extends JahrgangSetting
             'faecher' => array_column($c['faecher'], 'sems', 'id'),
             'zusatz' => array_column($c['zusatz'], 'sems', 'id'),
             'sport' => $c['sport'],
+            'unsicher' => [],
         ];
     }
 
@@ -52,7 +54,7 @@ final class Kursangebot extends JahrgangSetting
     {
         $c = self::catalog();
         $v = is_array($v) ? $v : [];
-        $out = ['faecher' => [], 'zusatz' => [], 'sport' => ['katalog' => [], 'sems' => [[], [], [], []]]];
+        $out = ['faecher' => [], 'zusatz' => [], 'sport' => ['katalog' => [], 'sems' => [[], [], [], []]], 'unsicher' => []];
         foreach ($c['faecher'] as $f) {
             $sems = !empty($f['immer']) ? $f['sems'] : self::sems($v['faecher'][$f['id']] ?? [], [1, 2, 3, 4]);
             if ($sems !== []) {
@@ -72,6 +74,10 @@ final class Kursangebot extends JahrgangSetting
                 $out['sport']['katalog'][$code] = mb_substr($name, 0, 60);
             }
         }
+        // Nur angebotene Fächer, die nicht vorgeschrieben sind
+        $immer = array_column(array_filter($c['faecher'], static fn (array $f): bool => !empty($f['immer'])), 'id');
+        $out['unsicher'] = array_values(array_filter(array_unique(array_map('strval', (array) ($v['unsicher'] ?? []))),
+            static fn (string $id): bool => isset($out['faecher'][$id]) && !in_array($id, $immer, true)));
         for ($i = 0; $i < 4; $i++) {
             $codes = array_map('strval', (array) ($v['sport']['sems'][$i] ?? []));
             $out['sport']['sems'][$i] = array_values(array_unique(array_intersect($codes, array_keys($out['sport']['katalog']))));
