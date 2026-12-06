@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.12.1 – 2026-12-06
+
+- Intern: Fachdaten (Name, Aufgabenfeld, Hinweis) nur noch in `public/assets/kursangebot.js`; Planer, Pflichtkurse und Kursangebotsseite lesen sie von dort
+- Intern: AdminController aufgeteilt in Übersicht, Schülerkonten, PDFs und Einstellungen
+- PHP-Tests (`php tests/run.php`) und GitHub Actions: PHP 8.2/8.3, Planer-Regeltests, Syntaxprüfung
+
 ## 1.12.0 – 2026-12-06
 
 - Export für die Berliner LUSD: je Abiturjahrgang ein ZIP mit den ausgefüllten Fachwahlbögen, passend zum Fachwahl-Import der LUSD (Unterricht › Abiturplanung › Fachwahlexport/Import, dort ist nur .zip zulässig). Standard nur abgegebene Wahlen, wahlweise alle gespeicherten; Bögen ohne Wahl und Hinweisdateien kommen nicht ins ZIP

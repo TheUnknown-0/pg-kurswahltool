@@ -1,0 +1,56 @@
+# Prüft jede Änderung: PHP-Syntax und PHP-Tests (8.2 und 8.3), Regeltests des Planers, Shell-Skripte.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
+    container: php:${{ matrix.php }}-cli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax aller PHP-Dateien
+        run: |
+          fehler=0
+          for f in $(find src templates config bin public tests -name '*.php'); do
+            php -l "$f" > /dev/null || fehler=1
+          done
+          exit $fehler
+      - name: PHP-Tests
+        run: php tests/run.php
+
+  planer:
+    name: Planer-Regeln
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax der Skripte im Browser
+        run: |
+          for f in public/assets/*.js; do
+            node -e "new Function(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f" || exit 1
+          done
+      - name: Regeltests
+        run: node tools/test_regeln.js
+
+  shell:
+    name: Shell-Skripte
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: for f in bin/*.sh docker-entrypoint.sh; do sh -n "$f" || exit 1; done
