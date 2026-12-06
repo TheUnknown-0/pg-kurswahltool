@@ -83,6 +83,7 @@ return static function (Router $r): void {
     $r->post('/admin/jahrgaenge/angebot', [JahrgaengeController::class, 'saveAngebot']);
     $r->post('/admin/jahrgaenge/loeschen', [JahrgaengeController::class, 'delete']);
     $r->post('/admin/jahrgaenge/streichen', [JahrgaengeController::class, 'streichen']);
+    $r->post('/admin/jahrgaenge/archiv', [JahrgaengeController::class, 'archiv']);
     $r->get('/admin/statistik', [StatistikController::class, 'index']);
     $r->get('/admin/statistik/csv', [StatistikController::class, 'csv']);
     $r->post('/admin/statistik/mindestgroesse', [StatistikController::class, 'saveMin']);

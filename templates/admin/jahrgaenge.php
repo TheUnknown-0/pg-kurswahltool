@@ -2,7 +2,9 @@
 /**
  * @var list<string> $jahrgaenge @var string $selected @var array<string, list<int>> $pflichtGrid @var bool $pflichtStored
  * @var array $angebot @var bool $angebotStored @var array $catalog @var ?array{students: int, pdfs: int, saved: int} $counts
+ * @var list<string> $archiv @var bool $archiviert
  */
+$archivHint = $archiviert ? '<p class="msg warn small"><b>Archiviert:</b> nur ansehen. Zum Ändern unten die Archivierung aufheben.</p>' : '';
 $isPreset = $selected === '';
 $followHint = static fn (bool $stored): string => $stored || $isPreset ? '' :
     '<p class="msg warn small"><b>Noch nicht festgelegt:</b> angezeigt wird die Vorlage. Der Jahrgang folgt ihr, bis du hier speicherst oder seine ersten PDFs importiert werden.</p>';
@@ -21,12 +23,12 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
       Schüler ohne Schul-PDF bekommen die Vorlage.</p>
     <nav class="tabs">
       <?php foreach ($jahrgaenge as $jg): ?>
-        <a class="tab <?= $selected === $jg ? 'on' : '' ?>" href="<?= e($ctx->url('/admin/jahrgaenge?jg=' . rawurlencode($jg))) ?>"><?= e($jg) ?></a>
+        <a class="tab <?= $selected === $jg ? 'on' : '' ?>" href="<?= e($ctx->url('/admin/jahrgaenge?jg=' . rawurlencode($jg))) ?>"><?= e($jg) ?><?= in_array($jg, $archiv, true) ? ' <small>(Archiv)</small>' : '' ?></a>
       <?php endforeach; ?>
       <a class="tab <?= $isPreset ? 'on' : '' ?>" href="<?= e($ctx->url('/admin/jahrgaenge?jg=')) ?>">Vorlage für neue Jahrgänge</a>
     </nav>
     <?php if ($counts !== null): ?>
-      <p class="small"><b><?= e($selected) ?>:</b> <?= $counts['students'] ?> Schülerkonten, <?= $counts['pdfs'] ?> PDFs, <?= $counts['saved'] ?> gespeicherte Wahlen.</p>
+      <p class="small"><b><?= e($selected) ?>:</b> <?= $counts['students'] ?> Schülerkonten, <?= $counts['pdfs'] ?> PDFs, <?= $counts['saved'] ?> gespeicherte Wahlen.<?= $archiviert ? ' <span class="tag">archiviert</span>' : '' ?></p>
     <?php endif; ?>
   </section>
 
@@ -35,7 +37,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
     <p class="muted small">Angekreuzte Kurse setzt der Planer bei jedem Schüler fest. Ein Kreuz gilt immer für den Halbjahresblock
       (Q1+Q2 bzw. Q3+Q4). Für Geschichte und Politikwissenschaft darf stattdessen der bilinguale Kurs gewählt werden; regulär und
       bilingual schließen sich aus. Deutsch und Mathematik in allen vier Halbjahren prüft der Planer unabhängig davon (VO-GO).</p>
-    <?= $followHint($pflichtStored) ?>
+    <?= $followHint($pflichtStored) ?><?= $archivHint ?>
     <form method="post" action="<?= e($ctx->url('/admin/jahrgaenge/pflicht')) ?>">
       <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($selected) ?>">
       <div class="tablewrap"><table class="pgrid">
@@ -50,7 +52,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
           </tr>
         <?php endforeach; ?>
       </table></div>
-      <p><button class="btn primary" type="submit"><?= $isPreset ? 'Vorlage speichern' : 'Pflichtkurse für ' . e($selected) . ' speichern' ?></button></p>
+      <?php if (!$archiviert): ?><p><button class="btn primary" type="submit"><?= $isPreset ? 'Vorlage speichern' : 'Pflichtkurse für ' . e($selected) . ' speichern' ?></button></p><?php endif; ?>
     </form>
   </section>
 
@@ -59,7 +61,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
     <p class="muted small">Was angeboten wird und in welchen Halbjahren. Nicht angebotene Fächer sind im Planer gesperrt, nicht angebotene
       Zusatz- und Sportkurse erscheinen dort nicht. Bei Fächern mit „unsicher“ geben Schüler einen Ersatzwunsch an. Ein Kreuz gilt für den Halbjahresblock. Zusatzkurse lassen sich nur in den Halbjahren
       anbieten, die im Kurswahlformular der Schule stehen. Sportkurse stehen nicht im Formular und können frei ergänzt werden.</p>
-    <?= $followHint($angebotStored) ?>
+    <?= $followHint($angebotStored) ?><?= $archivHint ?>
     <form method="post" action="<?= e($ctx->url('/admin/jahrgaenge/angebot')) ?>">
       <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($selected) ?>">
       <div class="grid2">
@@ -121,12 +123,12 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
           </tr>
         <?php endforeach; ?>
       </table></div>
-      <p><button class="btn primary" type="submit"><?= $isPreset ? 'Vorlage speichern' : 'Kursangebot für ' . e($selected) . ' speichern' ?></button></p>
+      <?php if (!$archiviert): ?><p><button class="btn primary" type="submit"><?= $isPreset ? 'Vorlage speichern' : 'Kursangebot für ' . e($selected) . ' speichern' ?></button></p><?php endif; ?>
     </form>
   </section>
 
   <?php if (!$isPreset): ?>
-  <?php if (!$isPreset): $offeredF = array_filter($catalog['faecher'], static fn (array $f): bool => empty($f['immer']) && ($angebot['faecher'][$f['id']] ?? []) !== []); ?>
+  <?php if (!$isPreset && !$archiviert): $offeredF = array_filter($catalog['faecher'], static fn (array $f): bool => empty($f['immer']) && ($angebot['faecher'][$f['id']] ?? []) !== []); ?>
   <section class="card" id="streichen">
     <h2>Kurs kommt nicht zustande</h2>
     <p class="muted small">Nimmt den Kurs für <?= e($selected) ?> aus dem Angebot. Wer ihn gewählt hat, sieht beim nächsten Öffnen des Planers einen Hinweis
@@ -144,6 +146,26 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
     </form>
   </section>
   <?php endif; ?>
+
+  <section class="card" id="archiv">
+    <h2>Archiv</h2>
+    <?php if ($archiviert): ?>
+      <p class="small"><b><?= e($selected) ?></b> ist archiviert: Schüler sehen ihre Wahl nur noch an und können die Bestätigung herunterladen,
+        die Schule kann exportieren und den Verlauf ansehen. Bearbeiten, Freischalten, Neu prüfen, Kurse streichen sowie Pflichtkurse
+        und Kursangebot ändern sind gesperrt.</p>
+      <form method="post" action="<?= e($ctx->url('/admin/jahrgaenge/archiv')) ?>">
+        <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($selected) ?>"><input type="hidden" name="archiv" value="0">
+        <button class="btn" type="submit">Archivierung aufheben</button>
+      </form>
+    <?php else: ?>
+      <p class="small">Nach dem Abitur den Jahrgang einfrieren: Die Wahlen bleiben zum Nachschlagen und Exportieren erhalten,
+        lassen sich aber von niemandem mehr ändern. Das lässt sich jederzeit wieder aufheben. Endgültig entfernen geht unten mit „Jahrgang löschen“.</p>
+      <form method="post" action="<?= e($ctx->url('/admin/jahrgaenge/archiv')) ?>" data-confirm="<?= e($selected) ?> archivieren? Danach kann niemand mehr Wahlen dieses Jahrgangs ändern.">
+        <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($selected) ?>"><input type="hidden" name="archiv" value="1">
+        <button class="btn" type="submit"><?= e($selected) ?> archivieren</button>
+      </form>
+    <?php endif; ?>
+  </section>
 
   <section class="card danger-zone" id="loeschen">
     <h2>Jahrgang löschen</h2>

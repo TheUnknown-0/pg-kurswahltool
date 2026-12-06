@@ -110,7 +110,7 @@ final class Deadline
     /**
      * Sperrzustand für einen Schüler.
      *
-     * @return array{deadline: ?string, mode: string, expired: bool, extendedUntil: ?string, submittedAt: ?string, locked: bool}
+     * @return array{deadline: ?string, mode: string, expired: bool, extendedUntil: ?string, submittedAt: ?string, archived: ?string, locked: bool}
      */
     public function stateFor(int $userId): array
     {
@@ -121,6 +121,8 @@ final class Deadline
             $expired = false;
         }
         $submitted = $this->db->fetchValue('SELECT submitted_at FROM selections WHERE user_id = ?', [$userId]);
+        // Archivierter Jahrgang (nach dem Abitur): nur noch ansehen
+        $archived = Jahrgangsarchiv::forUser($this->db, $userId);
 
         return [
             'deadline' => $s['deadline'],
@@ -128,7 +130,8 @@ final class Deadline
             'expired' => $expired,
             'extendedUntil' => $until !== null && strtotime((string) $until) > time() ? $until : null,
             'submittedAt' => $submitted,
-            'locked' => $submitted !== null || ($expired && $s['mode'] !== 'hint'),
+            'archived' => $archived,
+            'locked' => $submitted !== null || $archived !== null || ($expired && $s['mode'] !== 'hint'),
         ];
     }
 }

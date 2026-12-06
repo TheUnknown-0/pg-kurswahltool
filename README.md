@@ -18,6 +18,7 @@ Ausdrucken können die Schüler das Formular weiterhin, nötig ist es nicht.
 | **Admin** | kreuzt die Pflichtkurse je Abiturjahrgang an (Raster Fach × Q1–Q4, ein Kreuz gilt für den Halbjahresblock). Einstellbar sind immer der aktuelle und die zwei folgenden Jahrgänge (Wechsel im August) sowie jeder frühere oder spätere Jahrgang, für den schon PDFs vorliegen. Ein Jahrgang folgt der Vorlage, bis er gespeichert wird oder seine ersten PDFs importiert werden; danach ist er fest (voreingestellt Deutsch und Mathematik Q1–Q4); spätere Änderungen an der Vorlage wirken nicht rückwirkend. Schüler ohne Schul-PDF bekommen die Vorlage. Für Geschichte und Politikwissenschaft darf stattdessen der bilinguale Kurs gewählt werden; regulär und bilingual schließen sich aus – ein Kreuz beim einen entfernt die Kreuze beim anderen. |
 | **Admin** | stellt je Jahrgang das Kursangebot ein: angebotene Fächer und Halbjahre, Zusatzkurse (nur Halbjahre aus dem Kurswahlformular) und Sportkurse je Halbjahr (frei ergänzbar). Gleiches Vorlagen-Prinzip wie bei den Pflichtkursen; Standard steht in `public/assets/kursangebot.js`. |
 | **Admin** | markiert im Kursangebot unsichere Kurse; wer sie wählt, gibt im Planer einen Ersatzwunsch an. Kommt ein Kurs nicht zustande („Jahrgänge“ → „Kurs kommt nicht zustande“), verschwindet er aus dem Angebot, die Betroffenen sehen einen Hinweis im Planer (mit ihrem Ersatzwunsch) und abgegebene Wahlen werden wieder geöffnet. |
+| **Admin** | archiviert einen Jahrgang nach dem Abitur („Jahrgänge“ → „Archiv“): Seine Wahlen bleiben zum Ansehen, Exportieren und für den Verlauf erhalten, lassen sich aber von niemandem mehr ändern; Pflichtkurse und Kursangebot sind ebenfalls eingefroren. Die Archivierung lässt sich aufheben. |
 | **Admin** | sieht unter „Statistik“ je Jahrgang die belegten Kurse je Halbjahr, Leistungskurse, LK-Kombinationen, Prüfungsfächer, Sport- und Zusatzkurse – wahlweise nur abgegebene Wahlen, auch als CSV. Kurse unter einer einstellbaren Mindestgröße werden markiert. Die Kombinationsmatrix je Halbjahr zeigt, wie viele Schüler zwei Kurse zugleich belegen (Grundlage für die Bänder im Stundenplan). |
 | **Admin** | löscht nach dem Abitur einen ganzen Jahrgang (Konten, Wahlen, PDFs, Einstellungen). Alle Admin-Aktionen stehen im Protokoll. |
 | **Alle** | können ihr Passwort selbst ändern (Schüler mindestens 8 Zeichen, Admin- und Lesekonten 12; nicht Name oder Login, keine sehr häufigen Passwörter) und sich auf allen anderen Geräten abmelden. Nach einem Passwortwechsel sind alle anderen Sitzungen beendet; nach `SESSION_IDLE_MINUTES` ohne Aktivität wird abgemeldet. |
@@ -119,11 +120,25 @@ Der Container `backup` sichert die Datenbank täglich um `BACKUP_TIME` nach `BAC
 sofort. Die Datenbank enthält alles: Konten, PDFs und gespeicherte Wahlen. Den Ordner am besten zusätzlich auf
 ein anderes Gerät kopieren.
 
-Wiederherstellen (überschreibt den aktuellen Stand):
+### Wiederherstellen
+
+Im Ordner der Anwendung auf dem Server:
 
 ```bash
-gunzip -c backup/kurswahl-2026-12-04_0230.sql.gz | docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mariadb -u"$MYSQL_USER" "$MYSQL_DATABASE"'
+bin/restore.sh                 # zeigt die vorhandenen Sicherungen
+bin/restore.sh --neueste       # jüngste Sicherung einspielen
+bin/restore.sh backup/kurswahl-2026-12-04_0230.sql.gz
 ```
+
+Das Skript prüft die Datei, fragt nach (Eingabe „wiederherstellen“), sichert den aktuellen Stand nach
+`vor-wiederherstellung-….sql.gz`, hält App und Worker an, ersetzt alle Tabellen und startet beide wieder. Beim Start
+bringt die App eine ältere Sicherung mit ihren Migrationen auf den aktuellen Stand. Ging etwas schief, stellt
+`bin/restore.sh backup/vor-wiederherstellung-….sql.gz` den Stand davor wieder her. Diese Dateien löscht der
+Sicherungsdienst nicht automatisch; nach einer gelungenen Wiederherstellung von Hand entfernen.
+
+Läuft Compose mit eigenem Projektnamen oder mehreren Dateien, den Aufruf über `KW_COMPOSE` mitgeben, z. B.
+`KW_COMPOSE="docker compose -p schule -f compose.yaml -f override.yaml" bin/restore.sh --neueste`.
+`--ja` überspringt die Rückfrage.
 
 Sitzungen liegen in einem eigenen Volume und überstehen damit ein Update; niemand wird mitten in der Wahl abgemeldet.
 
