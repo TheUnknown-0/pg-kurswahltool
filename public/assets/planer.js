@@ -1,29 +1,31 @@
 /* =========================== Daten =========================== */
 const SUBJECTS = [
-  {id:'de', name:'Deutsch', af:1, lk1:true, lk2:true, group:'de'},
-  {id:'en', name:'Englisch', af:1, lang:true, lk2:true, group:'fs'},
-  {id:'fr', name:'Französisch', af:1, lang:true, lk2:true, group:'fs'},
-  {id:'la', name:'Latein', af:1, lang:true, lk2:true, group:'fs'},
-  {id:'sp', name:'Spanisch', af:1, lang:true, group:'fs'},
-  {id:'mu', name:'Musik', af:1, kf:true, lk2:true},
-  {id:'ku', name:'Bildende Kunst', af:1, kf:true, lk2:true},
-  {id:'ds', name:'Darstellendes Spiel', af:1, kf:true, needsWpf:'wpfDs', roles:['pk5'], note:'nur Grundkurs, nur als Referenzfach der 5. PK'},
-  {id:'ge', name:'Geschichte', af:2, lk2:true, ge:true},
-  {id:'geb', name:'Geschichte bilingual', af:2, ge:true, twin:'ge', note:'für den bilingualen Zug'},
-  {id:'pw', name:'Politikwissenschaft', af:2, lk2:true, pw:true},
-  {id:'pwb', name:'Politikwissenschaft bilingual', af:2, pw:true, twin:'pw', note:'für den bilingualen Zug'},
-  {id:'geo', name:'Geografie', af:2, lk2:true},
-  {id:'phi', name:'Philosophie', af:2},
-  {id:'psy', name:'Psychologie', af:2, roles:[], note:'kein Prüfungsfach'},
-  {id:'sw', name:'Sozialwissenschaften', af:2, lk2:true, needsWpf:'wpfSw', roles:['lk2'], gk:false, note:'nur als 2. Leistungskurs'},
-  {id:'ma', name:'Mathematik', af:3, lk1:true, lk2:true, group:'ma'},
-  {id:'ph', name:'Physik', af:3, lk1:true, lk2:true, nw:true},
-  {id:'ch', name:'Chemie', af:3, lk1:true, lk2:true, nw:true},
-  {id:'bi', name:'Biologie', af:3, lk1:true, lk2:true, nw:true},
-  {id:'inf', name:'Informatik', af:3, lk2:true, needsWpf:'wpfInf', note:'nur mit Wahlpflicht in Klasse 10'},
+  {id:'de', lk1:true, lk2:true, group:'de'},
+  {id:'en', lang:true, lk2:true, group:'fs'},
+  {id:'fr', lang:true, lk2:true, group:'fs'},
+  {id:'la', lang:true, lk2:true, group:'fs'},
+  {id:'sp', lang:true, group:'fs'},
+  {id:'mu', kf:true, lk2:true},
+  {id:'ku', kf:true, lk2:true},
+  {id:'ds', kf:true, needsWpf:'wpfDs', roles:['pk5']},
+  {id:'ge', lk2:true, ge:true},
+  {id:'geb', ge:true, twin:'ge'},
+  {id:'pw', lk2:true, pw:true},
+  {id:'pwb', pw:true, twin:'pw'},
+  {id:'geo', lk2:true},
+  {id:'phi'},
+  {id:'psy', roles:[]},
+  {id:'sw', lk2:true, needsWpf:'wpfSw', roles:['lk2'], gk:false},
+  {id:'ma', lk1:true, lk2:true, group:'ma'},
+  {id:'ph', lk1:true, lk2:true, nw:true},
+  {id:'ch', lk1:true, lk2:true, nw:true},
+  {id:'bi', lk1:true, lk2:true, nw:true},
+  {id:'inf', lk2:true, needsWpf:'wpfInf'},
   {id:'spo', name:'Sport', af:0, roles:['pf4','pk5'], gk:false, note:'Praxis wird unten gewählt; als 4. PF oder 5. PK zusätzlich zwei Kurse Sporttheorie'},
 ];
-const AF_NAMES = {1:'Aufgabenfeld I – sprachlich-literarisch-künstlerisch',2:'Aufgabenfeld II – gesellschaftswissenschaftlich',3:'Aufgabenfeld III – mathematisch-naturwissenschaftlich-technisch',0:'Keinem Aufgabenfeld zugeordnet'};
+// Name, Aufgabenfeld und Hinweis je Fach stehen in assets/kursangebot.js (eine Quelle für Planer und Server)
+SUBJECTS.forEach(s=>{ const f=KURSANGEBOT_STANDARD.faecher.find(x=>x.id===s.id); if(f){ s.name=f.name; s.af=f.af; if(f.note) s.note=f.note; } });
+const AF_NAMES = {...Object.fromEntries(Object.entries(KURSANGEBOT_STANDARD.aufgabenfelder).map(([n,a])=>[n,`${a.titel} – ${a.untertitel}`])), 0:'Keinem Aufgabenfeld zugeordnet'};
 const ROLES = [['lk1','1. LK'],['lk2','2. LK'],['pf3','3. PF'],['pf4','4. PF'],['pk5','5. PK']];
 const ROLE_LABEL = Object.fromEntries(ROLES);
 // Schuljahre Q1/Q2 und Q3/Q4 ohne Jahrgangsangabe: die nächste Qualifikationsphase (Wechsel im August)

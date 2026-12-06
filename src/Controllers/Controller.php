@@ -65,4 +65,9 @@ abstract class Controller
 
         return '';
     }
+
+    protected function loginOf(int $id): string
+    {
+        return (string) ($this->ctx->db->fetchValue('SELECT login FROM users WHERE id = ?', [$id]) ?? "#{$id}");
+    }
 }

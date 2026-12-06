@@ -175,3 +175,19 @@ php bin/worker.php                                     # Hintergrund-Import
 - `bin/worker.php`: Hintergrund-Import, `bin/migrate.php`: Migrationen (laufen beim Start).
 - `tools/`: Formularvorlage für Konten ohne PDF (`build_form_template.py`), zlib-ng als WebAssembly,
   `test_form.js` (byte-genauer Nachbau einer Schul-PDF), `test_regeln.js` (Regeltests des Planers: `node tools/test_regeln.js`).
+- Fachdaten (Name, Aufgabenfeld, Hinweis, Standard-Halbjahre) stehen nur in `public/assets/kursangebot.js`; Planer,
+  Pflichtkurse und Kursangebotsseite lesen sie von dort. Die Regeln je Fach (LK-fähig, Fremdsprache usw.) bleiben in
+  `SUBJECTS` in `planer.js`.
+- Admin-Controller: `AdminController` (Übersicht), `SchuelerkontenController`, `PdfController`,
+  `EinstellungenController`, `ExportController`, `SammelController`, `WahlController`, `JahrgaengeController`,
+  `StatistikController`, `AdminKontenController` (Admin- und Lesekonten).
+
+## Tests
+
+```bash
+php tests/run.php              # PHP-Tests ohne Datenbank (Passwortregeln, Exporte, Fachdaten, Prüfcode, PDF)
+node tools/test_regeln.js      # Regeln des Planers
+```
+
+GitHub Actions führt beides bei jedem Push aus (`.github/workflows/ci.yml`, PHP 8.2 und 8.3), dazu die
+Syntaxprüfung aller PHP-, JavaScript- und Shell-Dateien.

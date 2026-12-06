@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * PHP-Tests ohne Datenbank und ohne Composer: reine Dienste, Datenquellen und ihre Übereinstimmung mit dem Planer.
+ * Aufruf: php tests/run.php   (Rückgabewert 1, wenn ein Test fehlschlägt)
+ */
+
+use App\Services\Download;
+use App\Services\Freigabe;
+use App\Services\Jahrgaenge;
+use App\Services\Kursangebot;
+use App\Services\LoginName;
+use App\Services\Passwortregeln;
+use App\Services\Pflicht;
+use App\Services\SimplePdf;
+use App\Services\Verlauf;
+
+error_reporting(E_ALL);
+set_error_handler(static function (int $no, string $msg, string $file, int $line): bool {
+    throw new ErrorException($msg, 0, $no, $file, $line);
+});
+spl_autoload_register(static function (string $class): void {
+    if (str_starts_with($class, 'App\\')) {
+        $file = dirname(__DIR__) . '/src/' . str_replace('\\', '/', substr($class, 4)) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
+date_default_timezone_set('Europe/Berlin');
+
+$tests = [];
+$test = static function (string $name, callable $fn) use (&$tests): void {
+    $tests[$name] = $fn;
+};
+$eq = static function (mixed $expected, mixed $actual, string $what = ''): void {
+    if ($expected !== $actual) {
+        throw new RuntimeException(($what !== '' ? $what . ': ' : '') . 'erwartet ' . var_export($expected, true) . ', erhalten ' . var_export($actual, true));
+    }
+};
+$true = static function (bool $cond, string $what): void {
+    if (!$cond) {
+        throw new RuntimeException($what);
+    }
+};
+
+// ---------------------------------------------------------------- Login-Namen
+$test('LoginName: Vorname(n).Nachname, Umlaute, Groß/klein', static function () use ($eq): void {
+    $eq('anna.beispiel', LoginName::fromName('Anna Beispiel'));
+    $eq('anna-maria.beispiel', LoginName::fromName('Anna Maria Beispiel'));
+    $eq('joerg.muellerss', LoginName::fromName('Jörg Müllerß'));
+    $eq('', LoginName::fromName('   '));
+    $eq('test.konto', LoginName::normalize('  Test.Konto '));
+});
+
+// ---------------------------------------------------------------- Downloads
+$test('Download: CSV-Zellen gegen Formeln geschützt, Dateiname sauber', static function () use ($eq, $true): void {
+    $eq("'=1+1", Download::csvCell('=1+1'));
+    $eq("'-2", Download::csvCell('-2'));
+    $eq("'@SUM(A1)", Download::csvCell('@SUM(A1)'));
+    $eq('Mathe', Download::csvCell('Mathe'));
+    $eq('', Download::csvCell(['kein', 'skalar']));
+    $h = Download::attachment("Wahl \"Q1\"/ä.csv");
+    $true(!str_contains(substr($h, 0, strpos($h, ';', 12)), '"Q1'), 'Anführungszeichen entfernt');
+    $true(str_contains($h, "filename*=UTF-8''"), 'UTF-8-Dateiname vorhanden');
+    $csv = Download::csv([['a', 'b;c'], ['=x', 1]]);
+    $eq("\xEF\xBB\xBF", substr($csv, 0, 3), 'BOM');
+    $true(str_contains($csv, "a;\"b;c\"") && str_contains($csv, "'=x;1"), 'Semikolon, Quoting, Formelschutz');
+});
+
+// ---------------------------------------------------------------- Passwortregeln
+$test('Passwortregeln: Länge je Rolle, Vielfalt, Name, häufige Passwörter', static function () use ($eq, $true): void {
+    $eq(8, Passwortregeln::minLength('student'));
+    $eq(12, Passwortregeln::minLength('admin'));
+    $eq(12, Passwortregeln::minLength('leser'));
+    $true(Passwortregeln::check('kurz1', 'anna.beispiel', 'student') !== null, 'zu kurz');
+    $true(Passwortregeln::check('aaaaaaaaaa', 'anna.beispiel', 'student') !== null, 'zu wenig verschiedene Zeichen');
+    $true(Passwortregeln::check('beispiel2024', 'anna.beispiel', 'student') !== null, 'enthält den Login');
+    $true(Passwortregeln::check('Passwort!2024', 'anna.beispiel', 'student') !== null, 'häufiges Passwort');
+    $true(Passwortregeln::check('12345678xy', 'anna.beispiel', 'student') !== null, 'Zahlenfolge');
+    $eq(null, Passwortregeln::check('Blau Tisch Regen', 'anna.beispiel', 'student'));
+    $true(Passwortregeln::check('Blau Tisch R', 'chef', 'admin') === null, '12 Zeichen reichen für Admins');
+    $true(Passwortregeln::check('Blau Tisch', 'chef', 'admin') !== null, '10 Zeichen reichen nicht für Admins');
+});
+
+// ---------------------------------------------------------------- Jahrgänge
+$test('Jahrgaenge: Wechsel im August', static function () use ($eq): void {
+    $eq(['Abitur 2026/27', 'Abitur 2027/28', 'Abitur 2028/29'], Jahrgaenge::upcoming(new DateTimeImmutable('2026-08-01')));
+    $eq(['Abitur 2025/26', 'Abitur 2026/27', 'Abitur 2027/28'], Jahrgaenge::upcoming(new DateTimeImmutable('2026-07-31')));
+    $eq('Abitur 2099/00', Jahrgaenge::upcoming(new DateTimeImmutable('2099-09-01'))[0]);
+});
+
+// ---------------------------------------------------------------- Pflichtkurse
+$test('Pflicht: Kreuze gelten für ganze Halbjahresblöcke', static function () use ($eq): void {
+    $eq([1, 2], Pflicht::blocks([2]));
+    $eq([1, 2, 3, 4], Pflicht::blocks(['1', '4']));
+    $eq([], Pflicht::blocks([3], [1, 2]), 'Block außerhalb der erlaubten Halbjahre');
+    $eq([], Pflicht::blocks([]));
+    $g = Pflicht::grid([['id' => 'de', 'sems' => [1, 2, 3, 4]]]);
+    $eq([1, 2, 3, 4], $g['de']);
+    $eq([], $g['ma']);
+});
+
+// ---------------------------------------------------------------- Eine Quelle für Fachdaten
+$test('Fachdaten: Katalog in kursangebot.js vollständig und stimmig', static function () use ($eq, $true): void {
+    $c = Kursangebot::catalog();
+    $eq(['1', '2', '3'], array_map('strval', array_keys($c['aufgabenfelder'])), 'Aufgabenfelder');
+    $ids = array_column($c['faecher'], 'id');
+    $eq(count($ids), count(array_unique($ids)), 'Fach-IDs eindeutig');
+    foreach ($c['faecher'] as $f) {
+        $true(in_array($f['af'] ?? null, [1, 2, 3], true), "Aufgabenfeld für {$f['id']}");
+        $true(($f['name'] ?? '') !== '', "Name für {$f['id']}");
+        $true($f['sems'] !== [] && array_diff($f['sems'], [1, 2, 3, 4]) === [], "Halbjahre für {$f['id']}");
+    }
+    $eq([], array_values(array_diff(Pflicht::IDS, $ids)), 'Pflichtfächer im Katalog');
+    $subjects = Pflicht::subjects();
+    $eq('Deutsch', $subjects['de'][0]);
+    $true($subjects['ge'][2] && $subjects['pw'][2] && !$subjects['ma'][2], 'bilinguale Varianten von Geschichte und Politikwissenschaft');
+    foreach (['de', 'ma'] as $immer) {
+        $f = array_values(array_filter($c['faecher'], static fn (array $f): bool => $f['id'] === $immer))[0];
+        $true(($f['immer'] ?? false) === true, "{$immer} ist immer angeboten");
+    }
+});
+
+$test('Fachdaten: Planer (SUBJECTS) und Katalog haben dieselben Fächer', static function () use ($eq): void {
+    $js = (string) file_get_contents(dirname(__DIR__) . '/public/assets/planer.js');
+    $start = strpos($js, 'const SUBJECTS = [');
+    $block = substr($js, $start, strpos($js, "\n];", $start) - $start);
+    preg_match_all("/\\{id:'(\\w+)'/", $block, $m);
+    $planer = array_values(array_diff($m[1], ['spo']));
+    $katalog = array_column(Kursangebot::catalog()['faecher'], 'id');
+    sort($planer);
+    sort($katalog);
+    $eq($katalog, $planer);
+});
+
+// ---------------------------------------------------------------- Abgabe, Nachfrist, PDF
+$test('Verlauf: Prüfcode stabil und im Format XXXXX-XXXXX', static function () use ($eq, $true): void {
+    $a = Verlauf::code('anna.beispiel', 3, '{"x":1}', '2026-12-01 10:00:00');
+    $true(preg_match('/^[0-9A-F]{5}-[0-9A-F]{5}$/', $a) === 1, "Format ({$a})");
+    $eq($a, Verlauf::code('anna.beispiel', 3, '{"x":1}', '2026-12-01 10:00:00'), 'gleicher Stand, gleicher Code');
+    $true($a !== Verlauf::code('anna.beispiel', 4, '{"x":1}', '2026-12-01 10:00:00'), 'andere Version, anderer Code');
+});
+
+$test('Freigabe: Ende der Nachfrist', static function () use ($eq, $true): void {
+    $eq(strtotime('+3 days 23:59'), Freigabe::bis(''));
+    $eq(strtotime('2026-12-24T12:00'), Freigabe::bis('2026-12-24T12:00'));
+    $true(Freigabe::bis('kein Datum') === false, 'ungültig');
+});
+
+$test('SimplePdf: gültige PDF mit Umlauten und Seitenumbruch', static function () use ($true): void {
+    $pdf = new SimplePdf('Test');
+    $pdf->heading('Bestätigung der Kurswahl');
+    for ($i = 0; $i < 120; $i++) {
+        $pdf->field('Zeile ' . $i, 'Größe, Übung, Straße');
+    }
+    $out = $pdf->output();
+    $true(str_starts_with($out, '%PDF-'), 'PDF-Kopf');
+    $true(str_contains(rtrim($out), '%%EOF'), 'PDF-Ende');
+    $true(preg_match_all('#/Type\s*/Page\b#', $out) >= 2, 'mehrere Seiten');
+});
+
+// ---------------------------------------------------------------- Ausführen
+$fail = 0;
+foreach ($tests as $name => $fn) {
+    try {
+        $fn();
+        echo "OK    {$name}\n";
+    } catch (Throwable $e) {
+        $fail++;
+        echo "FEHLER {$name}\n       {$e->getMessage()} ({$e->getFile()}:{$e->getLine()})\n";
+    }
+}
+echo "\n" . (count($tests) - $fail) . ' von ' . count($tests) . " Tests bestanden.\n";
+exit($fail > 0 ? 1 : 0);

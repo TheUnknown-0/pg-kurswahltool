@@ -42,7 +42,7 @@ $box = static fn (string $name, int $q, bool $on, string $pair, string $label): 
       <?= $csrf->field() ?><input type="hidden" name="jg" value="<?= e($selected) ?>">
       <div class="tablewrap"><table class="pgrid">
         <tr><th>Fach</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
-        <?php foreach (\App\Services\Pflicht::SUBJECTS as $id => [$name, , $bili]):
+        <?php foreach (\App\Services\Pflicht::subjects() as $id => [$name, , $bili]):
           $offered = $angebot['faecher'][$id] ?? []; ?>
           <tr class="<?= $offered === [] ? 'muted' : '' ?>">
             <td><?= e($name) ?><?= $bili ? ' <small class="muted">(oder bilingual)</small>' : '' ?><?= $offered === [] ? ' <small>– nicht angeboten</small>' : '' ?></td>

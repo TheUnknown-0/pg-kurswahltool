@@ -8,27 +8,35 @@ namespace App\Services;
  * Pflichtkurse der Schule je Abiturjahrgang: Fach und Halbjahre, die jeder Schüler belegen muss.
  * Vorlage und Kopie je Jahrgang siehe JahrgangSetting.
  *
- * Fächer und erlaubte Halbjahre entsprechen SUBJECTS in public/assets/planer.js. Bilinguale Kurse
+ * Fächer siehe IDS, Namen aus public/assets/kursangebot.js (wie SUBJECTS im Planer). Bilinguale Kurse
  * stehen hier nicht: Sie erfüllen im Planer automatisch die Pflicht des regulären Fachs. Fremdsprachen
  * und Fächer mit Wahlpflicht-Voraussetzung fehlen bewusst – sie hängen vom Schüler ab.
  */
 final class Pflicht extends JahrgangSetting
 {
-    /** id => [Name, erlaubte Halbjahre, bilinguale Variante vorhanden] */
-    public const SUBJECTS = [
-        'de' => ['Deutsch', [1, 2, 3, 4], false],
-        'mu' => ['Musik', [1, 2, 3, 4], false],
-        'ku' => ['Bildende Kunst', [1, 2, 3, 4], false],
-        'ge' => ['Geschichte', [1, 2, 3, 4], true],
-        'pw' => ['Politikwissenschaft', [1, 2, 3, 4], true],
-        'geo' => ['Geografie', [1, 2, 3, 4], false],
-        'phi' => ['Philosophie', [1, 2, 3, 4], false],
-        'psy' => ['Psychologie', [1, 2, 3, 4], false],
-        'ma' => ['Mathematik', [1, 2, 3, 4], false],
-        'ph' => ['Physik', [1, 2, 3, 4], false],
-        'ch' => ['Chemie', [1, 2, 3, 4], false],
-        'bi' => ['Biologie', [1, 2, 3, 4], false],
-    ];
+    /** Fächer, die die Schule als Pflichtkurs festlegen kann; Namen stehen in public/assets/kursangebot.js */
+    public const IDS = ['de', 'mu', 'ku', 'ge', 'pw', 'geo', 'phi', 'psy', 'ma', 'ph', 'ch', 'bi'];
+
+    /** @var array<string, array{string, list<int>, bool}>|null */
+    private static ?array $subjects = null;
+
+    /**
+     * id => [Name, erlaubte Halbjahre, bilinguale Variante vorhanden] (bilingual: Katalog hat dieselbe id mit "b")
+     *
+     * @return array<string, array{string, list<int>, bool}>
+     */
+    public static function subjects(): array
+    {
+        if (self::$subjects === null) {
+            $names = array_column(Kursangebot::catalog()['faecher'], 'name', 'id');
+            self::$subjects = [];
+            foreach (self::IDS as $id) {
+                self::$subjects[$id] = [(string) ($names[$id] ?? $id), [1, 2, 3, 4], isset($names[$id . 'b'])];
+            }
+        }
+
+        return self::$subjects;
+    }
 
     private const DEFAULT = [['id' => 'de', 'sems' => [1, 2, 3, 4]], ['id' => 'ma', 'sems' => [1, 2, 3, 4]]];
 
@@ -56,7 +64,7 @@ final class Pflicht extends JahrgangSetting
         }
         $out = [];
         foreach ($list as $p) {
-            if (is_array($p) && isset(self::SUBJECTS[$p['id'] ?? '']) && is_array($p['sems'] ?? null)) {
+            if (is_array($p) && isset(self::subjects()[$p['id'] ?? '']) && is_array($p['sems'] ?? null)) {
                 $sems = array_values(array_intersect([1, 2, 3, 4], array_map('intval', $p['sems'])));
                 if ($sems !== []) {
                     $out[] = ['id' => (string) $p['id'], 'sems' => $sems];
@@ -83,7 +91,7 @@ final class Pflicht extends JahrgangSetting
     public function save(?string $jahrgang, array $marks): void
     {
         $list = [];
-        foreach (self::SUBJECTS as $id => [, $allowed]) {
+        foreach (self::subjects() as $id => [, $allowed]) {
             $sems = self::blocks(is_array($marks[$id] ?? null) ? $marks[$id] : [], $allowed);
             if ($sems !== []) {
                 $list[] = ['id' => $id, 'sems' => $sems];
@@ -109,7 +117,7 @@ final class Pflicht extends JahrgangSetting
     /** @return array<string, list<int>> id => Halbjahre, für das Raster */
     public static function grid(array $list): array
     {
-        $out = array_fill_keys(array_keys(self::SUBJECTS), []);
+        $out = array_fill_keys(array_keys(self::subjects()), []);
         foreach ($list as $p) {
             $out[$p['id']] = $p['sems'];
         }

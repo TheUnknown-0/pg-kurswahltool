@@ -14,23 +14,6 @@ use App\Services\Pflicht;
  */
 final class KursangebotController extends Controller
 {
-    /** Aufgabenfelder wie SUBJECTS/AF_NAMES in public/assets/planer.js: Nummer => [Titel, Untertitel, Fächer] */
-    public const AUFGABENFELDER = [
-        1 => ['Aufgabenfeld I', 'sprachlich-literarisch-künstlerisch', ['de', 'en', 'fr', 'la', 'sp', 'mu', 'ku', 'ds']],
-        2 => ['Aufgabenfeld II', 'gesellschaftswissenschaftlich', ['ge', 'geb', 'pw', 'pwb', 'geo', 'phi', 'psy', 'sw']],
-        3 => ['Aufgabenfeld III', 'mathematisch-naturwissenschaftlich-technisch', ['ma', 'ph', 'ch', 'bi', 'inf']],
-    ];
-
-    /** Kurze Hinweise wie in planer.js (note) */
-    public const HINWEISE = [
-        'ds' => 'nur Grundkurs, nur als Referenzfach der 5. PK',
-        'geb' => 'für den bilingualen Zug',
-        'pwb' => 'für den bilingualen Zug',
-        'psy' => 'kein Prüfungsfach',
-        'sw' => 'nur als 2. Leistungskurs, mit Wahlpflicht in Klasse 10',
-        'inf' => 'nur mit Wahlpflicht in Klasse 10',
-    ];
-
     public function index(): string
     {
         $this->publicGate();
@@ -41,10 +24,15 @@ final class KursangebotController extends Controller
         $catalog = Kursangebot::catalog();
         $angebot = (new Kursangebot($this->ctx->db))->peek($jahrgang);
         $namen = array_column($catalog['faecher'], 'name', 'id');
+        $hinweise = array_column($catalog['faecher'], 'note', 'id');
 
         $felder = [];
         $nichtAngeboten = [];
-        foreach (self::AUFGABENFELDER as $nr => [$titel, $untertitel, $ids]) {
+        // Aufgabenfelder, Fächer und Hinweise aus public/assets/kursangebot.js (wie im Planer)
+        foreach ($catalog['aufgabenfelder'] as $nr => $af) {
+            $titel = (string) $af['titel'];
+            $untertitel = (string) $af['untertitel'];
+            $ids = array_column(array_filter($catalog['faecher'], static fn (array $f): bool => (int) ($f['af'] ?? 0) === (int) $nr), 'id');
             $rows = [];
             foreach ($ids as $id) {
                 $sems = $angebot['faecher'][$id] ?? [];
@@ -54,13 +42,13 @@ final class KursangebotController extends Controller
                     }
                     continue;
                 }
-                $rows[] = ['name' => $namen[$id] ?? $id, 'sems' => $sems, 'hinweis' => self::HINWEISE[$id] ?? ''];
+                $rows[] = ['name' => $namen[$id] ?? $id, 'sems' => $sems, 'hinweis' => (string) ($hinweise[$id] ?? '')];
             }
-            $felder[$nr] = ['titel' => $titel, 'untertitel' => $untertitel, 'rows' => $rows];
+            $felder[(int) $nr] = ['titel' => $titel, 'untertitel' => $untertitel, 'rows' => $rows];
         }
 
         $pflicht = array_map(
-            static fn (array $p): array => ['name' => Pflicht::SUBJECTS[$p['id']][0] ?? $p['id'], 'sems' => $p['sems']],
+            static fn (array $p): array => ['name' => Pflicht::subjects()[$p['id']][0] ?? $p['id'], 'sems' => $p['sems']],
             (new Pflicht($this->ctx->db))->peek($jahrgang),
         );
 
