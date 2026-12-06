@@ -116,6 +116,19 @@ document.querySelectorAll('.pbox').forEach(cb => {
     }
   };
   form.addEventListener('input', e => { if (e.target.name === 'q') { clearTimeout(timer); timer = setTimeout(load, 250); } });
-  form.addEventListener('change', e => { if (e.target.name === 'filter') { clearTimeout(timer); load(); } });
+  form.addEventListener('change', e => { if (['filter', 'klasse', 'jg'].includes(e.target.name)) { clearTimeout(timer); load(); } });
   form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); last = null; load(); });
 })();
+
+// Schülerliste: alle auf der Seite anhaken; Bestätigung nur beim Löschen zeigen (an document, gilt auch nach der Live-Suche)
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('[data-alle]')) document.querySelectorAll('#schueler-liste input[name="ids[]"]').forEach(c => { c.checked = t.checked; });
+  if (t.matches('#sammel select[name="aktion"]')) {
+    const l = t.form.querySelector('[data-nur-loeschen]');
+    if (l) l.hidden = t.value !== 'loeschen';
+  }
+});
+// Drucken und Text markieren (Liste „noch nicht abgegeben“)
+document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
+document.querySelectorAll('[data-select-all]').forEach(t => t.addEventListener('focus', () => t.select()));

@@ -35,6 +35,7 @@ final class AdminLog
         'vorfuehrung' => 'Vorführkonto',
         'wahl_geaendert' => 'Wahl geändert',
         'neu_geprueft' => 'Wahlen neu geprüft',
+        'mindestgroesse' => 'Mindestgröße der Kurse geändert',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

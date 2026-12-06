@@ -33,6 +33,21 @@ abstract class Controller
         }
     }
 
+    /**
+     * Schülerkonto oder 404.
+     *
+     * @return array<string, mixed>
+     */
+    protected function studentOr404(int $id): array
+    {
+        $u = $this->ctx->db->fetchOne("SELECT id, login, role, display_name FROM users WHERE id = ? AND role = 'student'", [$id]);
+        if ($u === null) {
+            throw new HttpException(404, 'Konto nicht gefunden.');
+        }
+
+        return $u;
+    }
+
     protected function redirect(string $path): string
     {
         $url = $this->ctx->url($path);

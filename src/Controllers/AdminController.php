@@ -7,12 +7,13 @@ namespace App\Controllers;
 use App\Core\HttpException;
 use App\Services\AdminLog;
 use App\Services\Deadline;
+use App\Services\Download;
+use App\Services\Freigabe;
 use App\Services\OeffentlicherBereich;
 use App\Services\LoginName;
 use App\Services\PlanerPage;
-use App\Services\SchoolPdfPatcher;
-use App\Services\SevenZip;
 use App\Services\PdfImporter;
+use App\Services\Schuelerfilter;
 use App\Services\UpdateCheck;
 use App\Services\UserImport;
 
@@ -31,29 +32,9 @@ final class AdminController extends Controller
         $db = $this->ctx->db;
         $q = trim((string) ($_GET['q'] ?? ''));
         $filter = (string) ($_GET['filter'] ?? '');
-
-        $where = "u.role = 'student'";
-        $params = [];
-        if ($q !== '') {
-            $where .= ' AND (u.login LIKE ? OR u.display_name LIKE ? OR p.name LIKE ?)';
-            $like = '%' . $q . '%';
-            $params = [$like, $like, $like];
-        }
-        if ($filter === 'ohne-pdf') {
-            $where .= ' AND p.id IS NULL';
-        } elseif ($filter === 'ohne-wahl') {
-            $where .= ' AND s.user_id IS NULL';
-        } elseif ($filter === 'abgegeben') {
-            $where .= ' AND s.submitted_at IS NOT NULL';
-        } elseif ($filter === 'nicht-abgegeben') {
-            $where .= ' AND s.submitted_at IS NULL';
-        } elseif ($filter === 'fehler') {
-            $where .= " AND JSON_VALUE(s.summary, '$.errors') > 0";
-        }
+        [$where, $params] = Schuelerfilter::where($_GET);
         // Seitenweise: Jede Zeile trägt mehrere Formulare, bei mehreren hundert Konten wird die Seite sonst sehr groß
-        $from = 'FROM users u
-             LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
-             LEFT JOIN selections s ON s.user_id = u.id';
+        $from = Schuelerfilter::FROM;
         $total = (int) $db->fetchValue("SELECT COUNT(*) {$from} WHERE {$where}", $params);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($pages, max(1, (int) ($_GET['seite'] ?? 1)));
@@ -86,8 +67,14 @@ final class AdminController extends Controller
             'flashes' => $this->ctx->session->pullFlashes(),
             'q' => $q,
             'filter' => $filter,
+            'klasse' => (string) ($_GET['klasse'] ?? ''),
+            'jg' => (string) ($_GET['jg'] ?? ''),
+            'filterParams' => Schuelerfilter::params($_GET),
+            'klassen' => Schuelerfilter::klassen($db),
+            'jahrgaengeListe' => Schuelerfilter::jahrgaenge($db),
+            'fortschritt' => Schuelerfilter::fortschritt($db),
             // Nach Fristende bietet die Liste eine Nachfrist je Schüler an
-            'nachfrist' => $this->fristGesperrt(),
+            'nachfrist' => Freigabe::fristGesperrt($this->ctx->db),
         ]);
     }
 
@@ -279,7 +266,7 @@ final class AdminController extends Controller
             throw new HttpException(404);
         }
         header('Content-Type: application/pdf');
-        header('Content-Disposition: ' . self::attachment((string) $row['filename']));
+        header('Content-Disposition: ' . Download::attachment((string) $row['filename']));
 
         return (string) $row['pdf'];
     }
@@ -345,7 +332,7 @@ final class AdminController extends Controller
     {
         $this->ctx->auth->requireAdmin();
 
-        $student = $this->student((int) $p['id']);
+        $student = $this->studentOr404((int) $p['id']);
         AdminLog::add($this->ctx, 'wahl_angesehen', $student['login']);
 
         return PlanerPage::render($this->ctx, $student, ['adminView' => true]);
@@ -365,229 +352,26 @@ final class AdminController extends Controller
         return (string) $row['pdf'];
     }
 
-    /** Ausgefülltes Formular eines Schülers: seine Original-PDF mit den Kreuzen seiner gespeicherten Wahl. */
-    public function studentForm(array $p): string
-    {
-        $this->ctx->auth->requireAdmin();
-        $row = $this->formRows('u.id = ?', [(int) $p['id']])[0] ?? null;
-        if ($row === null || $row['pdf'] === null) {
-            throw new HttpException(404, 'Für dieses Konto liegt keine Kurswahl-PDF vor.');
-        }
-        try {
-            [$bytes] = $this->filledPdf($row);
-        } catch (\Throwable $e) {
-            error_log(sprintf('[Kurswahl] Formular %s: %s', $row['login'], $e->getMessage()));
-            throw new HttpException(422, "Das Formular von {$row['login']} konnte nicht erstellt werden: {$e->getMessage()}");
-        }
-        AdminLog::add($this->ctx, 'formular', $row['login']);
-        header('Content-Type: application/pdf');
-        header('Cache-Control: private, no-store');
-        header('Content-Disposition: ' . self::attachment((string) $row['filename']));
-
-        return $bytes;
-    }
-
-    /** Wahl eines einzelnen Schülers als CSV (gleiche Spalten wie der Gesamt-Export). */
-    public function studentCsv(array $p): string
-    {
-        $this->ctx->auth->requireAdmin();
-        $student = $this->student((int) $p['id']);
-        $csv = $this->choicesCsv('u.id = ?', [(int) $student['id']]);
-        AdminLog::add($this->ctx, 'export', 'Wahl (CSV): ' . $student['login']);
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: ' . self::attachment('Kurswahl_' . $student['login'] . '_' . date('Y-m-d_Hi') . '.csv'));
-
-        return $csv;
-    }
-
     public function unlock(array $p): string
     {
         $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
         $id = (int) $p['id'];
-        $this->student($id);
-        $this->ctx->db->run('UPDATE selections SET submitted_at = NULL WHERE user_id = ?', [$id]);
-        $msg = 'Wahl wieder freigeschaltet. Der Schüler kann sie ändern und erneut abgeben.';
-        $details = $this->loginOf($id);
-        if ($this->fristGesperrt()) {
-            // Ohne Nachfrist wäre der Schüler nach Fristende sofort wieder gesperrt
-            $raw = trim((string) ($_POST['bis'] ?? ''));
-            $ts = $raw !== '' ? strtotime($raw) : strtotime('+3 days 23:59');
+        $this->studentOr404($id);
+        $ts = null;
+        if (Freigabe::fristGesperrt($this->ctx->db)) {
+            $ts = Freigabe::bis((string) ($_POST['bis'] ?? ''));
             if ($ts === false) {
                 $this->ctx->session->flash('error', 'Das Datum der Nachfrist ist ungültig.');
 
                 return $this->redirect('/admin');
             }
-            $until = $ts > time() ? date('Y-m-d H:i:s', $ts) : null;
-            (new Deadline($this->ctx->db))->extend($id, $until);
-            $msg = $until !== null
-                ? 'Freigeschaltet mit Nachfrist bis ' . date('d.m.Y H:i', $ts) . ' Uhr.'
-                : 'Nachfrist beendet.';
-            $details .= $until !== null ? ', Nachfrist bis ' . date('d.m.Y H:i', $ts) : ', Nachfrist beendet';
         }
-        AdminLog::add($this->ctx, 'freigeschaltet', $details);
-        (new \App\Services\Verlauf($this->ctx->db))->freigabe($id, (string) $this->ctx->auth->user()['login'], $msg);
+        $msg = Freigabe::apply($this->ctx->db, $id, (string) $this->ctx->auth->user()['login'], $ts);
+        AdminLog::add($this->ctx, 'freigeschaltet', $this->loginOf($id) . ': ' . $msg);
         $this->ctx->session->flash('ok', $msg);
 
         return $this->redirect('/admin');
-    }
-
-    /** Ist die Frist abgelaufen und sperrt sie Änderungen? Dann braucht ein freigeschalteter Schüler eine Nachfrist. */
-    private function fristGesperrt(): bool
-    {
-        $d = new Deadline($this->ctx->db);
-
-        return $d->expired() && $d->settings()['mode'] !== 'hint';
-    }
-
-    /**
-     * Alle Formulare als 7z-Archiv (gepackt mit 7-Zip): jede Original-PDF mit den Kreuzen der gespeicherten Wahl, unter dem
-     * Original-Dateinamen. Ohne gespeicherte Wahl bleibt die PDF unausgefüllt (siehe Hinweise.txt).
-     */
-    public function exportForms(): string
-    {
-        $this->ctx->auth->requireAdmin();
-        $nur = (string) ($_GET['nur'] ?? '');
-        $where = 'p.id IS NOT NULL' . ($nur === 'abgegeben' ? ' AND s.submitted_at IS NOT NULL' : '');
-        // Die PDFs einzeln nachladen statt alle auf einmal mit der Liste: halbiert den Speicherbedarf des Exports
-        $rows = $this->formRows($where, [], false);
-        // Jede ausgefüllte PDF sofort in ein temporäres Verzeichnis schreiben: bei vielen hundert Formularen
-        // hielte der Export sonst alle gleichzeitig im Speicher (memory_limit)
-        $dir = sys_get_temp_dir() . '/kw-export-' . bin2hex(random_bytes(8));
-        $tmp = $dir . '.7z';
-        if (!mkdir($dir, 0700)) {
-            throw new \RuntimeException('Temporäres Verzeichnis für den Export lässt sich nicht anlegen.');
-        }
-        // Die Session nicht über den ganzen Export sperren (sonst hängen andere Tabs des Admins)
-        $this->ctx->session->close();
-        $used = [];
-        $notes = [];
-        try {
-            foreach ($rows as $r) {
-                $r['pdf'] = $this->ctx->db->fetchValue('SELECT pdf FROM school_pdfs WHERE id = ?', [$r['pdf_id']]);
-                try {
-                    [$bytes, $note] = $this->filledPdf($r);
-                } catch (\Throwable $e) {
-                    $notes[] = "{$r['login']}: nicht exportiert – {$e->getMessage()}";
-                    continue;
-                }
-                if ($note !== null) {
-                    $notes[] = "{$r['login']}: {$note}";
-                }
-                // Nur der Dateiname zählt; Pfadteile und Steuerzeichen gehören nicht ins Archiv
-                $name = preg_replace('/[\x00-\x1F\/\\\\]+/', '_', basename(str_replace('\\', '/', (string) $r['filename']))) ?: 'formular.pdf';
-                $base = preg_replace('/\.pdf$/i', '', $name);
-                for ($i = 2; isset($used[strtolower($name)]) || strtolower($name) === 'hinweise.txt'; $i++) {
-                    $name = "{$base}-{$i}.pdf";
-                }
-                $used[strtolower($name)] = true;
-                file_put_contents($dir . '/' . $name, $bytes);
-                unset($bytes, $r);
-            }
-            if ($used === [] && $notes === []) {
-                $notes[] = 'Keine Formulare vorhanden.';
-            }
-            if ($notes !== []) {
-                file_put_contents($dir . '/Hinweise.txt', "Hinweise zum Export vom " . date('d.m.Y H:i') . "\r\n\r\n" . implode("\r\n", $notes) . "\r\n");
-            }
-            SevenZip::createFromDir($tmp, $dir);
-            AdminLog::add($this->ctx, 'export', 'Formulare (7z' . ($nur === 'abgegeben' ? ', nur abgegebene' : '') . '): ' . count($used) . ' PDFs');
-            header('Content-Type: application/x-7z-compressed');
-            header('Content-Length: ' . filesize($tmp));
-            header('Content-Disposition: attachment; filename="Kurswahlformulare_' . date('Y-m-d_Hi') . '.7z"');
-            readfile($tmp);
-        } finally {
-            foreach (glob($dir . '/*') ?: [] as $f) {
-                @unlink($f);
-            }
-            @rmdir($dir);
-            @unlink($tmp);
-        }
-
-        return '';
-    }
-
-    /** Alle Wahlen als CSV (Excel-tauglich: UTF-8 mit BOM, Semikolon). */
-    public function exportCsv(): string
-    {
-        $this->ctx->auth->requireAdmin();
-        $count = 0;
-        $csv = $this->choicesCsv('1 = 1', [], $count);
-        AdminLog::add($this->ctx, 'export', 'Wahlen (CSV): ' . $count . ' Konten');
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="Kurswahlen_' . date('Y-m-d_Hi') . '.csv"');
-
-        return $csv;
-    }
-
-    /** CSV der Wahlen für die Schülerkonten, auf die $where passt. */
-    private function choicesCsv(string $where, array $params, int &$count = 0): string
-    {
-        $rows = $this->ctx->db->fetchAll(
-            "SELECT u.login, u.display_name, p.name, p.klasse, p.schueler_id, s.updated_at, s.submitted_at, s.summary
-             FROM users u
-             LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
-             LEFT JOIN selections s ON s.user_id = u.id
-             WHERE u.role = 'student' AND {$where} ORDER BY p.klasse, u.login",
-            $params,
-        );
-        $count = count($rows);
-        $out = fopen('php://temp', 'w+');
-        fwrite($out, "\xEF\xBB\xBF");
-        $cols = ['Login', 'Name', 'Klasse', 'Schüler-ID', 'Status', 'Abgegeben am', 'Gespeichert am', 'Offene Fehler', 'Hinweise',
-            '1. LK', '2. LK', '3. PF', '4. PF', '5. PK', 'Form 5. PK', 'Kurse', 'Jahreswochenstunden', 'Q1', 'Q2', 'Q3', 'Q4'];
-        fputcsv($out, $cols, ';', '"', '');
-        $d = static fn (?string $v): string => $v ? date('d.m.Y H:i', (int) strtotime($v)) : '';
-        $list = static fn (mixed $v): string => is_array($v) ? implode(', ', array_map('strval', $v)) : '';
-        foreach ($rows as $r) {
-            $sum = $r['summary'] ? json_decode((string) $r['summary'], true) : null;
-            $sum = is_array($sum) ? $sum : [];
-            $roles = is_array($sum['roles'] ?? null) ? $sum['roles'] : [];
-            $q = is_array($sum['sems'] ?? null) ? $sum['sems'] : [];
-            fputcsv($out, array_map(self::csvCell(...), [
-                $r['login'], $r['name'] ?? $r['display_name'], $r['klasse'] ?? '', $r['schueler_id'] ?? '',
-                $r['submitted_at'] ? 'abgegeben' : ($r['updated_at'] ? 'gespeichert' : 'keine Wahl'),
-                $d($r['submitted_at']), $d($r['updated_at']),
-                $sum['errors'] ?? '', $sum['warnings'] ?? '',
-                $roles['lk1'] ?? '', $roles['lk2'] ?? '', $roles['pf3'] ?? '', $roles['pf4'] ?? '', $roles['pk5'] ?? '',
-                $sum['pkForm'] ?? '', $sum['total'] ?? '', $sum['hours'] ?? '',
-                $list($q[0] ?? null), $list($q[1] ?? null), $list($q[2] ?? null), $list($q[3] ?? null),
-            ]), ';', '"', '');
-        }
-        rewind($out);
-
-        return (string) stream_get_contents($out);
-    }
-
-    /**
-     * Zelle für den CSV-Export. Teile der Kurzfassung kommen aus dem Browser des Schülers: Beginnt ein Wert
-     * mit =, +, -, @, Tab oder Wagenrücklauf, würde Excel ihn als Formel ausführen. Ein Apostroph davor macht ihn zu Text.
-     */
-    private static function csvCell(mixed $v): string
-    {
-        $s = is_scalar($v) ? (string) $v : '';
-
-        return preg_match('/^[=+\-@\t\r]/', $s) === 1 ? "'" . $s : $s;
-    }
-
-    /** Content-Disposition mit ASCII-Ersatz und UTF-8-Dateiname (RFC 6266) */
-    private static function attachment(string $filename): string
-    {
-        $filename = str_replace(['"', "\r", "\n", '\\', '/'], '', $filename);
-        $ascii = (string) preg_replace('/[^\x20-\x7E]/', '_', $filename);
-
-        return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($filename);
-    }
-
-    /** @return array<string, mixed> */
-    private function student(int $id): array
-    {
-        $u = $this->ctx->db->fetchOne("SELECT id, login, display_name FROM users WHERE id = ? AND role = 'student'", [$id]);
-        if ($u === null) {
-            throw new HttpException(404, 'Konto nicht gefunden.');
-        }
-
-        return $u;
     }
 
     /** Einstellungen: Abgabefrist */
@@ -643,42 +427,6 @@ final class AdminController extends Controller
     private function loginOf(int $id): string
     {
         return (string) ($this->ctx->db->fetchValue('SELECT login FROM users WHERE id = ?', [$id]) ?? "#{$id}");
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function formRows(string $where, array $params, bool $withPdf = true): array
-    {
-        $pdf = $withPdf ? 'p.pdf' : 'NULL AS pdf';
-
-        return $this->ctx->db->fetchAll(
-            "SELECT u.id, u.login, p.id AS pdf_id, {$pdf}, p.filename, s.summary, s.state
-             FROM users u
-             LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
-             LEFT JOIN selections s ON s.user_id = u.id
-             WHERE u.role = 'student' AND {$where} ORDER BY u.login",
-            $params,
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $r
-     * @return array{string, ?string} PDF-Bytes und ggf. Hinweis
-     */
-    private function filledPdf(array $r): array
-    {
-        $sum = $r['summary'] ? json_decode((string) $r['summary'], true) : null;
-        if (!is_array($sum) || !is_array($sum['checks'] ?? null)) {
-            return [(string) $r['pdf'], $r['state'] ? 'Wahl noch ohne Kurzfassung (Schüler muss den Planer einmal öffnen) – PDF unausgefüllt.' : 'keine Wahl gespeichert – PDF unausgefüllt.'];
-        }
-        $pk = ($sum['pkField'] ?? '') === 'BLL_0' ? 'BLL_0' : 'Praesentation_0';
-        $checks = array_values(array_map('strval', array_filter($sum['checks'], 'is_scalar')));
-        $keys = is_array($sum['fieldKeys'] ?? null) ? array_values(array_map('strval', array_filter($sum['fieldKeys'], 'is_scalar'))) : null;
-        // Schlüssel gehören nur dann eindeutig zu den Feldnamen, wenn beide Listen gleich lang sind
-        if ($keys !== null && count($keys) !== count($checks)) {
-            $keys = null;
-        }
-
-        return [SchoolPdfPatcher::patch((string) $r['pdf'], $checks, $pk, $keys), null];
     }
 
     /** @return array<string, mixed> */

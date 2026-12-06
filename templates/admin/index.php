@@ -2,8 +2,25 @@
 /**
  * @var array $stats @var list<array> $students @var list<array> $unassigned @var list<array> $studentOptions
  * @var list<array> $log @var list<array> $flashes @var string $q @var string $filter
- * @var int $total @var int $page @var int $pages
+ * @var int $total @var int $page @var int $pages @var string $klasse @var string $jg @var array $filterParams
+ * @var list<string> $klassen @var list<string> $jahrgaengeListe @var list<array> $fortschritt
  */
+$klassenOptions = static function (string $sel) use ($klassen): string {
+    $h = '<option value="">alle Klassen</option>';
+    foreach ($klassen as $k) {
+        $h .= '<option value="' . e($k) . '"' . ($sel === $k ? ' selected' : '') . '>' . e($k) . '</option>';
+    }
+
+    return $h . '<option value="-"' . ($sel === '-' ? ' selected' : '') . '>ohne Klasse</option>';
+};
+$jgOptions = static function (string $sel) use ($jahrgaengeListe): string {
+    $h = '<option value="">alle Jahrgänge</option>';
+    foreach ($jahrgaengeListe as $j) {
+        $h .= '<option value="' . e($j) . '"' . ($sel === $j ? ' selected' : '') . '>' . e($j) . '</option>';
+    }
+
+    return $h . '<option value="-"' . ($sel === '-' ? ' selected' : '') . '>ohne Jahrgang</option>';
+};
 $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) : '–';
 ?>
 <main class="wrap">
@@ -26,6 +43,27 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
         : 'Import-Worker meldet sich nicht' . ($stats['worker_seen'] ? ' (zuletzt ' . e($fmt($stats['worker_seen'])) . ')' : '') . ' – hochgeladene Dateien werden erst eingelesen, wenn er läuft.' ?>
     </p>
   </section>
+
+  <?php if ($fortschritt): $maxN = max(array_column($fortschritt, 'n')); ?>
+  <section class="card" id="fortschritt">
+    <h2>Fortschritt je Klasse</h2>
+    <div class="tablewrap"><table class="cards fortschritt">
+      <tr><th>Klasse</th><th class="num">Schüler</th><th class="num">gespeichert</th><th class="num">abgegeben</th><th class="num">mit Fehlern</th><th style="width:30%">Anteil abgegeben</th><th></th></tr>
+      <?php foreach ($fortschritt as $f): $k = $f['klasse'] === '' ? '-' : $f['klasse']; $pct = $f['n'] ? (int) round(100 * $f['submitted'] / $f['n']) : 0; ?>
+      <tr>
+        <td data-label="Klasse"><a href="<?= e($ctx->url('/admin?klasse=' . rawurlencode($k))) ?>#schueler"><?= e($f['klasse'] === '' ? 'ohne Klasse' : $f['klasse']) ?></a></td>
+        <td data-label="Schüler" class="num"><?= $f['n'] ?></td>
+        <td data-label="gespeichert" class="num"><?= $f['saved'] ?></td>
+        <td data-label="abgegeben" class="num"><?= $f['submitted'] ?></td>
+        <td data-label="mit Fehlern" class="num"><?php if ($f['errors']): ?><a href="<?= e($ctx->url('/admin?filter=fehler&klasse=' . rawurlencode($k))) ?>#schueler"><?= $f['errors'] ?></a><?php else: ?><span class="muted">0</span><?php endif; ?></td>
+        <td data-label="Anteil"><span class="bar" title="<?= $pct ?> %"><i style="width:<?= $pct ?>%"></i></span> <span class="muted small"><?= $pct ?> %</span></td>
+        <td><?php if ($f['submitted'] < $f['n']): ?><a class="btn sm" href="<?= e($ctx->url('/admin/offen?klasse=' . rawurlencode($k))) ?>">noch offen (<?= $f['n'] - $f['submitted'] ?>)</a><?php endif; ?></td>
+      </tr>
+      <?php endforeach; ?>
+    </table></div>
+    <p class="small"><a href="<?= e($ctx->url('/admin/offen')) ?>">Liste aller, die noch nicht abgegeben haben</a> (zum Drucken oder Kopieren)</p>
+  </section>
+  <?php endif; ?>
 
   <div class="grid2">
     <section class="card">
@@ -61,11 +99,13 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
       zum Original und unter dem Original-Dateinamen. Ohne gespeicherte Wahl bleibt die PDF unausgefüllt (siehe <code>Hinweise.txt</code> im Archiv).
       Die Formulare kommen als 7z-Archiv; zum Öffnen unter Windows z.&nbsp;B. 7-Zip verwenden.
       Einzelne Schüler exportierst du unten in der Schülerliste (Spalte „Export“).</p>
-    <p>
-      <a class="btn primary" href="<?= e($ctx->url('/admin/export/formulare')) ?>">Alle Formulare (7z)</a>
-      <a class="btn" href="<?= e($ctx->url('/admin/export/formulare?nur=abgegeben')) ?>">Nur abgegebene (7z)</a>
-      <a class="btn" href="<?= e($ctx->url('/admin/export/wahlen')) ?>">Alle Wahlen (CSV)</a>
-    </p>
+    <form method="get" action="<?= e($ctx->url('/admin/export/formulare')) ?>" class="filters">
+      <select name="jg" aria-label="Jahrgang"><?= $jgOptions('') ?></select>
+      <select name="klasse" aria-label="Klasse"><?= $klassenOptions('') ?></select>
+      <select name="filter" aria-label="Status"><option value="">alle Wahlen</option><option value="abgegeben">nur abgegebene</option></select>
+      <button class="btn primary" type="submit">Formulare (7z)</button>
+      <button class="btn" type="submit" formaction="<?= e($ctx->url('/admin/export/wahlen')) ?>">Wahlen (CSV)</button>
+    </form>
   </section>
 
   <section class="card">
@@ -124,14 +164,17 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
         <option value="fehler" <?= $filter === 'fehler' ? 'selected' : '' ?>>Wahl mit Fehlern</option>
       </select>
       <button class="btn sm" type="submit">Filtern</button>
+      <select name="jg" aria-label="Jahrgang"><?= $jgOptions($jg) ?></select>
+      <select name="klasse" aria-label="Klasse"><?= $klassenOptions($klasse) ?></select>
       <span class="muted small" id="live-status" aria-live="polite"></span>
       <a class="btn sm" href="<?= e($ctx->url('/admin/pruefen')) ?>" title="Nach Änderungen an Pflichtkursen, Kursangebot oder Regeln">Alle Wahlen neu prüfen</a>
     </form>
     <div id="schueler-liste">
     <div class="tablewrap"><table class="cards">
-      <tr><th>Login</th><th>Name (PDF)</th><th>Klasse</th><th>Schul-PDF</th><th>Wahl</th><th>Export</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr>
+      <tr><th><input type="checkbox" data-alle aria-label="alle auf dieser Seite anhaken"></th><th>Login</th><th>Name (PDF)</th><th>Klasse</th><th>Schul-PDF</th><th>Wahl</th><th>Export</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr>
       <?php foreach ($students as $s): ?>
       <tr>
+        <td data-label="Auswahl"><input type="checkbox" name="ids[]" value="<?= (int) $s['id'] ?>" form="sammel" aria-label="<?= e($s['login']) ?> auswählen"></td>
         <td data-label="Login"><code><?= e($s['login']) ?></code></td>
         <td data-label="Name (PDF)"><?= e($s['pdf_name'] ?? $s['display_name']) ?></td>
         <td data-label="Klasse"><?= e($s['klasse'] ?? '') ?></td>
@@ -183,8 +226,26 @@ $fmt = static fn (?string $d): string => $d ? date('d.m.Y H:i', strtotime($d)) :
         </td>
       </tr>
       <?php endforeach; ?>
-      <?php if (!$students): ?><tr><td colspan="8" class="muted">Keine Konten gefunden.</td></tr><?php endif; ?>
+      <?php if (!$students): ?><tr><td colspan="9" class="muted">Keine Konten gefunden.</td></tr><?php endif; ?>
     </table></div>
+    <?php if ($students): ?>
+    <form method="post" action="<?= e($ctx->url('/admin/sammel')) ?>" id="sammel" class="filters sammel">
+      <?= $csrf->field() ?>
+      <?php foreach ($filterParams as $k => $v): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e($v) ?>"><?php endforeach; ?>
+      <b class="small">Sammelaktion</b>
+      <select name="umfang" aria-label="für wen">
+        <option value="auswahl">für angehakte Schüler</option>
+        <option value="alle">für alle <?= $total ?> Treffer der Liste</option>
+      </select>
+      <select name="aktion" aria-label="Aktion" required>
+        <option value="">Aktion wählen …</option>
+        <?php foreach (\App\Controllers\SammelController::AKTIONEN as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?>
+      </select>
+      <?php if ($nachfrist): ?><label class="small">Nachfrist bis <input type="datetime-local" name="bis" value="<?= e(date('Y-m-d\TH:i', strtotime('+3 days 23:59'))) ?>"></label><?php endif; ?>
+      <label class="check small" data-nur-loeschen hidden><input type="checkbox" name="bestaetigt" value="1"> Ja, wirklich löschen</label>
+      <button class="btn sm primary" type="submit">Ausführen</button>
+    </form>
+    <?php endif; ?>
     <?php if ($pages > 1):
       $link = static fn (int $n): string => $ctx->url('/admin?' . http_build_query(array_filter(['q' => $q, 'filter' => $filter, 'seite' => $n > 1 ? $n : null]))) . '#schueler'; ?>
     <nav class="pager" aria-label="Seiten der Schülerliste">

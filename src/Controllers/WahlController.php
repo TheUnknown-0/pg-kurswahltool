@@ -21,7 +21,7 @@ final class WahlController extends Controller
     public function edit(array $p): string
     {
         $this->ctx->auth->requireAdmin();
-        $student = $this->student((int) $p['id']);
+        $student = $this->studentOr404((int) $p['id']);
 
         return PlanerPage::render($this->ctx, $student, ['adminView' => true, 'adminEdit' => true]);
     }
@@ -30,7 +30,7 @@ final class WahlController extends Controller
     {
         $admin = $this->ctx->auth->requireAdmin();
         $this->verifyCsrf();
-        $student = $this->student((int) $p['id']);
+        $student = $this->studentOr404((int) $p['id']);
         $res = Wahlspeicher::save($this->ctx->db, (int) $student['id'], Wahlspeicher::readBody());
         if ($res['success'] === true && (new Verlauf($this->ctx->db))->admin((int) $student['id'], (string) $admin['login'])) {
             AdminLog::add($this->ctx, 'wahl_geaendert', $student['login']);
@@ -42,7 +42,7 @@ final class WahlController extends Controller
     public function history(array $p): string
     {
         $this->ctx->auth->requireAdmin();
-        $student = $this->student((int) $p['id']);
+        $student = $this->studentOr404((int) $p['id']);
         $sel = $this->ctx->db->fetchOne('SELECT version, updated_at, submitted_at FROM selections WHERE user_id = ?', [(int) $student['id']]);
 
         return $this->ctx->view->render('admin/verlauf', [
@@ -57,7 +57,7 @@ final class WahlController extends Controller
     public function receipt(array $p): string
     {
         $this->ctx->auth->requireAdmin();
-        $student = $this->student((int) $p['id']);
+        $student = $this->studentOr404((int) $p['id']);
         $entry = (new Verlauf($this->ctx->db))->entry((int) $student['id'], (int) ($_GET['eintrag'] ?? 0));
         if ($entry === null || $entry['event'] !== 'abgabe') {
             throw new HttpException(404, 'Diese Abgabe gibt es nicht.');
@@ -102,7 +102,7 @@ final class WahlController extends Controller
     public function recheckFrame(array $p): string
     {
         $this->ctx->auth->requireAdmin();
-        $student = $this->student((int) $p['id']);
+        $student = $this->studentOr404((int) $p['id']);
         $html = PlanerPage::render($this->ctx, $student, ['adminView' => true, 'recheck' => true]);
         // Nur diese Seite darf in einem Rahmen der eigenen Anwendung erscheinen
         header('X-Frame-Options: SAMEORIGIN');
@@ -144,14 +144,4 @@ final class WahlController extends Controller
         return ['success' => true];
     }
 
-    /** @return array<string, mixed> */
-    private function student(int $id): array
-    {
-        $u = $this->ctx->db->fetchOne("SELECT id, login, role, display_name FROM users WHERE id = ? AND role = 'student'", [$id]);
-        if ($u === null) {
-            throw new HttpException(404, 'Konto nicht gefunden.');
-        }
-
-        return $u;
-    }
 }
