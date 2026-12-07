@@ -7,6 +7,7 @@ declare(strict_types=1);
  * Aufruf: php tests/run.php   (Rückgabewert 1, wenn ein Test fehlschlägt)
  */
 
+use App\Services\Datenschutz;
 use App\Services\Download;
 use App\Services\Freigabe;
 use App\Services\Jahrgaenge;
@@ -160,6 +161,14 @@ $test('SimplePdf: gültige PDF mit Umlauten und Seitenumbruch', static function 
     $true(str_starts_with($out, '%PDF-'), 'PDF-Kopf');
     $true(str_contains(rtrim($out), '%%EOF'), 'PDF-Ende');
     $true(preg_match_all('#/Type\s*/Page\b#', $out) >= 2, 'mehrere Seiten');
+});
+
+$test('Datenschutz: Text der Schule wird sicher als HTML ausgegeben', static function () use ($eq): void {
+    $eq("<h2>Verantwortlich</h2>\n<p>Schule &lt;b&gt;<br>Straße 1</p>\n<ul><li>Login</li><li>Name</li></ul>\n",
+        Datenschutz::html("## Verantwortlich\r\n\r\nSchule <b>\nStraße 1\n\n- Login\n- Name"));
+    $eq("<p>Siehe <a href=\"https://example.org/x\" rel=\"noopener\">https://example.org/x</a>.</p>\n", Datenschutz::html('Siehe https://example.org/x.'));
+    $eq("<h2>Rechte</h2>\n<p>Auskunft</p>\n", Datenschutz::html("## Rechte\nAuskunft"));
+    $eq("<p>javascript:alert(1) &quot;x&quot;</p>\n", Datenschutz::html('javascript:alert(1) "x"'));
 });
 
 // ---------------------------------------------------------------- Ausführen

@@ -162,14 +162,28 @@
 
   <section class="card" id="datenschutz">
     <h2>Datenschutz und Impressum</h2>
-    <p class="muted small">Die <a href="<?= e($ctx->url('/datenschutz')) ?>">Datenschutzseite</a> beschreibt, was der Planer speichert und wann es gelöscht wird.
-      Ergänze hier die verantwortliche Stelle mit Kontakt (Schule, Schulleitung, Datenschutzbeauftragte) und den Link zum Impressum der Schulwebseite.
-      Den Text am besten von der Schulleitung oder der oder dem Datenschutzbeauftragten prüfen lassen.</p>
-    <form method="post" action="<?= e($ctx->url('/admin/settings/datenschutz')) ?>" class="narrow">
+    <p class="muted small">Die <a href="<?= e($ctx->url('/datenschutz')) ?>">Datenschutzseite</a> zeigt genau den Text, den die Schule hier einträgt.
+      Solange er leer ist, steht dort nur, dass die Hinweise noch fehlen. Den Text am besten von der Schulleitung oder der oder dem
+      Datenschutzbeauftragten schreiben oder prüfen lassen.</p>
+    <details class="ds-hilfe">
+      <summary>Ausfüllhilfe: was der Planer speichert und wann er löscht</summary>
+      <ul class="small">
+        <li>Schülerkonto: Login (vorname.nachname), Name, Passwort nur als Hash, Zeitpunkt der letzten Anmeldung.</li>
+        <li>Kurswahl-PDF vom Schulserver mit Name, Klasse, Jahrgang und Schüler-ID.</li>
+        <li>Die Kurswahl selbst: Planung, letzter Speicherstand, Abgabe mit Prüfcode und Verlauf der Abgaben.</li>
+        <li>Sicherheit: fehlgeschlagene Anmeldeversuche mit IP-Adresse (ein Tag), Protokoll der Admin-Aktionen mit IP-Adresse.</li>
+        <li>Ein technisch nötiges Sitzungs-Cookie (kurswahl_session), endet nach höchstens acht Stunden ohne Nutzung. Keine Analyse- oder Werbedienste, keine Inhalte von fremden Servern.</li>
+        <li>Nur im Browser der Schüler: Planung zum Ausprobieren ohne Anmeldung, selbst hochgeladene PDF, noch nicht gespeicherte Änderungen.</li>
+        <li>Löschen: Konten, PDFs und Wahlen löscht die Schule nach dem Abitur je Jahrgang. Protokolle nach <?= (int) $retention['log_days'] ?> Tagen,
+          Import-Dateien nach <?= (int) $retention['import_days'] ?> Tagen, von den täglichen Sicherungen bleiben die letzten <?= (int) $retention['backup_keep'] ?>.</li>
+      </ul>
+    </details>
+    <form method="post" action="<?= e($ctx->url('/admin/settings/datenschutz')) ?>">
       <?= $csrf->field() ?>
-      <label for="ds-verantwortlich">Verantwortliche Stelle und Kontakt</label>
-      <textarea id="ds-verantwortlich" name="verantwortlich" rows="6" maxlength="3000"
-        placeholder="Name der Schule&#10;Anschrift&#10;Telefon, E-Mail&#10;&#10;Datenschutzbeauftragte/r: Name, E-Mail"><?= e($datenschutz['verantwortlich']) ?></textarea>
+      <label for="ds-text">Text der Datenschutzseite</label>
+      <textarea id="ds-text" name="text" rows="18" maxlength="<?= \App\Services\Datenschutz::MAX_TEXT ?>"
+        placeholder="## Verantwortliche Stelle&#10;Name der Schule, Anschrift, Telefon, E-Mail&#10;&#10;## Welche Daten gespeichert werden&#10;- …"><?= e($datenschutz['text']) ?></textarea>
+      <p class="muted small">Leerzeile: neuer Absatz. Zeile mit „## “ am Anfang: Überschrift. Zeilen mit „- “: Aufzählung. Web-Adressen werden zu Links.</p>
       <label for="ds-impressum">Link zum Impressum</label>
       <input type="text" id="ds-impressum" name="impressum" value="<?= e($datenschutz['impressum']) ?>" placeholder="https://…" inputmode="url">
       <p><button class="btn primary" type="submit">Speichern</button></p>

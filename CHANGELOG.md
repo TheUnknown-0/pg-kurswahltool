@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.13.0 – 2026-12-07
+
+- Datenschutzseite: zeigt nur noch den Text, den die Schule unter Einstellungen selbst einträgt (Absätze, Überschriften mit „## “, Aufzählungen mit „- “, Links), dazu den Impressum-Link. Ohne Text steht dort nur ein Hinweis
+- Bisher eingetragene Kontaktangaben werden zum Anfang des neuen Textes
+- Ausfüllhilfe in den Einstellungen: was der Planer speichert und wann er löscht
+
 ## 1.12.4 – 2026-12-07
 
 - Vorführkonto: Schüler-ID beim Anlegen angeben (Vorgabe 1234567), sie steht im Planer und im Kurswahlformular. Bestehende Vorführkonten bekommen die Beispielnummer
