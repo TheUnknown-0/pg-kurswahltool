@@ -166,7 +166,7 @@ function applyProfile(){
   if(PROBE && typeof BOOT.jahrgang==='string') st.jahrgang=BOOT.jahrgang;
   const p=profile();
   // Vorführkonto: Vorgaben aus dem Admin-Bereich, solange noch nichts eingetragen ist
-  if(!p && SERVER && BOOT.demo){ ['name','klasse','jahrgang'].forEach(k=>{ if(!st[k]) st[k]=BOOT.demo[k]||''; }); return; }
+  if(!p && SERVER && BOOT.demo){ ['name','klasse','jahrgang','schuelerId'].forEach(k=>{ if(!st[k]) st[k]=BOOT.demo[k]||''; }); return; }
   if(!p) return;
   st.name=p.name||''; st.klasse=p.klasse||''; st.jahrgang=p.jahrgang||''; st.schuelerId=p.schuelerId||'';
 }

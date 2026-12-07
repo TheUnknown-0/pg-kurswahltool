@@ -16,7 +16,7 @@ use App\Services\LoginName;
  */
 final class VorfuehrungController extends Controller
 {
-    /** @return list<array{id: int, login: string, profile: array{name: string, klasse: string, jahrgang: string, frist: string, modus: string}, saved_at: ?string, submitted_at: ?string, has_password: bool}> */
+    /** @return list<array{id: int, login: string, profile: array{name: string, klasse: string, jahrgang: string, schuelerId?: string, frist: string, modus: string}, saved_at: ?string, submitted_at: ?string, has_password: bool}> */
     public static function konten(\App\Core\Database $db): array
     {
         $rows = $db->fetchAll(
@@ -41,6 +41,7 @@ final class VorfuehrungController extends Controller
         $name = trim((string) ($_POST['name'] ?? ''));
         $klasse = trim((string) ($_POST['klasse'] ?? ''));
         $jahrgang = trim((string) ($_POST['jahrgang'] ?? ''));
+        $schuelerId = trim((string) ($_POST['schueler_id'] ?? ''));
         $login = LoginName::normalize((string) ($_POST['login'] ?? ''));
         $pw = (string) ($_POST['password'] ?? '');
         [$frist, $modus, $fristFehler] = self::fristAusPost();
@@ -53,6 +54,7 @@ final class VorfuehrungController extends Controller
         $error = match (true) {
             $name === '' => 'Gib einen Namen für das Vorführkonto an.',
             $fristFehler !== null => $fristFehler,
+            !preg_match('/^\d{0,10}$/', $schuelerId) => 'Die Schüler-ID besteht aus höchstens 10 Ziffern.',
             !in_array($jahrgang, Jahrgaenge::all($this->ctx->db), true) => 'Wähle einen Abiturjahrgang aus.',
             !preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)?$/', $login) => "Ungültiger Login „{$login}“ (nur a–z, 0–9, Bindestrich, ein Punkt).",
             $pw !== '' && strlen($pw) < 5 => 'Das Passwort muss mindestens 5 Zeichen haben (oder leer bleiben).',
@@ -64,7 +66,7 @@ final class VorfuehrungController extends Controller
 
             return $this->redirect('/admin/einstellungen#vorfuehrung');
         }
-        $profile = ['name' => mb_substr($name, 0, 120), 'klasse' => mb_substr($klasse, 0, 20), 'jahrgang' => $jahrgang, 'frist' => $frist, 'modus' => $modus];
+        $profile = ['name' => mb_substr($name, 0, 120), 'klasse' => mb_substr($klasse, 0, 20), 'jahrgang' => $jahrgang, 'schuelerId' => $schuelerId, 'frist' => $frist, 'modus' => $modus];
         $this->ctx->db->run(
             "INSERT INTO users (login, password_hash, role, display_name, demo_profile) VALUES (?, ?, 'demo', ?, ?)",
             [$login, $pw === '' ? null : password_hash($pw, PASSWORD_DEFAULT), $profile['name'], json_encode($profile, JSON_UNESCAPED_UNICODE)],

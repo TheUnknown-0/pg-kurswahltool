@@ -90,12 +90,13 @@
       „Vorführen“ öffnet den Planer direkt als dieses Konto; zurück in den Admin-Bereich geht es über Abmelden und erneutes Anmelden.</p>
     <?php if ($vorfuehrkonten): ?>
     <div class="tablewrap"><table class="cards">
-      <tr><th>Login</th><th>Name</th><th>Klasse</th><th>Jahrgang</th><th>Eigene Frist</th><th>Wahl</th><th>Aktionen</th></tr>
+      <tr><th>Login</th><th>Name</th><th>Klasse</th><th>Schüler-ID</th><th>Jahrgang</th><th>Eigene Frist</th><th>Wahl</th><th>Aktionen</th></tr>
       <?php foreach ($vorfuehrkonten as $d): ?>
       <tr>
         <td data-label="Login"><code><?= e($d['login']) ?></code><?= $d['has_password'] ? '' : ' <span class="muted small">(ohne Passwort)</span>' ?></td>
         <td data-label="Name"><?= e($d['profile']['name']) ?></td>
         <td data-label="Klasse"><?= e($d['profile']['klasse']) ?></td>
+        <td data-label="Schüler-ID"><?= e($d['profile']['schuelerId'] ?? '1234567') ?></td>
         <td data-label="Jahrgang"><?= e($d['profile']['jahrgang']) ?></td>
         <td data-label="Eigene Frist">
           <?php if ($d['profile']['frist'] === ''): ?><span class="muted">keine</span>
@@ -137,6 +138,8 @@
         <input type="text" id="vf-name" name="name" placeholder="z. B. Max Mustermann" maxlength="120" required autocomplete="off"></div>
       <div><label for="vf-klasse">Klasse</label>
         <input type="text" id="vf-klasse" name="klasse" value="10a" maxlength="20" autocomplete="off"></div>
+      <div><label for="vf-sid">Schüler-ID</label>
+        <input type="text" id="vf-sid" name="schueler_id" value="1234567" maxlength="10" inputmode="numeric" pattern="\d{0,10}" autocomplete="off"></div>
       <div><label for="vf-jahrgang">Abiturjahrgang</label>
         <select id="vf-jahrgang" name="jahrgang">
           <?php $vorwahl = \App\Services\Jahrgaenge::upcoming()[2] ?? ''; foreach ($jahrgaenge as $jg): ?>
