@@ -15,7 +15,6 @@ final class DatenschutzController extends Controller
             'title' => 'Datenschutz',
             'active' => 'datenschutz',
             'ds' => (new Datenschutz($this->ctx->db))->settings(),
-            'retention' => $this->ctx->config['retention'],
         ], 'public');
     }
 }

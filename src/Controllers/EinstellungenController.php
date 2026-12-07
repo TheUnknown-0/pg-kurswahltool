@@ -27,6 +27,7 @@ final class EinstellungenController extends Controller
             'deadlineModes' => Deadline::MODES,
             'oeffentlich' => (new OeffentlicherBereich($this->ctx->db))->isOpen(),
             'datenschutz' => (new \App\Services\Datenschutz($this->ctx->db))->settings(),
+            'retention' => $this->ctx->config['retention'],
             'vorfuehrkonten' => VorfuehrungController::konten($this->ctx->db),
             'adminKonten' => AdminKontenController::konten($this->ctx->db),
             'idleMinutes' => (int) $this->ctx->config['app']['idle_minutes'],
@@ -84,9 +85,9 @@ final class EinstellungenController extends Controller
 
             return $this->redirect('/admin/einstellungen#datenschutz');
         }
-        (new \App\Services\Datenschutz($this->ctx->db))->save((string) ($_POST['verantwortlich'] ?? ''), $impressum);
-        AdminLog::add($this->ctx, 'datenschutz', 'Angaben zur Datenschutzseite');
-        $this->ctx->session->flash('ok', 'Angaben für die Datenschutzseite gespeichert.');
+        (new \App\Services\Datenschutz($this->ctx->db))->save((string) ($_POST['text'] ?? ''), $impressum);
+        AdminLog::add($this->ctx, 'datenschutz', 'Text der Datenschutzseite');
+        $this->ctx->session->flash('ok', 'Datenschutzseite gespeichert.');
 
         return $this->redirect('/admin/einstellungen#datenschutz');
     }

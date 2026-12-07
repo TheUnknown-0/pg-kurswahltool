@@ -144,8 +144,8 @@ Sitzungen liegen in einem eigenen Volume und überstehen damit ein Update; niema
 
 ## Datenschutz
 
-`/datenschutz` erklärt, was gespeichert und wann es gelöscht wird; die verantwortliche Stelle und den Impressum-Link
-trägt der Admin unter Einstellungen ein. Der Worker löscht täglich alte Protokolle und Import-Dateien (siehe
+`/datenschutz` zeigt den Text, den die Schule unter Einstellungen selbst einträgt (dazu der Impressum-Link); eine
+Ausfüllhilfe dort listet, was der Planer speichert und wann er löscht. Der Worker löscht täglich alte Protokolle und Import-Dateien (siehe
 `LOG_RETENTION_DAYS`, `IMPORT_RETENTION_DAYS`), „Jahrgang löschen“ entfernt Konten, Wahlen, PDFs und deren
 Protokolleinträge.
 
