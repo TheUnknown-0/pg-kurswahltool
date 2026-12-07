@@ -60,7 +60,8 @@ final class PlanerPage
             // Ein Vorführkonto legt keinen Jahrgang fest (peek), es zeigt nur dessen aktuelle Einstellungen
             'pflicht' => $pdf === null && is_array($demo) ? (new Pflicht($ctx->db))->peek((string) $jg) : (new Pflicht($ctx->db))->forJahrgang($jg),
             'angebot' => $pdf === null && is_array($demo) ? (new Kursangebot($ctx->db))->peek((string) $jg) : (new Kursangebot($ctx->db))->forJahrgang($jg),
-            'demo' => is_array($demo) ? $demo : null,
+            // Ältere Vorführkonten haben noch keine Schüler-ID: Beispielnummer, damit das Formular vollständig ist
+            'demo' => is_array($demo) ? $demo + ['schuelerId' => '1234567'] : null,
             'adminView' => $adminView,
             'adminEdit' => $adminEdit,
             'recheck' => $adminView && ($opt['recheck'] ?? false),
