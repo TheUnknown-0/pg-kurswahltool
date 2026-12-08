@@ -32,10 +32,12 @@ button,input,select{font:inherit;color:inherit}
 .bar .name{font-weight:750;color:var(--head);margin-right:auto;display:flex;align-items:center;gap:10px;min-width:0}
 .bar .name img{height:26px;width:auto}
 .bar .name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg{display:inline-flex;background:var(--paper-3);border-radius:8px;padding:3px}
-.seg button{border:0;background:transparent;padding:5px 11px;border-radius:6px;font-size:.88rem;font-weight:650;color:var(--gktxt);cursor:pointer}
+/* Alle Knöpfe der Leisten gleich hoch (34px), Umschalter eingeschlossen */
+.seg{display:inline-flex;box-sizing:border-box;height:34px;background:var(--paper-3);border-radius:8px;padding:3px}
+.seg button{border:0;background:transparent;padding:0 11px;border-radius:6px;font-size:.88rem;font-weight:650;color:var(--gktxt);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
-.tb{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 11px;font-size:.88rem;font-weight:650;color:var(--navy);cursor:pointer}
+.tb,.btn-p{box-sizing:border-box;min-height:34px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+.tb{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 11px;font-size:.88rem;font-weight:650;color:var(--navy);cursor:pointer}
 .tb:hover{border-color:var(--strong)}
 .tb[aria-pressed="true"]{background:var(--zone);border-color:var(--blue3)}
 .navbtns{display:inline-flex;align-items:center;gap:6px}
@@ -44,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 .bar .back{border:0;padding:5px 2px;text-decoration:none;color:var(--ink-2);font-weight:600;white-space:nowrap}
 .bar .back:hover{color:var(--navy);text-decoration:underline}
 @media (max-width:1560px){ .bar .name span{display:none} }
-.bar .print{padding:6px 14px;font-size:.88rem}
+.bar .print{padding:0 14px}
 
 /* Angaben */
 .setup{background:var(--paper);border-bottom:1px solid var(--line);padding-block:16px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-height:60vh;overflow:auto;position:relative;z-index:4;box-shadow:0 10px 24px #19365314}
@@ -81,7 +83,7 @@ details.grp summary small{font-weight:500;color:var(--ink-2);margin-left:6px}
 .setup details summary{cursor:pointer;font-size:.88rem;font-weight:650;color:var(--navy)}
 .setup details .fields{margin-top:10px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn-p{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn-p{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:0 16px;font-size:.88rem;font-weight:700;cursor:pointer}
 .msg{font-size:.86rem;color:var(--green);font-weight:650}
 @media (max-width:560px){ .trow{grid-template-columns:1fr 2.4em} .trow input:nth-child(2){grid-column:1} .trow-h{display:none} .fields.contact{grid-template-columns:1fr} }
 
@@ -249,8 +251,9 @@ b,strong{font-weight:700}
 .step{display:inline-flex;align-items:center;gap:calc(var(--u)*.5)}
 .step button{width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:calc(var(--u)*.5);border:1px solid var(--strong);background:var(--paper);color:var(--navy);font-weight:800;font-size:calc(var(--u)*1.6);cursor:pointer;line-height:1}
 .step output{min-width:calc(var(--u)*3.4);text-align:center;font-size:calc(var(--u)*2);font-weight:750;color:var(--head);font-variant-numeric:tabular-nums}
-.presets{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6)}
-.presets button{border:1px solid var(--strong);background:var(--paper);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.35) calc(var(--u)*.9);font-size:calc(var(--u)*1.25);font-weight:650;color:var(--navy);cursor:pointer}
+/* Beispiel-Knöpfe gleich breit und gleich hoch, auch wenn sie in zwei Reihen stehen */
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*12.5),1fr));gap:calc(var(--u)*.6)}
+.presets button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;border:1px solid var(--strong);background:var(--paper);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.35) calc(var(--u)*.9);font-size:calc(var(--u)*1.25);font-weight:650;color:var(--navy);cursor:pointer}
 .stamp{display:grid;grid-template-columns:auto 1fr;gap:0 calc(var(--u)*1.2);align-items:center;padding:calc(var(--u)*1) 0}
 .stamp b{grid-row:span 2;font-size:calc(var(--u)*4.6);line-height:1;font-variant-numeric:tabular-nums;color:var(--navy);min-width:2.2ch;text-align:right}
 .stamp .l{font-weight:700;color:var(--head)}
