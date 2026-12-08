@@ -4,6 +4,11 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.13.3 – 2026-12-08
+
+- Präsentation: Alle Knöpfe der oberen Leiste und der Angaben (Drucken, Umschalter, „Fertig“) sind gleich hoch
+- Präsentation: Beispiel-Knöpfe auf den Folien „Probieren Sie es aus“ und „Rechner“ sind gleich breit und gleich hoch
+
 ## 1.13.2 – 2026-12-08
 
 - Präsentation: Aufzählungsringe richten sich an der Schrift aus und stehen jetzt auf Höhe der Textmitte
