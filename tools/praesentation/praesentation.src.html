@@ -111,6 +111,8 @@ details.grp summary small{font-weight:500;color:var(--ink-2);margin-left:6px}
 .read .notes{display:block;margin:0 24px 24px;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;line-height:1.6;font-size:1rem;color:var(--ink)}
 .read .notes::before{content:"Erläuterung";display:block;font-size:.75rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--blue2);margin-bottom:4px}
 .read .notes p{margin:.3em 0;max-width:75ch}
+.read .notes ul,.notesbox ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.notesbox ul.own{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--blue2)}
 .read .hint-keys{display:none}
 
 /* ---------- Folie ---------- */
@@ -451,10 +453,13 @@ b,strong{font-weight:700}
     <div class="titleart route" id="titleroute"></div>
     <p class="foot">Pädagogische Koordination: <span data-cfg="paeko.name"></span></p>
   </div>
-  <aside class="notes">
-    <p data-only="eltern">Herzlich willkommen. Wir beantworten heute sechs Fragen: wie die Oberstufe abläuft, was Ihr Kind wählt, wie die Abiturnote entsteht, was schiefgehen kann, was bis wann zu tun ist und wie Sie helfen können.</p>
-    <p data-only="schueler">Herzlich willkommen. Sie wählen in den nächsten Wochen Ihre Kurse für Q1 bis Q4. Wir gehen die Wahl in sieben Stationen durch, genau in der Reihenfolge, in der Sie entscheiden.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li data-only="eltern">Begrüßung</li>
+    <li data-only="eltern">Sechs Fragen: Ablauf, Wahl, Abiturnote, Stolperfallen, Termine, Hilfe</li>
+    <li data-only="schueler">Begrüßung</li>
+    <li data-only="schueler">Kurswahl für Q1 bis Q4 in den nächsten Wochen</li>
+    <li data-only="schueler">Sieben Stationen in der Reihenfolge der Entscheidungen</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="weg" data-nokick>
@@ -462,10 +467,12 @@ b,strong{font-weight:700}
     <h2><span data-only="schueler">Ihr Weg durch die Kurswahl in sieben Stationen</span><span data-only="eltern">Sechs Fragen für heute</span></h2>
     <div class="bd"><div id="agenda" class="route"></div></div>
   </div>
-  <aside class="notes">
-    <p data-only="schueler">Jede Station ist eine Entscheidung. Vorweg klären wir die Grundlagen, danach geht es um das Abitur selbst. Die Linie unten auf jeder Folie zeigt, wo wir gerade sind.</p>
-    <p data-only="eltern">Jede Frage ist ein Kapitel. Die Linie unten auf jeder Folie zeigt, wo wir gerade sind.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li data-only="schueler">Jede Station = eine Entscheidung</li>
+    <li data-only="schueler">Erst Grundlagen, am Ende das Abitur</li>
+    <li data-only="eltern">Jede Frage = ein Kapitel</li>
+    <li>Linie unten zeigt, wo wir gerade sind</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="aufbau">
@@ -480,11 +487,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes">
-    <p>Die Oberstufe am Gymnasium dauert drei Jahre: die Einführungsphase in Klasse&nbsp;10, dann zwei Schuljahre Qualifikationsphase mit vier Kurshalbjahren.</p>
-    <p data-only="eltern">Wichtig für Sie: Es gibt keine Probephase. Schon die Noten aus Q1 zählen für das Abitur.</p>
-    <p data-only="schueler">Schon Ihre Kurse in Q1 zählen für das Abitur. Es gibt keine Probephase.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li>3 Jahre: Einführungsphase Klasse&nbsp;10, dann Q1 bis Q4</li>
+    <li>Keine Probephase: Q1 zählt schon fürs Abitur</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="punkte">
@@ -499,7 +505,13 @@ b,strong{font-weight:700}
       <div class="merke f">Es zählt die Note auf dem Zeugnis. Sie setzt sich aus den Klausuren und dem allgemeinen Teil (AT) zusammen.</div>
     </div>
   </div>
-  <aside class="notes"><p>In der Qualifikationsphase gibt es 0 bis 15 Punkte. Alles unter 5 Punkten ist ein Leistungsausfall, also schon die 4−. Ein Kurs mit 0 Punkten zählt, als wäre er nicht belegt worden.</p><p>Maßgeblich ist immer die Kursnote auf dem Zeugnis. Sie setzt sich aus den Klausuren und dem allgemeinen Teil zusammen, also Mitarbeit, Tests und weitere Leistungen. Eine einzelne schwache Klausur ist noch kein Ausfall.</p></aside>
+  <aside class="notes"><ul>
+    <li>0 bis 15 Punkte</li>
+    <li>Unter 5 Punkten = Ausfall (schon die 4−)</li>
+    <li>0 Punkte = wie nicht belegt</li>
+    <li>Zählt die Kursnote: Klausuren + allgemeiner Teil</li>
+    <li>Eine schwache Klausur ist noch kein Ausfall</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="belegen">
@@ -520,10 +532,12 @@ b,strong{font-weight:700}
       <div class="merke">Auch mit dauerhafter Sportbefreiung: 40 Kurse belegen, die Sportkurse durch Grundkurse ersetzen.</div>
     </div>
   </div>
-  <aside class="notes">
-    <p>Belegen heißt: den Kurs wählen und regelmäßig besuchen. Einbringen heißt: Die Punkte zählen für die Abiturnote. Im Regelfall werden 40 Kurse belegt und 32 eingebracht.</p>
-    <p>Höchstens zwei Leistungskurse und vier eingebrachte Grundkurse dürfen unter 5 Punkten liegen.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li>Belegen = wählen und besuchen</li>
+    <li>Einbringen = zählt für die Note</li>
+    <li>Regelfall: 40 belegt, 32 eingebracht</li>
+    <li>Höchstens 2 LK und 4 eingebrachte GK unter 5 Punkten</li>
+  </ul></aside>
 </section>
 
 <!-- ============ SCHÜLER: Station 1 ============ -->
@@ -540,7 +554,11 @@ b,strong{font-weight:700}
       <div class="merke">Tragen Sie diese vier Punkte als Erstes in den Planer ein. Er zeigt danach nur noch, was für Sie möglich ist.</div>
     </div>
   </div>
-  <aside class="notes"><p>Bevor Sie Fächer wählen, klären Sie Ihre Voraussetzungen. Am wichtigsten sind die Fremdsprachen: Seit wann Sie eine Sprache lernen, entscheidet, ob sie Leistungskurs sein kann.</p></aside>
+  <aside class="notes"><ul>
+    <li>Erst Voraussetzungen klären</li>
+    <li>Wichtigste Frage: seit wann welche Fremdsprache</li>
+    <li>Davon hängt ab, ob sie LK sein kann</li>
+  </ul></aside>
 </section>
 
 <!-- ============ SCHÜLER: Station 2 ============ -->
@@ -557,7 +575,11 @@ b,strong{font-weight:700}
       <p class="small f">Kein Leistungskurs: Spanisch, Philosophie, Psychologie, Darstellendes Spiel und bilinguale Kurse.</p>
     </div>
   </div>
-  <aside class="notes"><p>Wählen Sie den ersten Leistungskurs aus dem engeren Kreis. Beim zweiten haben Sie mehr Auswahl. Fragen Sie sich: In welchem Fach bin ich stabil gut, und welches Fach will ich fünf Stunden pro Woche haben?</p></aside>
+  <aside class="notes"><ul>
+    <li>1. LK aus dem engen Kreis, 2. LK freier</li>
+    <li>Frage an sich: Wo bin ich stabil gut?</li>
+    <li>Welches Fach will ich 5 Stunden pro Woche?</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="lkgk">
@@ -576,7 +598,10 @@ b,strong{font-weight:700}
       </table></div>
     </div>
   </div>
-  <aside class="notes"><p>Leistungskurse haben fünf Wochenstunden, zählen doppelt und werden schriftlich geprüft. Alle acht Leistungskurse zählen für die Note, ein schwacher Leistungskurs wiegt also schwer.</p></aside>
+  <aside class="notes"><ul>
+    <li>LK: 5 Stunden, doppelt gewertet, schriftlich geprüft</li>
+    <li>Alle 8 LK-Kurse zählen: ein schwacher LK wiegt schwer</li>
+  </ul></aside>
 </section>
 
 <!-- ============ Station 3 / Eltern: Was wählt mein Kind? ============ -->
@@ -599,10 +624,12 @@ b,strong{font-weight:700}
       <div class="merke f">Jedes Aufgabenfeld kommt unter den fünf Prüfungsteilen mindestens einmal vor.</div>
     </div>
   </div>
-  <aside class="notes">
-    <p>Das Abitur besteht aus fünf Teilen: drei schriftlichen Prüfungen, einer mündlichen und der fünften Prüfungskomponente. Zusammen müssen sie alle drei Aufgabenfelder abdecken. Sport gehört zu keinem Feld.</p>
-    <p data-only="eltern">Ihr Kind wählt also zwei Leistungskurse, zwei weitere Prüfungsfächer und ein Referenzfach. Daraus ergibt sich ein Großteil der übrigen Kurse.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li>5 Teile: 3 schriftlich, 1 mündlich, 5. PK</li>
+    <li>Zusammen alle 3 Aufgabenfelder</li>
+    <li>Sport gehört zu keinem Feld</li>
+    <li data-only="eltern">Daraus ergibt sich ein Großteil der übrigen Kurse</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="pf34">
@@ -618,7 +645,10 @@ b,strong{font-weight:700}
       <p class="small f">Psychologie ist kein Prüfungsfach. Alle Kurse des 3. und 4. Prüfungsfachs zählen für die Note.</p>
     </div>
   </div>
-  <aside class="notes"><p>Diese vier Regeln erklären fast alle Fälle, in denen eine Wunschkombination nicht geht. Auf der nächsten Folie probieren wir das aus.</p></aside>
+  <aside class="notes"><ul>
+    <li>Diese 4 Regeln erklären fast jede „geht nicht“-Kombination</li>
+    <li>Nächste Folie: live ausprobieren</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="baukasten" data-fn="bk">
@@ -637,7 +667,11 @@ b,strong{font-weight:700}
       <p class="tiny">Annahme: Englisch seit Klasse&nbsp;3, Französisch und Latein seit Klasse&nbsp;7, alle Wahlpflichtfächer belegt. Der Planer prüft mit Ihren echten Angaben.</p>
     </div>
   </div>
-  <aside class="notes"><p>Hier lassen sich live Kombinationen ausprobieren. Die Knöpfe unten zeigen typische Fehler: eine Präsentationsprüfung im Prüfungsfach, ein fehlendes Aufgabenfeld, Kunst und Sport zugleich als 3. und 4. Prüfungsfach. Erlaubt ist nur eines davon.</p></aside>
+  <aside class="notes"><ul>
+    <li>Live Kombinationen ausprobieren</li>
+    <li>Knöpfe zeigen typische Fehler: Präsentation im PF, Feld II fehlt, Kunst und Sport</li>
+    <li>Kunst und Sport als 3./4. PF: nur eines davon</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="pk5">
@@ -657,7 +691,10 @@ b,strong{font-weight:700}
       <p class="small">Allein oder in der Gruppe bis zu vier (je weitere Person 10 Minuten länger, bei der Lernleistung 5). Wechsel von der Lernleistung zur Präsentation bis Ende Q3. Stand: §&nbsp;44 VO-GO ab Abitur 2027/28.</p>
     </div>
   </div>
-  <aside class="notes"><p>Die meisten wählen die Präsentationsprüfung. Wichtig: Dort muss das Referenzfach ein fünftes, eigenes Fach sein, das von Q1 bis Q4 belegt wird.</p></aside>
+  <aside class="notes"><ul>
+    <li>Die meisten wählen die Präsentationsprüfung</li>
+    <li>Dann: Referenzfach ist ein eigenes, fünftes Fach, Q1 bis Q4 belegt</li>
+  </ul></aside>
 </section>
 
 <!-- ============ Station 4 ============ -->
@@ -666,10 +703,11 @@ b,strong{font-weight:700}
     <h2>Diese Kurse belegen alle</h2>
     <div class="bd"><div class="duty" id="duty"></div></div>
   </div>
-  <aside class="notes">
-    <p>Diese Belegpflichten gelten unabhängig von den Prüfungsfächern. Vieles ist mit Leistungskursen und Prüfungsfächern schon erfüllt; der Rest wird ergänzt.</p>
-    <p data-dyn="ge-note"></p>
-  </aside>
+  <aside class="notes"><ul>
+    <li>Pflichten gelten unabhängig von den Prüfungsfächern</li>
+    <li>Vieles ist durch LK und PF schon erfüllt, Rest ergänzen</li>
+    <li data-dyn="ge-note"></li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="geschichte">
@@ -683,7 +721,12 @@ b,strong{font-weight:700}
       <div class="callout"><p class="small" data-dyn="ge-law"></p></div>
     </div>
   </div>
-  <aside class="notes"><p>Ein Fach im Aufgabenfeld II allein reicht nicht. Ist es Geschichte, kommt Politikwissenschaft in Q3 und Q4 dazu. Sonst kommt Geschichte dazu. Der Planer prüft das passend zum Jahrgang, der dort eingetragen ist.</p></aside>
+  <aside class="notes"><ul>
+    <li>Ein Fach in Feld II allein reicht nicht</li>
+    <li>Geschichte durchgehend: Politik in Q3 und Q4 dazu</li>
+    <li>Sonst: Geschichte dazu</li>
+    <li>Planer prüft passend zum Jahrgang</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="sprachen">
@@ -698,7 +741,10 @@ b,strong{font-weight:700}
       <div class="merke">Grundkurse immer im Block: Q1+Q2 oder Q3+Q4, nie ein einzelnes Halbjahr.</div>
     </div>
   </div>
-  <aside class="notes"><p>Bei den Fremdsprachen kommt es darauf an, seit wann Sie eine Sprache lernen. Tragen Sie das im Planer genau ein, dann prüft er die passenden Regeln.</p></aside>
+  <aside class="notes"><ul>
+    <li>Entscheidend: seit wann die Sprache gelernt wird</li>
+    <li>Im Planer genau eintragen, dann passen die Regeln</li>
+  </ul></aside>
 </section>
 
 <!-- ============ Station 5 ============ -->
@@ -722,7 +768,11 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Kurse finden nur bei genug Anmeldungen statt. Liegt Ihr einziger Kurs außerhalb der Ballspiele in Q4 und fällt aus, bleiben nur Ballspiele, und dann wären es vier. Deshalb diesen Kurs früh legen.</p></aside>
+  <aside class="notes"><ul>
+    <li>Kurse nur bei genug Anmeldungen</li>
+    <li>Einziger Nicht-Ballsport in Q4 fällt aus: 4× Ballspiele</li>
+    <li>Deshalb diesen Kurs früh legen</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="sportangebot">
@@ -739,7 +789,11 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Jeder Sportkurs kann in jedem Halbjahr gewählt werden. Ob ein Kurs zustande kommt, hängt von den Anmeldungen ab. Die Reihenfolge der Sportkurse kann von Ihren Wünschen abweichen, wenn es organisatorisch nicht anders geht.</p></aside>
+  <aside class="notes"><ul>
+    <li>Jeder Sportkurs in jedem Halbjahr wählbar</li>
+    <li>Zustande kommen hängt von Anmeldungen ab</li>
+    <li>Reihenfolge kann organisatorisch abweichen</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="zusatz">
@@ -763,7 +817,11 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Zusatzkurse sind eine gute Ergänzung. Beim Einbringen gibt es aber viele Sonderregeln (§&nbsp;26 Abs. 3 VO-GO). Deshalb: vor der Wahl mit der Pädagogischen Koordination besprechen. Und es gibt keine Garantie, dass ein Zusatzkurs zustande kommt.</p></aside>
+  <aside class="notes"><ul>
+    <li>Gute Ergänzung, aber viele Sonderregeln beim Einbringen (§&nbsp;26 Abs. 3 VO-GO)</li>
+    <li>Vorher mit der Pädagogischen Koordination besprechen</li>
+    <li>Keine Garantie, dass er zustande kommt</li>
+  </ul></aside>
 </section>
 
 <!-- ============ Station 6 ============ -->
@@ -787,7 +845,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Die Beispielwahl kommt genau auf 40 Kurse und 66 Stunden. Ohne Sport fehlen vier Kurse; mit vier weiteren Grundkursen ist alles erfüllt.</p></aside>
+  <aside class="notes"><ul>
+    <li>Beispielwahl: genau 40 Kurse, 66 Stunden</li>
+    <li>Ohne Sport fehlen 4 Kurse: 4 weitere Grundkurse</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="einbringen">
@@ -810,7 +871,11 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Je mehr Pflichtkurse eingebracht werden müssen, desto weniger Spielraum bleibt. Sportpraxis wird nur eingebracht, wenn Sport 4. Prüfungsfach ist, dann drei Kurse. Der Planer zeigt die Zahl direkt an.</p></aside>
+  <aside class="notes"><ul>
+    <li>Mehr Pflicht-Einbringung = weniger Spielraum</li>
+    <li>Sportpraxis nur bei Sport als 4. PF eingebracht (3 Kurse)</li>
+    <li>Planer zeigt die Zahl direkt an</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="beispiel" data-fn="netz">
@@ -829,10 +894,12 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes">
-    <p>Jede Linie ist ein Fach, jede Station ein Halbjahr. Zwei Leistungskurse, drei weitere Prüfungsteile, dazu Deutsch, Chemie, Philosophie, Politik im zweiten Jahr, ein Zusatzkurs und Sport: zehn Kurse pro Halbjahr, genau 40 Kurse und 66 Stunden.</p>
-    <p data-only="schueler">Geschichte ist hier durchgehend, deshalb kommt Politik in Q3 und Q4 dazu.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li>Linie = Fach, Station = Halbjahr</li>
+    <li>2 LK, 3 weitere Prüfungsteile, Deutsch, Chemie, Philosophie, Politik (2. Jahr), Zusatzkurs, Sport</li>
+    <li>10 Kurse je Halbjahr: 40 Kurse, 66 Stunden</li>
+    <li data-only="schueler">Geschichte durchgehend, daher Politik in Q3 und Q4</li>
+  </ul></aside>
 </section>
 
 <!-- ============ Station 7 ============ -->
@@ -854,10 +921,12 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes">
-    <p>Der Kurswahl-Planer prüft eine Wahl sofort nach VO-GO und den Vorgaben der Schule. Wer unsicher ist, startet mit dem Assistenten. Auf der Hilfeseite gibt es ein Erklärvideo von etwa sechs Minuten.</p>
-    <p data-only="eltern">Schauen Sie sich den Plan gemeinsam mit Ihrem Kind an. Der Übersichtsplan lässt sich ausdrucken.</p>
-  </aside>
+  <aside class="notes"><ul>
+    <li>Prüft sofort nach VO-GO und Schulvorgaben</li>
+    <li>Unsicher? Mit dem Assistenten starten</li>
+    <li>Hilfeseite: Erklärvideo, etwa 6 Minuten</li>
+    <li data-only="eltern">Plan gemeinsam mit dem Kind ansehen, Übersicht druckbar</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="pruefung">
@@ -876,7 +945,12 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Ein absichtlich fehlerhaftes Beispiel: Chemie nur ein Jahr, dadurch 38 Kurse und 63 Stunden, beides rot. Orange sind Hinweise, etwa doppelte Sportkurse oder der Nicht-Ballsport erst in Q4. Unten rechts der Assistent, der Frage für Frage führt.</p></aside>
+  <aside class="notes"><ul>
+    <li>Absichtlich fehlerhaft: Chemie nur 1 Jahr</li>
+    <li>38 Kurse, 63 Stunden: beides rot</li>
+    <li>Orange = Hinweise (doppelter Sport, Nicht-Ballsport erst in Q4)</li>
+    <li>Unten rechts: Assistent</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="abgabe">
@@ -886,7 +960,12 @@ b,strong{font-weight:700}
       <div class="merke">Nach „Wahl abgeben“ ist die Wahl im Planer gespeichert und gesperrt. PDF speichern oder den Kurswahlbogen im Lernraum ausfüllen geht weiterhin, ist aber nicht mehr nötig.</div>
       <div class="callout warn"><p class="small"><b>Keine Garantie:</b> Ein Kurs kommt nur mit genug Anmeldungen zustande, und nicht jede Kombination passt in den Stundenplan. Im Einzelfall meldet sich die Pädagogische Koordination.</p></div></div>
   </div>
-  <aside class="notes"><p>Die Kurswahl wird in den Klassen gemeinsam besprochen und digital im Planer abgegeben. Dort ist sie gespeichert; ein Ausdruck oder der Kurswahlbogen im Lernraum ist nicht mehr nötig. Änderungen nach der Abgabe nur über die Pädagogische Koordination.</p><p>Wichtig: Es gibt keine Garantie, dass jeder Kurs zustande kommt oder jede Kombination im Stundenplan möglich ist.</p></aside>
+  <aside class="notes"><ul>
+    <li>In den Klassen besprechen, digital im Planer abgeben</li>
+    <li>Kein Ausdruck, kein Bogen im Lernraum mehr nötig</li>
+    <li>Änderungen danach nur über die Pädagogische Koordination</li>
+    <li>Keine Garantie für jeden Kurs und jede Kombination</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="termine">
@@ -895,7 +974,9 @@ b,strong{font-weight:700}
     <div class="bd"><div class="tl" id="termine"></div>
       <p class="small">Beratung zu den Leistungskursen durch die Fachlehrkräfte; Curricula und Beispielklausuren liegen im Päko-Büro aus.</p></div>
   </div>
-  <aside class="notes"><p>Bitte merken Sie sich vor allem den letzten Abgabetermin.</p></aside>
+  <aside class="notes"><ul>
+    <li>Vor allem den letzten Abgabetermin merken</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="fallen">
@@ -903,7 +984,10 @@ b,strong{font-weight:700}
     <h2>Acht Fehler, die wir jedes Jahr sehen</h2>
     <div class="bd"><div class="grid-alerts" id="alerts"></div></div>
   </div>
-  <aside class="notes"><p>Der Planer meldet die meisten dieser Fehler automatisch. Trotzdem lohnt ein Blick vor der Abgabe.</p></aside>
+  <aside class="notes"><ul>
+    <li>Planer meldet die meisten Fehler automatisch</li>
+    <li>Trotzdem vor der Abgabe draufschauen</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="checkliste">
@@ -911,7 +995,10 @@ b,strong{font-weight:700}
     <h2>Zehn Haken vor der Abgabe</h2>
     <div class="bd"><div class="cols" id="checks"></div></div>
   </div>
-  <aside class="notes"><p>Die Checkliste lässt sich anklicken. Auf der Hilfeseite des Planers gibt es sie auch, dort merkt sich der Browser die Haken.</p></aside>
+  <aside class="notes"><ul>
+    <li>Checkliste ist anklickbar</li>
+    <li>Auch auf der Hilfeseite, dort merkt sich der Browser die Haken</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="blick">
@@ -920,7 +1007,10 @@ b,strong{font-weight:700}
     <div class="bd"><div class="blick" id="blick"></div>
       <div class="merke">Planen Sie im Planer, besprechen Sie Orange mit dem Päko, geben Sie rechtzeitig ab.</div></div>
   </div>
-  <aside class="notes"><p>Das ist die ganze Kurswahl auf einer Folie. Danach schauen wir noch kurz auf das Abitur selbst.</p></aside>
+  <aside class="notes"><ul>
+    <li>Die ganze Kurswahl auf einer Folie</li>
+    <li>Danach: kurz das Abitur selbst</li>
+  </ul></aside>
 </section>
 
 <!-- ============ Danach / Eltern: Note, Risiken ============ -->
@@ -935,7 +1025,11 @@ b,strong{font-weight:700}
       <div class="merke">Dazu alle Belegpflichten erfüllt. Die Schulleitung entscheidet nach Q4.</div>
     </div>
   </div>
-  <aside class="notes"><p>Zugelassen wird, wer in den eingebrachten Kursen genug Punkte hat, nicht zu viele Ausfälle und keine Null in einem Pflichtkurs.</p></aside>
+  <aside class="notes"><ul>
+    <li>Genug Punkte in den eingebrachten Kursen</li>
+    <li>Nicht zu viele Ausfälle</li>
+    <li>Keine Null in einem Pflichtkurs</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="gesamt">
@@ -953,7 +1047,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Zwei Drittel der Punkte kommen aus den Kursen der vier Halbjahre, ein Drittel aus den Prüfungen. Gute Halbjahre sind mindestens so wichtig wie die Prüfungen.</p></aside>
+  <aside class="notes"><ul>
+    <li>2/3 aus den Halbjahren, 1/3 aus den Prüfungen</li>
+    <li>Gute Halbjahre mindestens so wichtig wie die Prüfungen</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="punkterechner">
@@ -979,7 +1076,11 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Mit überall 9 Punkten kommen 540 Punkte heraus, das ist eine 2,6. Die roten Striche markieren die Mindestwerte. Ziehen Sie zum Beispiel die Prüfungen nach unten, um zu zeigen, wann es nicht mehr reicht.</p></aside>
+  <aside class="notes"><ul>
+    <li>Überall 9 Punkte: 540 Punkte, Note 2,6</li>
+    <li>Rote Striche = Mindestwerte</li>
+    <li>Prüfungen nach unten ziehen: zeigen, wann es nicht reicht</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="nullpunkte">
@@ -999,7 +1100,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Eine Null entsteht oft nicht durch schlechte Leistung, sondern durch Fehlzeiten oder nicht erbrachte Leistungen. Deshalb Atteste und Nachweise immer rechtzeitig abgeben.</p></aside>
+  <aside class="notes"><ul>
+    <li>Null oft durch Fehlzeiten oder fehlende Leistungen</li>
+    <li>Atteste und Nachweise rechtzeitig abgeben</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="verweildauer">
@@ -1013,7 +1117,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Die Grafik zeigt die vier typischen Wege. Rot markiert sind die wiederholten Halbjahre.</p></aside>
+  <aside class="notes"><ul>
+    <li>Vier typische Wege</li>
+    <li>Rot = wiederholte Halbjahre</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="nachpruefung">
@@ -1030,7 +1137,9 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Eine freiwillige mündliche Prüfung lohnt sich nur nach Beratung durch die Oberstufenkoordination.</p></aside>
+  <aside class="notes"><ul>
+    <li>Freiwillige mündliche Prüfung nur nach Beratung durch die Oberstufenkoordination</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="fhr">
@@ -1048,7 +1157,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Wer das Abitur nicht erreicht, kann den schulischen Teil der Fachhochschulreife bescheinigen lassen. Mit dem praktischen Teil berechtigt sie zum Studium an Fachhochschulen fast aller Bundesländer.</p></aside>
+  <aside class="notes"><ul>
+    <li>Abitur nicht erreicht: schulischer Teil der Fachhochschulreife</li>
+    <li>Mit praktischem Teil: Studium an Fachhochschulen fast aller Länder</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="aendern">
@@ -1065,7 +1177,10 @@ b,strong{font-weight:700}
       </div>
     </div>
   </div>
-  <aside class="notes"><p>Die Leistungskurse sind nach den ersten Tagen von Q1 fest. Bei den anderen Prüfungsfächern bleibt länger Zeit, aber jede Änderung muss zu den bereits belegten Kursen passen.</p></aside>
+  <aside class="notes"><ul>
+    <li>LK nach den ersten Tagen von Q1 fest</li>
+    <li>Andere PF länger änderbar, muss zu belegten Kursen passen</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="tipps">
@@ -1073,7 +1188,10 @@ b,strong{font-weight:700}
     <h2>So können Sie Ihr Kind unterstützen</h2>
     <div class="bd"><div class="cols c3" id="elterntipps"></div></div>
   </div>
-  <aside class="notes"><p>Die Entscheidung trifft Ihr Kind. Sie helfen am meisten, wenn Sie nachfragen, gemeinsam auf den Plan schauen und an die Termine erinnern.</p></aside>
+  <aside class="notes"><ul>
+    <li>Die Entscheidung trifft das Kind</li>
+    <li>Helfen: nachfragen, gemeinsam auf den Plan schauen, an Termine erinnern</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="links">
@@ -1094,7 +1212,10 @@ b,strong{font-weight:700}
       <p class="tiny">Grundlage: VO-GO Berlin (§§&nbsp;13, 20, 23, 25 bis 29, 49), AV Prüfungen, Kurs- und Sportangebot der Schule.</p>
     </div>
   </div>
-  <aside class="notes"><p>Alle Unterlagen gibt es digital auf der Homepage und im Lernraum. Planer und Hilfeseite sind über die QR-Codes erreichbar.</p></aside>
+  <aside class="notes"><ul>
+    <li>Unterlagen digital auf Homepage und im Lernraum</li>
+    <li>Planer und Hilfeseite über die QR-Codes</li>
+  </ul></aside>
 </section>
 
 <section class="slide" data-id="kontakt" data-nokick>
@@ -1107,7 +1228,10 @@ b,strong{font-weight:700}
     </div>
     <p class="foot">Vielen Dank für Ihre Aufmerksamkeit.</p>
   </div>
-  <aside class="notes"><p>Vielen Dank. Jetzt ist Zeit für Fragen.</p></aside>
+  <aside class="notes"><ul>
+    <li>Dank</li>
+    <li>Zeit für Fragen</li>
+  </ul></aside>
 </section>
 
   </div>
@@ -1594,7 +1718,10 @@ b,strong{font-weight:700}
     $('#notesbox').innerHTML='<h4>Notizen · Folie '+(state.i+1)+'</h4>'+notesHtml(s)+(left>0?'<p style="color:var(--blue2);font-size:.9rem">Noch '+left+' Einblendung'+(left>1?'en':'')+' auf dieser Folie</p>':'')+(nx?'<div class="next"><b>Nächste Folie:</b> '+titleOf(nx)+'</div>':'');
     syncRef();
   }
-  function notesHtml(s){ var n=$('.notes',s); if(!n) return ''; return $$('p',n).filter(function(p){return !p.hidden;}).map(function(p){return '<p>'+p.innerHTML+'</p>';}).join(''); }
+  /* Stichpunkte der Folie (ohne die der anderen Fassung) */
+  function slideNotes(s){ var n=$('.notes',s); if(!n) return ''; var li=$$('li',n).filter(function(x){ return !x.hidden && x.textContent.trim(); }); return li.length?'<ul>'+li.map(function(x){ return '<li>'+x.innerHTML+'</li>'; }).join('')+'</ul>':''; }
+  /* dazu die eigenen Stichpunkte aus diesem Browser */
+  function notesHtml(s){ var own=(ownNotes()[s.dataset.id]||[]); return slideNotes(s)+(own.length?'<ul class="own">'+own.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>':''); }
   function titleOf(s){ var h=$('h2,h1',s); if(!h) return ''; var vis=$$('span',h).filter(function(x){return x.dataset.only && !x.hidden;}); return vis.length?vis[0].textContent:h.textContent; }
   function go(d){
     if(state.mode!=='present') return;
@@ -1665,25 +1792,55 @@ b,strong{font-weight:700}
     if(state.mode==='present') show(i,false); else { state.i=i; list[i].scrollIntoView({block:'start',behavior:'smooth'}); }
   });
 
-  /* Referentenansicht */
-  var ref=null, refStart=0, refTimer=null;
+  /* Referentenansicht: Stichpunkte der Folie, eigene Stichpunkte (in diesem Browser gespeichert) und unten rechts eine Vorschau dessen, was das Publikum sieht */
+  var ref=null, refStart=0, refTimer=null, refSlide=null;
+  var REF_CSS='body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#f1f4f8;color:#1c2733}header{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:12px 18px;background:#153d6f;color:#fff}header b{margin-right:auto;font-size:1.1rem}button{font:inherit;border:0;border-radius:7px;padding:8px 16px;background:#fff;color:#153d6f;font-weight:700;cursor:pointer}#t{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:700}main{padding:18px 22px 300px;font-size:1.3rem;line-height:1.5;max-width:58ch}h1{font-size:1.45rem;color:#142f50;margin:0 0 12px;line-height:1.25}ul{margin:0;padding-left:1.2em;display:grid;gap:6px}h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#2e5e9a;margin:22px 0 8px}#own li span{margin-right:8px}#own li button{padding:0 8px;background:none;color:#b3261e;font-size:1.1rem}#add{display:flex;gap:8px;margin-top:10px}#add input{flex:1;font:inherit;font-size:1.05rem;padding:8px 10px;border:1px solid #b9c4d3;border-radius:7px}#add button{background:#153d6f;color:#fff}.next{margin-top:22px;padding-top:12px;border-top:1px solid #d7dee8;color:#5d6877;font-size:1.05rem}#pv{position:fixed;right:16px;bottom:16px;width:min(40vw,400px);border-radius:8px;box-shadow:0 6px 24px #0003;background:#fff;overflow:hidden}#pv small{display:block;padding:4px 8px;font-size:.75rem;color:#5d6877;background:#e6ebf2}';
+  function ownNotes(){ try{ return JSON.parse(LS('kw-praes-eigene')||'{}')||{}; }catch(e){ return {}; } }
+  function setOwn(id,arr){ var o=ownNotes(); if(arr.length) o[id]=arr; else delete o[id]; LS('kw-praes-eigene',JSON.stringify(o)); }
   $('#btn-ref').addEventListener('click',function(){
-    var w=null; try{ w=window.open('','kw-referent','width=900,height=700'); }catch(e){ w=null; }
+    var w=null; try{ w=window.open('','kw-referent','width=1000,height=760'); }catch(e){ w=null; }
     if(!w){ if(!app.classList.contains('shownotes')) toggleNotes(); return; }
-    ref=w; refStart=Date.now();
-    w.document.open(); w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Referentenansicht</title><style>body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#f1f4f8;color:#1c2733}header{display:flex;gap:10px;align-items:center;padding:12px 18px;background:#153d6f;color:#fff}header b{margin-right:auto;font-size:1.1rem}button{font:inherit;border:0;border-radius:7px;padding:8px 16px;background:#fff;color:#153d6f;font-weight:700;cursor:pointer}#t{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:700}main{padding:18px 22px;font-size:1.25rem;line-height:1.6}h1{font-size:1.5rem;color:#142f50;margin:0 0 10px}.next{margin-top:18px;padding-top:12px;border-top:1px solid #d7dee8;color:#5d6877;font-size:1.05rem}</style></head><body><header><b id="c"></b><span id="t">0:00</span><button id="p">Zurück</button><button id="n">Weiter</button></header><main id="m"></main></body></html>');
+    ref=w; refStart=Date.now(); refSlide=null;
+    w.document.open(); w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Referentenansicht</title><style>'+REF_CSS+'</style></head><body><header><b id="c"></b><span id="t">0:00</span><button id="p">Zurück</button><button id="n">Weiter</button></header><main><h1 id="h"></h1><div id="m"></div><h2>Eigene Stichpunkte</h2><ul id="own"></ul><form id="add"><input id="ownin" placeholder="Eigenen Stichpunkt zu dieser Folie hinzufügen" autocomplete="off"><button type="submit">Hinzufügen</button></form><div id="nx" class="next"></div></main><div id="pv"><small>Publikum sieht</small><div id="pvh"></div></div></body></html>');
     w.document.close();
-    w.document.getElementById('p').onclick=function(){ go(-1); };
-    w.document.getElementById('n').onclick=function(){ go(1); };
-    w.document.addEventListener('keydown',function(e){ if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(1);} if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(-1);} });
-    clearInterval(refTimer); refTimer=setInterval(function(){ if(!ref||ref.closed) return; var s=Math.floor((Date.now()-refStart)/1000); ref.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); },1000);
+    var d=w.document;
+    d.getElementById('p').onclick=function(){ go(-1); };
+    d.getElementById('n').onclick=function(){ go(1); };
+    d.addEventListener('keydown',function(e){ if(e.target && e.target.tagName==='INPUT') return; if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(1);} if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(-1);} });
+    d.getElementById('add').addEventListener('submit',function(e){ e.preventDefault(); var inp=d.getElementById('ownin'), v=inp.value.trim(); if(!v) return; var id=list[state.i].dataset.id, a=(ownNotes()[id]||[]).concat([v.slice(0,300)]); setOwn(id,a); inp.value=''; renderOwn(); renderNotes(); });
+    d.getElementById('own').addEventListener('click',function(e){ var b=e.target.closest('button[data-del]'); if(!b) return; var id=list[state.i].dataset.id, a=(ownNotes()[id]||[]).slice(); a.splice(+b.dataset.del,1); setOwn(id,a); renderOwn(); renderNotes(); });
+    // Vorschau in einem Shadow-DOM, damit die Folien-Styles die Referentenseite nicht verändern
+    var host=d.getElementById('pvh'), root=host.attachShadow({mode:'open'});
+    var css=$$('style').map(function(x){ return x.textContent; }).join('\n').replace(/:root/g,':host');
+    root.innerHTML='<style>'+css+'\n:host{display:block}*{animation:none!important;transition:none!important}.slide{box-shadow:none!important;border-radius:0!important}</style><div class="app present" id="pvapp"></div>';
+    clearInterval(refTimer); refTimer=setInterval(function(){ if(!ref||ref.closed){ clearInterval(refTimer); return; } var s=Math.floor((Date.now()-refStart)/1000); ref.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); syncPreview(); },1000);
     syncRef();
   });
+  function renderOwn(){
+    if(!ref||ref.closed) return;
+    var a=ownNotes()[list[state.i].dataset.id]||[];
+    ref.document.getElementById('own').innerHTML=a.length?a.map(function(t,i){ return '<li><span>'+esc(t)+'</span><button type="button" data-del="'+i+'" title="Stichpunkt löschen" aria-label="Stichpunkt löschen">×</button></li>'; }).join(''):'<li style="list-style:none;margin-left:-1.2em;color:#5d6877;font-size:1rem">Noch keine. Sie werden in diesem Browser gespeichert.</li>';
+  }
+  function syncPreview(){
+    try{
+      var host=ref.document.getElementById('pvh'), box=host.shadowRoot.getElementById('pvapp'), s=list[state.i], c=s.cloneNode(true);
+      c.classList.remove('enter','back');
+      // Auswahlfelder behalten ihren aktuellen Wert beim Klonen nicht
+      var src=$$('select',s), dst=c.querySelectorAll('select'); src.forEach(function(x,i){ if(dst[i]) dst[i].selectedIndex=x.selectedIndex; });
+      box.style.setProperty('--sw',host.clientWidth+'px');
+      box.replaceChildren(c);
+    }catch(e){}
+  }
   function syncRef(){
     if(!ref||ref.closed) return;
     var s=list[state.i], nx=list[state.i+1], left=frags(s).length-state.frag;
-    try{ ref.document.getElementById('c').textContent='Folie '+(state.i+1)+' / '+list.length+' · '+(state.aud==='eltern'?'Eltern':'Schüler')+(left>0?' · noch '+left+' Einblendung'+(left>1?'en':''):'');
-      ref.document.getElementById('m').innerHTML='<h1>'+esc(titleOf(s))+'</h1>'+notesHtml(s)+(nx?'<div class="next"><b>Nächste Folie:</b> '+esc(titleOf(nx))+'</div>':'<div class="next">Letzte Folie</div>'); }catch(e){}
+    try{ var d=ref.document;
+      d.getElementById('c').textContent='Folie '+(state.i+1)+' / '+list.length+' · '+(state.aud==='eltern'?'Eltern':'Schüler')+(left>0?' · noch '+left+' Einblendung'+(left>1?'en':''):'');
+      d.getElementById('h').textContent=titleOf(s);
+      d.getElementById('m').innerHTML=slideNotes(s);
+      d.getElementById('nx').innerHTML=nx?'<b>Nächste Folie:</b> '+esc(titleOf(nx)):'Letzte Folie';
+      if(refSlide!==s){ refSlide=s; renderOwn(); }
+      syncPreview(); }catch(e){}
   }
 
   /* ================= Start ================= */

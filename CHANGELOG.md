@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.14.0 – 2026-12-08
+
+- Präsentation: Sprechernotizen als kurze Stichpunkte statt Fließtext (Referentenansicht, Notizen-Leiste, Lesemodus)
+- Referentenansicht: eigene Stichpunkte je Folie hinzufügen und löschen (gespeichert in diesem Browser, erscheinen auch in der Notizen-Leiste)
+- Referentenansicht: unten rechts eine kleine Vorschau der Folie, die das Publikum gerade sieht
+
 ## 1.13.3 – 2026-12-08
 
 - Präsentation: Alle Knöpfe der oberen Leiste und der Angaben (Drucken, Umschalter, „Fertig“) sind gleich hoch
