@@ -28,16 +28,17 @@ button,input,select{font:inherit;color:inherit}
 .muted{color:var(--ink-2)}
 .small{font-size:.88rem}
 label{display:block;font-weight:650;margin:14px 0 6px}
-input[type=text],input[type=password],input[type=search],input[type=datetime-local],select{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;background:#fff}
+/* Eingabefelder, Auswahllisten und Knöpfe in einer Reihe gleich hoch (46px) */
+input[type=text],input[type=password],input[type=search],input[type=datetime-local],input[type=number],input[type=email],input[type=url],select{box-sizing:border-box;height:46px;width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:0 12px;background:#fff}
 input:focus,select:focus{outline:3px solid #2b70b92d;border-color:var(--blue2)}
 input[type=file]{max-width:100%}
 
-.btn{display:inline-block;border:0;border-radius:7px;background:#e8edf3;color:#253649;padding:11px 17px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;border:0;border-radius:7px;background:#e8edf3;color:#253649;padding:0 17px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;vertical-align:middle}
 .btn:hover{background:#dce3eb}
 .btn.primary{background:var(--blue);color:#fff}
 .btn.primary:hover{background:var(--blue-dark)}
 .btn.danger{background:transparent;color:var(--red);text-decoration:underline;padding-inline:8px}
-.btn.sm{padding:5px 10px;font-size:.85rem}
+.btn.sm{min-height:32px;padding:0 10px;font-size:.85rem}
 .nowrap{white-space:nowrap}
 
 .msg{border-radius:7px;padding:12px 15px;margin:0 0 12px;font-weight:600}
@@ -61,7 +62,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 th{color:var(--ink-2);font-weight:650;background:var(--paper-2)}
 .tablewrap{overflow-x:auto}
 .inline{display:inline-flex;gap:6px;align-items:center;margin:0}
-.inline input,.inline select{width:auto;padding:5px 8px;font-size:.85rem}
+.inline input,.inline select{width:auto;height:32px;padding:0 8px;font-size:.85rem}
 label.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0}
 label.check input{width:auto;margin:0}
 details.nachfrist{margin-top:4px}
@@ -102,7 +103,7 @@ textarea.bigtext{width:100%;border:1px solid var(--line-strong);border-radius:7p
 .card h3:first-child{margin-top:0}
 .sportgrid{max-width:760px}
 .sportgrid th:nth-child(n+3),.sportgrid td:nth-child(n+3){text-align:center;width:60px}
-.sportgrid input[type=text]{padding:6px 8px}
+.sportgrid input[type=text]{height:auto;padding:6px 8px}
 .sportgrid td:first-child input{width:80px}
 .sportgrid td:nth-child(2) input{min-width:220px}
 
@@ -128,8 +129,8 @@ dialog.changelog::backdrop{background:#0e315b66}
 .termine-edit{max-width:820px}
 .termine-edit td{padding:5px 8px 5px 0;border-bottom:0}
 .termine-edit th:not(:last-child),.termine-edit td:not(:last-child){width:1%;white-space:nowrap}
-.termine-edit input[type=date],.termine-edit input[type=time]{border:1px solid var(--line-strong);border-radius:7px;padding:6px 8px;background:#fff;font:inherit}
-.termine-edit input[type=text]{padding:6px 8px;min-width:240px}
+.termine-edit input[type=date],.termine-edit input[type=time]{box-sizing:border-box;height:38px;border:1px solid var(--line-strong);border-radius:7px;padding:0 8px;background:#fff;font:inherit}
+.termine-edit input[type=text]{height:38px;padding:0 8px;min-width:240px}
 
 /* Seitenwechsel der Schülerliste im Admin-Bereich */
 .pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}

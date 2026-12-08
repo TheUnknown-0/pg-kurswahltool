@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.14.1 – 2026-12-08
+
+- Admin-Bereich: Eingabefelder, Auswahllisten, Datumsfelder und Knöpfe sind in einer Reihe gleich hoch (z. B. beim Anlegen von Schüler-, Admin- und Vorführkonten, Filter, Termine)
+
 ## 1.14.0 – 2026-12-08
 
 - Präsentation: Sprechernotizen als kurze Stichpunkte statt Fließtext (Referentenansicht, Notizen-Leiste, Lesemodus)
