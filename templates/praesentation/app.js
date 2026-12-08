@@ -450,7 +450,10 @@
     $('#notesbox').innerHTML='<h4>Notizen · Folie '+(state.i+1)+'</h4>'+notesHtml(s)+(left>0?'<p style="color:var(--blue2);font-size:.9rem">Noch '+left+' Einblendung'+(left>1?'en':'')+' auf dieser Folie</p>':'')+(nx?'<div class="next"><b>Nächste Folie:</b> '+titleOf(nx)+'</div>':'');
     syncRef();
   }
-  function notesHtml(s){ var n=$('.notes',s); if(!n) return ''; return $$('p',n).filter(function(p){return !p.hidden;}).map(function(p){return '<p>'+p.innerHTML+'</p>';}).join(''); }
+  /* Stichpunkte der Folie (ohne die der anderen Fassung) */
+  function slideNotes(s){ var n=$('.notes',s); if(!n) return ''; var li=$$('li',n).filter(function(x){ return !x.hidden && x.textContent.trim(); }); return li.length?'<ul>'+li.map(function(x){ return '<li>'+x.innerHTML+'</li>'; }).join('')+'</ul>':''; }
+  /* dazu die eigenen Stichpunkte aus diesem Browser */
+  function notesHtml(s){ var own=(ownNotes()[s.dataset.id]||[]); return slideNotes(s)+(own.length?'<ul class="own">'+own.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>':''); }
   function titleOf(s){ var h=$('h2,h1',s); if(!h) return ''; var vis=$$('span',h).filter(function(x){return x.dataset.only && !x.hidden;}); return vis.length?vis[0].textContent:h.textContent; }
   function go(d){
     if(state.mode!=='present') return;
@@ -521,25 +524,55 @@
     if(state.mode==='present') show(i,false); else { state.i=i; list[i].scrollIntoView({block:'start',behavior:'smooth'}); }
   });
 
-  /* Referentenansicht */
-  var ref=null, refStart=0, refTimer=null;
+  /* Referentenansicht: Stichpunkte der Folie, eigene Stichpunkte (in diesem Browser gespeichert) und unten rechts eine Vorschau dessen, was das Publikum sieht */
+  var ref=null, refStart=0, refTimer=null, refSlide=null;
+  var REF_CSS='body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#f1f4f8;color:#1c2733}header{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:12px 18px;background:#153d6f;color:#fff}header b{margin-right:auto;font-size:1.1rem}button{font:inherit;border:0;border-radius:7px;padding:8px 16px;background:#fff;color:#153d6f;font-weight:700;cursor:pointer}#t{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:700}main{padding:18px 22px 300px;font-size:1.3rem;line-height:1.5;max-width:58ch}h1{font-size:1.45rem;color:#142f50;margin:0 0 12px;line-height:1.25}ul{margin:0;padding-left:1.2em;display:grid;gap:6px}h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#2e5e9a;margin:22px 0 8px}#own li span{margin-right:8px}#own li button{padding:0 8px;background:none;color:#b3261e;font-size:1.1rem}#add{display:flex;gap:8px;margin-top:10px}#add input{flex:1;font:inherit;font-size:1.05rem;padding:8px 10px;border:1px solid #b9c4d3;border-radius:7px}#add button{background:#153d6f;color:#fff}.next{margin-top:22px;padding-top:12px;border-top:1px solid #d7dee8;color:#5d6877;font-size:1.05rem}#pv{position:fixed;right:16px;bottom:16px;width:min(40vw,400px);border-radius:8px;box-shadow:0 6px 24px #0003;background:#fff;overflow:hidden}#pv small{display:block;padding:4px 8px;font-size:.75rem;color:#5d6877;background:#e6ebf2}';
+  function ownNotes(){ try{ return JSON.parse(LS('kw-praes-eigene')||'{}')||{}; }catch(e){ return {}; } }
+  function setOwn(id,arr){ var o=ownNotes(); if(arr.length) o[id]=arr; else delete o[id]; LS('kw-praes-eigene',JSON.stringify(o)); }
   $('#btn-ref').addEventListener('click',function(){
-    var w=null; try{ w=window.open('','kw-referent','width=900,height=700'); }catch(e){ w=null; }
+    var w=null; try{ w=window.open('','kw-referent','width=1000,height=760'); }catch(e){ w=null; }
     if(!w){ if(!app.classList.contains('shownotes')) toggleNotes(); return; }
-    ref=w; refStart=Date.now();
-    w.document.open(); w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Referentenansicht</title><style>body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#f1f4f8;color:#1c2733}header{display:flex;gap:10px;align-items:center;padding:12px 18px;background:#153d6f;color:#fff}header b{margin-right:auto;font-size:1.1rem}button{font:inherit;border:0;border-radius:7px;padding:8px 16px;background:#fff;color:#153d6f;font-weight:700;cursor:pointer}#t{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:700}main{padding:18px 22px;font-size:1.25rem;line-height:1.6}h1{font-size:1.5rem;color:#142f50;margin:0 0 10px}.next{margin-top:18px;padding-top:12px;border-top:1px solid #d7dee8;color:#5d6877;font-size:1.05rem}</style></head><body><header><b id="c"></b><span id="t">0:00</span><button id="p">Zurück</button><button id="n">Weiter</button></header><main id="m"></main></body></html>');
+    ref=w; refStart=Date.now(); refSlide=null;
+    w.document.open(); w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Referentenansicht</title><style>'+REF_CSS+'</style></head><body><header><b id="c"></b><span id="t">0:00</span><button id="p">Zurück</button><button id="n">Weiter</button></header><main><h1 id="h"></h1><div id="m"></div><h2>Eigene Stichpunkte</h2><ul id="own"></ul><form id="add"><input id="ownin" placeholder="Eigenen Stichpunkt zu dieser Folie hinzufügen" autocomplete="off"><button type="submit">Hinzufügen</button></form><div id="nx" class="next"></div></main><div id="pv"><small>Publikum sieht</small><div id="pvh"></div></div></body></html>');
     w.document.close();
-    w.document.getElementById('p').onclick=function(){ go(-1); };
-    w.document.getElementById('n').onclick=function(){ go(1); };
-    w.document.addEventListener('keydown',function(e){ if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(1);} if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(-1);} });
-    clearInterval(refTimer); refTimer=setInterval(function(){ if(!ref||ref.closed) return; var s=Math.floor((Date.now()-refStart)/1000); ref.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); },1000);
+    var d=w.document;
+    d.getElementById('p').onclick=function(){ go(-1); };
+    d.getElementById('n').onclick=function(){ go(1); };
+    d.addEventListener('keydown',function(e){ if(e.target && e.target.tagName==='INPUT') return; if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();go(1);} if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){e.preventDefault();go(-1);} });
+    d.getElementById('add').addEventListener('submit',function(e){ e.preventDefault(); var inp=d.getElementById('ownin'), v=inp.value.trim(); if(!v) return; var id=list[state.i].dataset.id, a=(ownNotes()[id]||[]).concat([v.slice(0,300)]); setOwn(id,a); inp.value=''; renderOwn(); renderNotes(); });
+    d.getElementById('own').addEventListener('click',function(e){ var b=e.target.closest('button[data-del]'); if(!b) return; var id=list[state.i].dataset.id, a=(ownNotes()[id]||[]).slice(); a.splice(+b.dataset.del,1); setOwn(id,a); renderOwn(); renderNotes(); });
+    // Vorschau in einem Shadow-DOM, damit die Folien-Styles die Referentenseite nicht verändern
+    var host=d.getElementById('pvh'), root=host.attachShadow({mode:'open'});
+    var css=$$('style').map(function(x){ return x.textContent; }).join('\n').replace(/:root/g,':host');
+    root.innerHTML='<style>'+css+'\n:host{display:block}*{animation:none!important;transition:none!important}.slide{box-shadow:none!important;border-radius:0!important}</style><div class="app present" id="pvapp"></div>';
+    clearInterval(refTimer); refTimer=setInterval(function(){ if(!ref||ref.closed){ clearInterval(refTimer); return; } var s=Math.floor((Date.now()-refStart)/1000); ref.document.getElementById('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); syncPreview(); },1000);
     syncRef();
   });
+  function renderOwn(){
+    if(!ref||ref.closed) return;
+    var a=ownNotes()[list[state.i].dataset.id]||[];
+    ref.document.getElementById('own').innerHTML=a.length?a.map(function(t,i){ return '<li><span>'+esc(t)+'</span><button type="button" data-del="'+i+'" title="Stichpunkt löschen" aria-label="Stichpunkt löschen">×</button></li>'; }).join(''):'<li style="list-style:none;margin-left:-1.2em;color:#5d6877;font-size:1rem">Noch keine. Sie werden in diesem Browser gespeichert.</li>';
+  }
+  function syncPreview(){
+    try{
+      var host=ref.document.getElementById('pvh'), box=host.shadowRoot.getElementById('pvapp'), s=list[state.i], c=s.cloneNode(true);
+      c.classList.remove('enter','back');
+      // Auswahlfelder behalten ihren aktuellen Wert beim Klonen nicht
+      var src=$$('select',s), dst=c.querySelectorAll('select'); src.forEach(function(x,i){ if(dst[i]) dst[i].selectedIndex=x.selectedIndex; });
+      box.style.setProperty('--sw',host.clientWidth+'px');
+      box.replaceChildren(c);
+    }catch(e){}
+  }
   function syncRef(){
     if(!ref||ref.closed) return;
     var s=list[state.i], nx=list[state.i+1], left=frags(s).length-state.frag;
-    try{ ref.document.getElementById('c').textContent='Folie '+(state.i+1)+' / '+list.length+' · '+(state.aud==='eltern'?'Eltern':'Schüler')+(left>0?' · noch '+left+' Einblendung'+(left>1?'en':''):'');
-      ref.document.getElementById('m').innerHTML='<h1>'+esc(titleOf(s))+'</h1>'+notesHtml(s)+(nx?'<div class="next"><b>Nächste Folie:</b> '+esc(titleOf(nx))+'</div>':'<div class="next">Letzte Folie</div>'); }catch(e){}
+    try{ var d=ref.document;
+      d.getElementById('c').textContent='Folie '+(state.i+1)+' / '+list.length+' · '+(state.aud==='eltern'?'Eltern':'Schüler')+(left>0?' · noch '+left+' Einblendung'+(left>1?'en':''):'');
+      d.getElementById('h').textContent=titleOf(s);
+      d.getElementById('m').innerHTML=slideNotes(s);
+      d.getElementById('nx').innerHTML=nx?'<b>Nächste Folie:</b> '+esc(titleOf(nx)):'Letzte Folie';
+      if(refSlide!==s){ refSlide=s; renderOwn(); }
+      syncPreview(); }catch(e){}
   }
 
   /* ================= Start ================= */
