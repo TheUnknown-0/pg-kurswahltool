@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.13.2 – 2026-12-08
+
+- Präsentation: Aufzählungsringe richten sich an der Schrift aus und stehen jetzt auf Höhe der Textmitte
+- Präsentation: Tabellen scrollen in der Vorführung nie; die Tabelle „Präsentation oder Lernleistung“ ist kompakter und passt ohne Scrollen auf die Folie
+- Präsentation: „Klasse 9“, „40 %“ und „§ 44“ werden nicht mehr auseinandergerissen
+
 ## 1.13.1 – 2026-12-08
 
 - Präsentation: Aufzählungspunkte (Ringe) sitzen mittig zur ersten Textzeile, einzelne Wörter rutschen nicht mehr allein in eine neue Zeile
