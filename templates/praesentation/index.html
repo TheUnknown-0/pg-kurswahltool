@@ -149,9 +149,10 @@ details.grp summary small{font-weight:500;color:var(--ink-2);margin-left:6px}
 .pnl.top{border-top:calc(var(--u)*.35) solid var(--navy)}
 .pnl.top.pk{border-top-color:var(--pk)} .pnl.top.sp{border-top-color:var(--sp)} .pnl.top.pf{border-top-color:var(--blue3)} .pnl.top.red{border-top-color:var(--red)} .pnl.top.green{border-top-color:var(--green)} .pnl.top.grey{border-top-color:var(--ink-3)}
 ul.ck,ul.dot{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--u)*.7)}
-ul.ck li,ul.dot li{position:relative;padding-left:calc(var(--u)*2.1)}
+ul.ck li,ul.dot li{position:relative;padding-left:calc(var(--u)*2.1);text-wrap:pretty}
 ul.ck li::before{content:"";position:absolute;left:calc(var(--u)*.2);top:calc(var(--u)*.45);width:calc(var(--u)*.55);height:calc(var(--u)*1);border:solid var(--navy);border-width:0 calc(var(--u)*.28) calc(var(--u)*.28) 0;transform:rotate(45deg)}
-ul.dot li::before{content:"";position:absolute;left:calc(var(--u)*.25);top:calc(var(--u)*.5);width:calc(var(--u)*.85);height:calc(var(--u)*.85);border-radius:50%;background:var(--paper);border:calc(var(--u)*.25) solid var(--navy)}
+/* Ring mittig zur ersten Textzeile (Zeilenhöhe 1.38), daher in em statt in --u */
+ul.dot li::before{content:"";position:absolute;left:calc(var(--u)*.25);top:calc(.69em - .32em);box-sizing:border-box;width:.64em;height:.64em;border-radius:50%;background:var(--paper);border:.14em solid var(--navy)}
 ul.tight{gap:calc(var(--u)*.4)}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.55) calc(var(--u)*1.6);font-size:calc(var(--u)*1.45);align-content:start}
 .sgrid h3{grid-column:1/-1;margin-top:calc(var(--u)*.4)}
