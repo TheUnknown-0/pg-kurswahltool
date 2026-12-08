@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.13.1 – 2026-12-08
+
+- Präsentation: Aufzählungspunkte (Ringe) sitzen mittig zur ersten Textzeile, einzelne Wörter rutschen nicht mehr allein in eine neue Zeile
+
 ## 1.13.0 – 2026-12-07
 
 - Datenschutzseite: zeigt nur noch den Text, den die Schule unter Einstellungen selbst einträgt (Absätze, Überschriften mit „## “, Aufzählungen mit „- “, Links), dazu den Impressum-Link. Ohne Text steht dort nur ein Hinweis
