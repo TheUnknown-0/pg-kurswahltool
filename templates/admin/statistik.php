@@ -98,6 +98,18 @@ $countTable = static function (string $title, array $rows) use ($max): string {
     </div>
   </section>
   <?php endif; ?>
+  <section class="card" id="ausland">
+    <h3>Auslandsjahr</h3>
+    <p class="muted small">Geplant: <?= $stat['auslandZahl']['ja'] ?> · nicht geplant: <?= $stat['auslandZahl']['nein'] ?> · noch keine Angabe: <?= $stat['auslandZahl']['offen'] ?></p>
+    <?php if ($stat['ausland']): ?>
+    <div class="tablewrap"><table>
+      <tr><th>Name</th><th>Klasse</th><th>E-Mail-Adresse</th></tr>
+      <?php foreach ($stat['ausland'] as $a): ?>
+      <tr><td><?= e($a['name']) ?></td><td><?= e($a['klasse']) ?></td><td><?= $a['mail'] !== '' ? e($a['mail']) : '<span class="muted">fehlt</span>' ?></td></tr>
+      <?php endforeach; ?>
+    </table></div>
+    <?php endif; ?>
+  </section>
   <section class="card" id="matrix">
     <h3>Kombinationen je Halbjahr</h3>
     <p class="muted small">Wie viele Schüler zwei Kurse im selben Halbjahr belegen. Kurse mit 0 gemeinsamen Schülern können parallel

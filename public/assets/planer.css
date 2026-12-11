@@ -71,6 +71,8 @@ select.sel:focus{outline:3px solid #2b70b92d;border-color:var(--blue2)}
 .langrow>span{font-weight:500}
 .klfield{display:inline-flex;align-items:center;gap:8px}
 .klfield span{font-size:.85rem;color:var(--ink-2)}
+.mailfield[hidden]{display:none}
+.mailfield input{width:100%;max-width:360px;border:1px solid var(--line-strong);border-radius:7px;padding:10px 12px;background:#fff;font:inherit}
 .klfield input{width:84px;border:1px solid var(--line-strong);border-radius:7px;padding:8px 10px;background:#fff}
 .klfield input:focus{outline:3px solid #2b70b92d;border-color:var(--blue2)}
 .klhint{color:var(--ink-2);font-size:.82rem}
