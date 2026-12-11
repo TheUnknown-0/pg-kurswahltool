@@ -4,6 +4,10 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.15.1 – 2026-12-11
+
+- Planer: Die Angabe zum Auslandsjahr ist Pflicht. Ohne Antwort (oder bei Ja ohne gültige E-Mail-Adresse) zeigt die Prüfung einen Fehler, und „Wahl abgeben“ springt zum Feld statt abzugeben
+
 ## 1.15.0 – 2026-12-11
 
 - Präsentation: In der Übersicht lässt sich jede Folie ein- und ausblenden (je Fassung). Ausgeblendete Folien werden beim Vortrag übersprungen und nicht gedruckt; die Auswahl wird mit den Angaben gespeichert

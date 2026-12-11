@@ -529,8 +529,8 @@ function evaluate(){
 
   /* --- Weitere Angaben --- */
   const G4='Weitere Angaben';
-  if(st.ausland==='') add('warn','Gib oben an, ob du ein Auslandsjahr planst',G4);
-  else if(st.ausland==='ja') ok(mailOk(st.auslandMail),'E-Mail-Adresse für das Auslandsjahr angegeben',G4);
+  if(st.ausland==='') add('error','Pflichtangabe: Gib oben an, ob du ein Auslandsjahr planst',G4);
+  else if(st.ausland==='ja') ok(mailOk(st.auslandMail),mailOk(st.auslandMail)?'Auslandsjahr geplant, E-Mail-Adresse angegeben':'Pflichtangabe: Gib eine gültige E-Mail-Adresse für das Auslandsjahr an',G4);
   else add('ok','Kein Auslandsjahr geplant',G4);
   return {R,total,hours,einbring,minK,lkCourses,gkCourses,E,theo,sportCourses,zCourses};
 }
@@ -1464,6 +1464,11 @@ function lockText(){
   return null;
 }
 async function submitChoice(){
+  // Pflichtangabe Auslandsjahr: ohne sie keine Abgabe
+  if(st.ausland==='' || (st.ausland==='ja' && !mailOk(st.auslandMail))){
+    showIo(st.ausland===''?'Bitte gib vor der Abgabe an, ob du ein Auslandsjahr planst.':'Bitte gib vor der Abgabe eine gültige E-Mail-Adresse für das Auslandsjahr an.','error');
+    $('#ausland').scrollIntoView({block:'center'}); (st.ausland===''?$('#ausland button'):$('#ausland-mail')).focus(); return;
+  }
   const ev=evaluate(), errs=ev.R.filter(r=>r.level==='error').length;
   if(errs && !confirm(`Deine Wahl ist laut Planer noch nicht zulässig (${errs} ${errs===1?'Punkt':'Punkte'} offen). Trotzdem abgeben?`)) return;
   if(!confirm('Wahl jetzt verbindlich abgeben?\n\nDanach kannst du nichts mehr ändern, bis die Schule deine Wahl wieder freischaltet.')) return;
@@ -1784,7 +1789,7 @@ const setBlock = (id, y) => { const a=[...sems(id)]; a[2*y]=a[2*y+1]=true; st.se
 const hasBlock = id => { const a=sems(id); return (a[0]&&a[1])||(a[2]&&a[3]); };
 
 // Fehler, die nach allen Pflicht-Schritten noch offen wären (Sport kommt später, die Mindestzahl füllt man im Ankreuzmodus auf)
-const wzProjErrors = d => withState(d, ()=>{ normalize(); return evaluate().R.filter(r=>r.level==='error' && !(r.group==='Umfang und Einbringung' && r.text.startsWith('Mindestens')) && !(r.group==='Belegverpflichtungen' && /Sport|Ballspiel|Rudern/.test(r.text))).length; });
+const wzProjErrors = d => withState(d, ()=>{ normalize(); return evaluate().R.filter(r=>r.level==='error' && r.group!=='Weitere Angaben' && !(r.group==='Umfang und Einbringung' && r.text.startsWith('Mindestens')) && !(r.group==='Belegverpflichtungen' && /Sport|Ballspiel|Rudern/.test(r.text))).length; });
 const wzEinbring = d => withState(d, ()=>{ normalize(); return evaluate().einbring; });
 const WZ_OBL = ['fs','nw','af2','kf'];
 // Erfüllt die restlichen Pflicht-Schritte ab Index from mit der jeweils günstigsten Antwort
@@ -2083,7 +2088,7 @@ const WZ_STEPS = [
 
   {id:'ausland', title:'Auslandsjahr',
     plan:()=>({ask:true}),
-    hint:()=>'Die Schule möchte wissen, wer ein Auslandsjahr plant. Dann gib bitte eine E-Mail-Adresse an, unter der sie dich dazu erreicht.',
+    hint:()=>'Pflichtangabe: Die Schule möchte wissen, wer ein Auslandsjahr plant. Dann gib bitte eine E-Mail-Adresse an, unter der sie dich dazu erreicht.',
     init:()=>({ja:st.ausland||null, mail:st.auslandMail||''}),
     valid:(p,a)=>a.ja==='nein' || (a.ja==='ja' && mailOk(a.mail)),
     apply:(d,p,a)=>{ if(!a) return; d.ausland=a.ja||''; d.auslandMail=a.ja==='ja' ? String(a.mail||'').trim() : ''; },
