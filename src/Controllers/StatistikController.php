@@ -119,7 +119,7 @@ final class StatistikController extends Controller
             ? ['p.id IS NULL', []]
             : ['p.jahrgang = ?', [$jg]];
         $rows = $db->fetchAll(
-            "SELECT s.summary, s.submitted_at, s.user_id AS has_sel
+            "SELECT u.login, u.display_name, p.name, p.klasse, s.summary, s.submitted_at, s.user_id AS has_sel
              FROM users u
              LEFT JOIN school_pdfs p ON p.user_id = u.id AND p.active = 1
              LEFT JOIN selections s ON s.user_id = u.id
@@ -130,7 +130,9 @@ final class StatistikController extends Controller
         $stat = ['students' => count($rows), 'saved' => 0, 'submitted' => 0, 'errors' => 0, 'counted' => 0,
             'kurse' => [], 'sport' => [], 'zusatz' => [], 'lk' => [], 'lkPaare' => [], 'pf3' => [], 'pf4' => [], 'pk5' => [], 'pkForm' => [],
             // Je Halbjahr: wie viele Schüler zwei Kurse zugleich belegen (für die Bänder im Stundenplan); LK und GK getrennt
-            'matrix' => [[], [], [], []], 'ersatz' => []];
+            'matrix' => [[], [], [], []], 'ersatz' => [],
+            // Auslandsjahr: Anzahl je Antwort und die Liste derer, die eines planen (mit E-Mail-Adresse)
+            'auslandZahl' => ['ja' => 0, 'nein' => 0, 'offen' => 0], 'ausland' => []];
         $inc = static function (array &$a, string $k, int $by = 1): void { $a[$k] = ($a[$k] ?? 0) + $by; };
         foreach ($rows as $r) {
             if ($r['has_sel'] !== null) {
@@ -171,6 +173,15 @@ final class StatistikController extends Controller
                     }
                 }
             }
+            $aus = (string) ($sum['ausland'] ?? '');
+            $stat['auslandZahl'][in_array($aus, ['ja', 'nein'], true) ? $aus : 'offen']++;
+            if ($aus === 'ja') {
+                $stat['ausland'][] = [
+                    'name' => (string) ($r['name'] ?: ($r['display_name'] ?: $r['login'])),
+                    'klasse' => (string) ($r['klasse'] ?? ''),
+                    'mail' => is_string($sum['auslandMail'] ?? null) ? mb_substr($sum['auslandMail'], 0, 120) : '',
+                ];
+            }
             foreach ((array) ($sum['ersatz'] ?? []) as $kurs => $alt) {
                 $stat['ersatz'][(string) $kurs][(string) $alt] = ($stat['ersatz'][(string) $kurs][(string) $alt] ?? 0) + 1;
             }
@@ -202,6 +213,7 @@ final class StatistikController extends Controller
             uksort($m, static fn (string $a, string $b): int => [$m[$b][$b], $a] <=> [$m[$a][$a], $b]);
             $stat['matrix'][$i] = $m;
         }
+        usort($stat['ausland'], static fn (array $a, array $b): int => [$a['klasse'], $a['name']] <=> [$b['klasse'], $b['name']]);
         foreach ($stat['ersatz'] as $k => $alts) {
             arsort($alts);
             $stat['ersatz'][$k] = $alts;

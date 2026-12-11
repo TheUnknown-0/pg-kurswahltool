@@ -171,6 +171,7 @@
         <li>Schülerkonto: Login (vorname.nachname), Name, Passwort nur als Hash, Zeitpunkt der letzten Anmeldung.</li>
         <li>Kurswahl-PDF vom Schulserver mit Name, Klasse, Jahrgang und Schüler-ID.</li>
         <li>Die Kurswahl selbst: Planung, letzter Speicherstand, Abgabe mit Prüfcode und Verlauf der Abgaben.</li>
+        <li>Angabe, ob ein Auslandsjahr geplant ist, und in diesem Fall eine E-Mail-Adresse für Rückfragen (freiwillig vom Schüler eingetragen).</li>
         <li>Sicherheit: fehlgeschlagene Anmeldeversuche mit IP-Adresse (ein Tag), Protokoll der Admin-Aktionen mit IP-Adresse.</li>
         <li>Ein technisch nötiges Sitzungs-Cookie (kurswahl_session), endet nach höchstens acht Stunden ohne Nutzung. Keine Analyse- oder Werbedienste, keine Inhalte von fremden Servern.</li>
         <li>Nur im Browser der Schüler: Planung zum Ausprobieren ohne Anmeldung, selbst hochgeladene PDF, noch nicht gespeicherte Änderungen.</li>

@@ -119,6 +119,12 @@ details.grp summary small{font-weight:500;color:var(--ink-2);margin-left:6px}
 .read .notes::before{content:"Erläuterung";display:block;font-size:.75rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--blue2);margin-bottom:4px}
 .read .notes p{margin:.3em 0;max-width:75ch}
 .read .notes ul,.notesbox ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.ovrow{display:flex;align-items:center;gap:8px}
+.ovrow [data-goto]{flex:1;min-width:0}
+.ovtog{flex:none;box-sizing:border-box;min-height:30px;min-width:8.5em;padding:0 10px;border:1px solid var(--strong);border-radius:6px;background:#fff;color:var(--navy);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.ovtog[aria-pressed="false"]{background:var(--tint);border-color:var(--line);color:var(--ink-2)}
+.ovrow.off [data-goto] span:last-child{color:var(--ink-3);text-decoration:line-through}
+.ovhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:4px 0 6px;font-size:.88rem;color:var(--ink-2)}
 .notesbox ul.own{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--blue2)}
 .read .hint-keys{display:none}
 

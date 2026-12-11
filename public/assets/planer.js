@@ -148,7 +148,7 @@ let st = {
   meta:{wpfInf:false,wpfSw:false,wpfDs:false,ruderAg:false,befreit:false},
   pkForm:'praes',
   roles:{lk1:null,lk2:null,pf3:null,pf4:null,pk5:null},
-  sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}
+  sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}, ausland:'', auslandMail:''
 };
 function mergeState(o){ if(o && typeof o==='object') st={...st,...o,langs:{...st.langs,...o.langs},langKl:o.langKl?{...o.langKl}:(o.langs?{}:{...st.langKl}),meta:{...st.meta,...o.meta},roles:{...st.roles,...o.roles}}; }
 function load(){
@@ -188,6 +188,7 @@ function buildSummary(){
     pkForm:st.pkForm==='bll'?'Besondere Lernleistung':'Präsentationsprüfung', pkField:st.pkForm==='bll'?'BLL_0':'Praesentation_0',
     sems:perSem, checks, fieldKeys:checks.map(c=>TEMPLATE_KEYS().get(c)).filter(Boolean),
     ersatz:Object.fromEntries(Object.entries(st.ersatz||{}).filter(([id,alt])=>S[id]&&S[alt]).map(([id,alt])=>[S[id].name, S[alt].name])),
+    ausland:st.ausland, auslandMail:st.ausland==='ja' ? String(st.auslandMail||'').trim() : '',
   };
 }
 
@@ -294,6 +295,8 @@ function normalize(){
     const alt=st.ersatz[id];
     if(!UNSICHER.has(id) || !semsOf(id).some(Boolean) || !S[alt] || S[alt].notOffered || alt===id || semsOf(alt).some(Boolean)) delete st.ersatz[id];
   });
+  if(st.ausland!=='ja' && st.ausland!=='nein') st.ausland='';
+  if(typeof st.auslandMail!=='string') st.auslandMail='';
 }
 load();
 applyProfile();
@@ -364,6 +367,8 @@ function toggleSem(id,i){
   if(on) dropPartner(id);
 }
 
+// Einfache Prüfung einer E-Mail-Adresse (Name@Domain.Endung, ohne Leerzeichen)
+const mailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim()) && String(v).trim().length<=120;
 /* =========================== Validation =========================== */
 function evaluate(){
   const R=[]; // {level, text, group}
@@ -522,6 +527,11 @@ function evaluate(){
   ok(einbring<=24, `Höchstens 24 einbringpflichtige Grundkurse (aktuell ${einbring}); es müssen genau 24 eingebracht werden`, G3);
   if(einbring<24 && einbring>0) add('info',`${24-einbring} weitere Grundkurse kannst du frei zum Einbringen wählen`,G3);
 
+  /* --- Weitere Angaben --- */
+  const G4='Weitere Angaben';
+  if(st.ausland==='') add('warn','Gib oben an, ob du ein Auslandsjahr planst',G4);
+  else if(st.ausland==='ja') ok(mailOk(st.auslandMail),'E-Mail-Adresse für das Auslandsjahr angegeben',G4);
+  else add('ok','Kein Auslandsjahr geplant',G4);
   return {R,total,hours,einbring,minK,lkCourses,gkCourses,E,theo,sportCourses,zCourses};
 }
 
@@ -853,6 +863,16 @@ $('#pkform').querySelectorAll('button').forEach(b=>{
   b.onclick=()=>{ st.pkForm=b.dataset.v; $('#pkform').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
     if(st.pkForm==='praes' && st.roles.pk5 && isPF(st.roles.pk5)) st.roles.pk5=null; update(); };
 });
+// Auslandsjahr: Ja/Nein, bei Ja eine E-Mail-Adresse
+function syncAusland(){
+  $('#ausland').querySelectorAll('button').forEach(b=>{ const on=st.ausland===b.dataset.v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $('#ausland-mail-wrap').hidden=st.ausland!=='ja';
+  if(document.activeElement!==$('#ausland-mail')) $('#ausland-mail').value=st.auslandMail||'';
+}
+$('#ausland').querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ st.ausland=b.dataset.v; syncAusland(); update(); if(st.ausland==='ja' && !st.auslandMail) $('#ausland-mail').focus(); }; });
+$('#ausland-mail').oninput=e=>{ st.auslandMail=e.target.value; save(); };
+$('#ausland-mail').onchange=()=>update();
+syncAusland();
 $('#name').value=st.name||''; $('#name').oninput=e=>{st.name=e.target.value;save();};
 $('#klasse').value=st.klasse||''; $('#klasse').oninput=e=>{st.klasse=e.target.value;save();};
 $('#jahrgang').value=st.jahrgang||''; $('#jahrgang').oninput=e=>{st.jahrgang=e.target.value;save();};
@@ -867,6 +887,7 @@ function syncControls(){
   $('#klasse').value=st.klasse||'';
   $('#jahrgang').value=st.jahrgang||'';
   $('#schuelerid').value=st.schuelerId||'';
+  syncAusland();
   renderLangs();
 }
 $('#print').onclick=()=>{ renderPrint(); window.print(); };
@@ -906,7 +927,7 @@ function sanitizeImport(o){
     meta:{wpfInf:false,wpfSw:false,wpfDs:false,ruderAg:false,befreit:false},
     pkForm: o.pkForm==='bll' ? 'bll' : 'praes',
     roles:{lk1:null,lk2:null,pf3:null,pf4:null,pk5:null},
-    sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}
+    sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}, ausland:'', auslandMail:''
   };
   n.langKl = o.langs ? {} : {en:3};
   if(o.langs) Object.keys(n.langs).forEach(k=>{ if(langVals.includes(o.langs[k])) n.langs[k]=o.langs[k]; });
@@ -917,6 +938,8 @@ function sanitizeImport(o){
   if(Array.isArray(o.sport)) [0,1,2,3].forEach(i=>{ const c=o.sport[i]; if(c && SPORT_BY_SEM[i].includes(c)) n.sport[i]=c; });
   if(o.zusatz) Object.keys(o.zusatz).forEach(id=>{ if(Z[id]){ const a=bool4(o.zusatz[id]); if(a) n.zusatz[id]=a; } });
   if(o.ersatz && typeof o.ersatz==='object') Object.keys(o.ersatz).forEach(id=>{ if(S[id] && S[o.ersatz[id]]) n.ersatz[id]=o.ersatz[id]; });
+  if(o.ausland==='ja' || o.ausland==='nein') n.ausland=o.ausland;
+  if(typeof o.auslandMail==='string') n.auslandMail=o.auslandMail.trim().slice(0,120);
   return n;
 }
 $('#import').onclick=()=>$('#importfile').click();
@@ -1686,7 +1709,7 @@ const blankState = () => ({
   name:'', klasse:'', jahrgang:'', schuelerId:'', langs:{en:'early',fr:'none',la:'none',sp:'none'}, langKl:{en:3},
   meta:{wpfInf:false,wpfSw:false,wpfDs:false,ruderAg:false,befreit:false},
   pkForm:'praes', roles:{lk1:null,lk2:null,pf3:null,pf4:null,pk5:null},
-  sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}
+  sem:{}, sport:[null,null,null,null], zusatz:{}, ersatz:{}, ausland:'', auslandMail:''
 });
 const clone = o => JSON.parse(JSON.stringify(o));
 // Führt fn mit dem Entwurf d als globalem Zustand aus, damit alle bestehenden Regeln wiederverwendet werden
@@ -1759,11 +1782,8 @@ function wzRoleOptions(d, r){
 /* ---- Hilfen für Blöcke und Zählung ---- */
 const setBlock = (id, y) => { const a=[...sems(id)]; a[2*y]=a[2*y+1]=true; st.sem[id]=a; };
 const hasBlock = id => { const a=sems(id); return (a[0]&&a[1])||(a[2]&&a[3]); };
-// Fehler ohne die Mindestzahl-Regeln (die füllt der Schritt „Kurse auffüllen“)
-const wzErrors = d => withState(d, ()=>{ normalize(); return evaluate().R.filter(r=>r.level==='error' && !(r.group==='Umfang und Einbringung' && r.text.startsWith('Mindestens'))).length; });
-const wzCounts = d => withState(d, ()=>{ normalize(); const ev=evaluate(); return {total:ev.total, minK:ev.minK, hours:ev.hours}; });
 
-// Fehler, die nach allen Pflicht-Schritten noch offen wären (Sport und Mindestzahl kommen später)
+// Fehler, die nach allen Pflicht-Schritten noch offen wären (Sport kommt später, die Mindestzahl füllt man im Ankreuzmodus auf)
 const wzProjErrors = d => withState(d, ()=>{ normalize(); return evaluate().R.filter(r=>r.level==='error' && !(r.group==='Umfang und Einbringung' && r.text.startsWith('Mindestens')) && !(r.group==='Belegverpflichtungen' && /Sport|Ballspiel|Rudern/.test(r.text))).length; });
 const wzEinbring = d => withState(d, ()=>{ normalize(); return evaluate().einbring; });
 const WZ_OBL = ['fs','nw','af2','kf'];
@@ -1791,49 +1811,6 @@ function wzAllowed(id, d, p){
   });
 }
 function lazy(fn){ let v; return () => v===undefined ? (v=fn()) : v; }
-
-function wzCandidates(d){
-  return withState(d, ()=>{
-    const out=[];
-    SUBJECTS.forEach(s=>{
-      if(s.id==='spo' || s.gk===false || s.notOffered) return;
-      if(partnerOf(s.id) && sems(partnerOf(s.id)).some(Boolean)) return;
-      if(s.needsWpf && !st.meta[s.needsWpf]) return;
-      if(s.lang && st.langs[s.id]==='none') return;
-      const allowed=s.sems||[1,2,3,4], a=sems(s.id);
-      [0,1].forEach(y=>{
-        if(!allowed.includes(2*y+1) || !allowed.includes(2*y+2) || a[2*y] || a[2*y+1]) return;
-        out.push({key:`s:${s.id}:${y}`, name:s.name, y, part:a.some(Boolean)});
-      });
-    });
-    ZUSATZ.forEach(z=>{
-      if((st.zusatz[z.id]||[]).some(Boolean)) return;
-      [0,1].forEach(y=>{ if(z.sems.includes(2*y+1) && z.sems.includes(2*y+2)) out.push({key:`z:${z.id}:${y}`, name:z.name, y, zusatz:true, pair:!!z.pair, zid:z.id}); });
-    });
-    return out;
-  });
-}
-function wzApplyKey(d, key){
-  const [t,id,y]=key.split(':');
-  withState(d, ()=>{
-    if(t==='s') setBlock(id,+y);
-    else { const a=[...(st.zusatz[id]||[false,false,false,false])]; a[2*y]=a[2*y+1]=true; st.zusatz[id]=a; }
-  });
-}
-// Vorschlag: zuerst Fächer ergänzen, die schon ein Jahr belegt sind, dann weitere Grundkurse in Listenreihenfolge
-function wzSuggest(base){
-  const d=clone(base), keys=[];
-  const cands=wzCandidates(base).filter(c=>!c.zusatz);
-  const order=[...cands.filter(c=>c.part), ...cands.filter(c=>!c.part)];
-  let err=wzErrors(d);
-  for(const c of order){
-    const n=wzCounts(d); if(n.total>=n.minK && n.hours>=66) break;
-    const t=clone(d); wzApplyKey(t,c.key);
-    const e=wzErrors(t);
-    if(e<=err){ wzApplyKey(d,c.key); keys.push(c.key); err=e; }
-  }
-  return keys;
-}
 
 /* ---- Bausteine für die Oberfläche ---- */
 function wzCards(opts, selected, onPick){
@@ -2104,52 +2081,29 @@ const WZ_STEPS = [
       el.appendChild(g);
     }},
 
-  {id:'extra', title:'Kurse auffüllen',
+  {id:'ausland', title:'Auslandsjahr',
     plan:()=>({ask:true}),
-    hint:()=>'Der Planer schlägt weitere Grundkurse vor, bis du mindestens 40 Kurse (auch bei Sportbefreiung) und 66 Jahreswochenstunden erreichst. Zuerst ergänzt er Fächer, die du schon ein Jahr belegst, danach weitere Fächer in der Reihenfolge der Fächerliste – das ist keine inhaltliche Empfehlung. Tausche frei aus.',
-    init:d=>wzSuggest(d),
-    valid:()=>true,
-    apply:(d,p,a)=>{ (a||[]).forEach(k=>wzApplyKey(d,k)); },
+    hint:()=>'Die Schule möchte wissen, wer ein Auslandsjahr plant. Dann gib bitte eine E-Mail-Adresse an, unter der sie dich dazu erreicht.',
+    init:()=>({ja:st.ausland||null, mail:st.auslandMail||''}),
+    valid:(p,a)=>a.ja==='nein' || (a.ja==='ja' && mailOk(a.mail)),
+    apply:(d,p,a)=>{ if(!a) return; d.ausland=a.ja||''; d.auslandMail=a.ja==='ja' ? String(a.mail||'').trim() : ''; },
     render:(el,d,p,a,set)=>{
-      const sel=clone(d); a.forEach(k=>wzApplyKey(sel,k));
-      const n=wzCounts(sel), errSel=wzErrors(sel);
-      const stat=(lab,val,max,good)=>`<div class="stat ${good?'good':'bad'}"><span>${lab}</span><b>${val}<em> / ${max}</em></b></div>`;
-      const stats=document.createElement('div'); stats.className='stats';
-      stats.innerHTML=stat('Belegte Kurse',n.total,n.minK,n.total>=n.minK)+stat('Jahreswochenstunden',n.hours,66,n.hours>=66);
-      el.appendChild(stats);
-      const cands=wzCandidates(d);
-      const group=(title,list)=>{
-        if(!list.length) return;
-        wzQ(el,title);
-        const g=document.createElement('div'); g.className='wz-chips';
-        list.forEach(c=>{
-          const on=a.includes(c.key);
-          let dis=false;
-          if(!on){
-            if(c.pair && a.some(k=>k.startsWith(`z:${c.zid}:`))) dis=true;
-            else { const t=clone(sel); wzApplyKey(t,c.key); dis=wzErrors(t)>errSel; }
-          }
-          const b=document.createElement('button'); b.type='button'; b.className='wz-chip'+(on?' on':''); b.disabled=dis;
-          b.setAttribute('aria-pressed', on);
-          b.innerHTML=`${esc(c.name)} <span>${YEAR_LABEL[c.y]}</span>`;
-          if(dis) b.title='Passt nicht zu deiner bisherigen Wahl';
-          b.onclick=()=>set(on ? a.filter(k=>k!==c.key) : [...a, c.key]);
-          g.appendChild(b);
-        });
-        el.appendChild(g);
-      };
-      group('Grundkurse', cands.filter(c=>!c.zusatz));
-      group('Zusatzkurse', cands.filter(c=>c.zusatz));
-      const act=document.createElement('div'); act.className='wz-inline';
-      act.innerHTML='<button type="button" class="btn">Vorschlag neu berechnen</button><button type="button" class="btn">Alle abwählen</button>';
-      act.children[0].onclick=()=>set(wzSuggest(d)); act.children[1].onclick=()=>set([]);
-      el.appendChild(act);
-      if(n.total<n.minK || n.hours<66) wzNote(el,'Du erreichst die Mindestwerte noch nicht. Wähle weitere Kurse aus.','warn');
+      wzQ(el,'Planst du ein Auslandsjahr?');
+      el.appendChild(wzCards([{v:'ja',label:'Ja'},{v:'nein',label:'Nein'}], a.ja, ja=>set({...a,ja})));
+      if(a.ja!=='ja') return;
+      wzQ(el,'E-Mail-Adresse für Rückfragen');
+      const l=document.createElement('label'); l.className='mailfield';
+      l.innerHTML='<input type="email" maxlength="120" autocomplete="email" placeholder="name@beispiel.de" aria-label="E-Mail-Adresse für Rückfragen zum Auslandsjahr">';
+      const inp=l.firstChild; inp.value=a.mail||'';
+      // Tippen ändert nur die Antwort, ohne neu zu zeichnen (sonst ginge der Fokus verloren)
+      inp.oninput=()=>{ a.mail=inp.value; $('#wz-next').disabled=!mailOk(a.mail); };
+      el.appendChild(l);
+      setTimeout(()=>{ if(!a.mail) inp.focus(); });
     }},
 
   {id:'summary', title:'Deine Wahl im Überblick',
     plan:()=>({ask:true}),
-    hint:()=>'Mit „Übernehmen“ wechselst du in den Ankreuzmodus. Dort kannst du alles weiter ändern, die Prüfung ansehen und '+(PROBE?'deinen Plan drucken.':'deine Wahl abgeben.'),
+    hint:()=>'Mit „Übernehmen“ wechselst du in den Ankreuzmodus. Dort füllst du deine Wahl mit weiteren Grundkursen auf, bis du mindestens 40 Kurse und 66 Jahreswochenstunden hast. Danach kannst du die Prüfung ansehen und '+(PROBE?'deinen Plan drucken.':'deine Wahl abgeben.'),
     valid:()=>true,
     render:(el,d)=>withState(d,()=>{
       normalize();
@@ -2159,6 +2113,7 @@ const WZ_STEPS = [
       el.appendChild(cards);
       const stat=(lab,val,max,good)=>`<div class="stat ${good?'good':'bad'}"><span>${lab}</span><b>${val}<em> / ${max}</em></b></div>`;
       el.insertAdjacentHTML('beforeend',`<div class="stats">${stat('Belegte Kurse',ev.total,ev.minK,ev.total>=ev.minK)}${stat('Jahreswochenstunden',ev.hours,66,ev.hours>=66)}${stat('Einbringpflichtige Grundkurse',ev.einbring,24,ev.einbring<=24)}</div>`);
+      if(ev.total<ev.minK || ev.hours<66) wzNote(el,`Dir fehlen noch ${ev.total<ev.minK?`${ev.minK-ev.total} Kurse`:''}${ev.total<ev.minK&&ev.hours<66?' und ':''}${ev.hours<66?`${66-ev.hours} Jahreswochenstunden`:''}. Das Auffüllen machst du nicht hier, sondern nach „Übernehmen“ im Ankreuzmodus: Kreuze dort weitere Grundkurse an.`,'warn');
       const X=a=>a.map(v=>`<td class="c">${v?'✓':''}</td>`).join('');
       let rows='';
       SUBJECTS.forEach(s=>{
@@ -2170,7 +2125,7 @@ const WZ_STEPS = [
       if(!sportOff()) rows+=`<tr><td>Sport-Praxis</td><td>${roleOf('spo').map(r=>ROLE_LABEL[r]).join(' / ')}</td>${st.sport.map(c=>`<td class="c">${c||''}</td>`).join('')}</tr>`;
       ZUSATZ.forEach(z=>{ const zs=st.zusatz[z.id]||[]; if(zs.some(Boolean)) rows+=`<tr><td>${esc(z.name)} <small>Zusatzkurs</small></td><td></td>${X([0,1,2,3].map(i=>!!zs[i]))}</tr>`; });
       el.insertAdjacentHTML('beforeend',`<div class="wz-tablewrap"><table class="wz-table"><thead><tr><th>Fach</th><th>Rolle</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead><tbody>${rows}</tbody></table></div>`);
-      const probs=ev.R.filter(r=>r.level==='error'||r.level==='warn');
+      const probs=ev.R.filter(r=>(r.level==='error'||r.level==='warn') && !(r.group==='Umfang und Einbringung' && r.text.startsWith('Mindestens')));
       if(!probs.length) wzNote(el,'Der Planer findet in dieser Wahl keine Fehler.','ok');
       else {
         wzQ(el,'Noch zu klären');
@@ -2245,7 +2200,8 @@ $('#wz-finish').onclick=()=>{
   st=d; wz=null;
   syncControls(); update();
   setMode('check');
-  const m=$('#mode-msg'); m.textContent='Deine Wahl aus dem Assistenten ist übernommen. Prüfe sie unten und '+(PROBE?'drucke dir danach den Übersichtsplan aus.':'gib sie danach mit „Wahl abgeben“ ab.'); m.className='io-msg ok'; m.hidden=false;
+  const ev=evaluate(), fehlt=ev.total<ev.minK || ev.hours<66;
+  const m=$('#mode-msg'); m.textContent='Deine Wahl aus dem Assistenten ist übernommen. '+(fehlt?'Fülle sie jetzt unten mit weiteren Grundkursen auf, bis du mindestens '+ev.minK+' Kurse und 66 Jahreswochenstunden hast. Prüfe sie dann und ':'Prüfe sie unten und ')+(PROBE?'drucke dir danach den Übersichtsplan aus.':'gib sie danach mit „Wahl abgeben“ ab.'); m.className='io-msg '+(fehlt?'warn':'ok'); m.hidden=false;
   $('#modebar').scrollIntoView({block:'start'});
 };
 function setMode(m){

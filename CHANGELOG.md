@@ -4,6 +4,13 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.15.0 – 2026-12-11
+
+- Präsentation: In der Übersicht lässt sich jede Folie ein- und ausblenden (je Fassung). Ausgeblendete Folien werden beim Vortrag übersprungen und nicht gedruckt; die Auswahl wird mit den Angaben gespeichert
+- Referentenansicht: Die Vorschau „Publikum sieht“ lässt sich an der Ecke oben links größer und kleiner ziehen, die Größe bleibt gespeichert
+- Planer: Der Assistent füllt nicht mehr selbst auf 40 Kurse und 66 Jahreswochenstunden auf. Die Zusammenfassung und die Meldung nach „Übernehmen“ sagen, wie viel fehlt und dass das Auffüllen im Ankreuzmodus geschieht
+- Planer: Neue Frage „Planst du ein Auslandsjahr?“ im Ankreuzmodus und im Assistenten; bei Ja wird eine E-Mail-Adresse für Rückfragen abgefragt. Die Statistik zeigt die Zahlen und die Liste mit Name, Klasse und E-Mail-Adresse
+
 ## 1.14.1 – 2026-12-08
 
 - Admin-Bereich: Eingabefelder, Auswahllisten, Datumsfelder und Knöpfe sind in einer Reihe gleich hoch (z. B. beim Anlegen von Schüler-, Admin- und Vorführkonten, Filter, Termine)
