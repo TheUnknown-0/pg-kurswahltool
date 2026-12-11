@@ -20,11 +20,17 @@ const check=(name,cond,info)=>{ console.log((cond?'ok    ':'FEHLER')+' '+name+(c
 const base=()=>{ const d=blankState(); d.jahrgang='Abitur 2028/29';
   d.roles={lk1:'ma',lk2:'en',pf3:'ge',pf4:'bi',pk5:'ku'};
   d.sem={ma:A,en:A,de:A,ge:A,bi:A,ku:A,pw:Q34,geo:A,ph:A,ch:Q12};
-  d.sport=['B7','E1','B7','B1']; return d; };
+  d.sport=['B7','E1','B7','B1']; d.ausland='nein'; return d; };
 
 let ev=run(base());
 check('Beispielwahl ist zulässig', errs(ev).length===0, errs(ev).join(' | '));
 check('Beispielwahl: 40 Kurse, 66 Stunden', ev.total===40 && ev.hours===66, ev.total+' / '+ev.hours);
+// Auslandsjahr ist Pflichtangabe, bei Ja mit gültiger E-Mail-Adresse
+const ausFall=(a,m)=>{ const d=base(); d.ausland=a; d.auslandMail=m; return errs(run(d)).filter(x=>/Auslandsjahr/.test(x)).length; };
+check('Auslandsjahr ohne Angabe ist ein Fehler', ausFall('','')===1, '');
+check('Auslandsjahr Nein ist zulässig', ausFall('nein','')===0, '');
+check('Auslandsjahr Ja ohne gültige Mail ist ein Fehler', ausFall('ja','kaputt')===1, '');
+check('Auslandsjahr Ja mit Mail ist zulässig', ausFall('ja','a@b.de')===0, '');
 
 // Geschichte zusätzlich: Kurse 1 und 2 ab Abitur 2028/29, vorher 3 und 4 (§ 25 Abs. 3, § 49 Abs. 11)
 const geFall=(jg,ge)=>{ const d=base(); d.jahrgang=jg; d.roles.pf3='geo'; d.sem.ge=ge; return errs(run(d)).filter(t=>/Geschichte in Q/.test(t)).length; };
