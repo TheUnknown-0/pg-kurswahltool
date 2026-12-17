@@ -70,7 +70,7 @@ auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wand
 | Variable | Standard | Beschreibung |
 |---|---|---|
 | `DB_PASS` / `DB_ROOT_PASS` | *(leer)* | **Pflicht** |
-| `ADMIN_LOGIN` / `ADMIN_PASSWORD` | `admin` / *(leer)* | Admin-Konto, wird beim ersten Start angelegt (Passwort ≥ 10 Zeichen). Neu setzen: `docker compose exec app php bin/create-admin.php --reset` |
+| `ADMIN_LOGIN` / `ADMIN_PASSWORD` | `admin` / *(leer)* | Admin-Konto, wird beim ersten Start angelegt (Passwort ≥ 10 Zeichen). Das ist nur ein Startpasswort: Die erste Anmeldung verlangt ein eigenes, danach gilt das Passwort aus der `.env` nicht mehr. Wiederherstellen: `bin/reset-admin.sh` auf dem Server (siehe „Passwörter im Admin-Bereich“) |
 | `APP_PORT` | `9020` | Host-Port; `127.0.0.1:9020`, wenn nur ein Reverse-Proxy auf demselben Server zugreift |
 | `PMA_PORT` | `127.0.0.1:8091` | phpMyAdmin; nur die Portnummer (`8091`) macht ihn im Netz erreichbar |
 | `BASE_URL` | `/` | Basis-Pfad bei Betrieb im Unterverzeichnis |
@@ -87,6 +87,20 @@ auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wand
 | `UPDATE_URL` | `https://raw.githubusercontent.com/TheUnknown-0/pg-kurswahltool/main` | Hier liegen `VERSION` und `CHANGELOG.md` des neuesten Stands |
 
 `/healthz` antwortet, solange die Anwendung läuft; `/readyz` prüft zusätzlich die Datenbank.
+
+### Passwörter im Admin-Bereich
+
+- Admin- und Lesekonten müssen ihr Passwort alle 100 Tage ändern. Ist es älter, verlangt die nächste Anmeldung ein neues; vorher geht es nicht weiter. In den letzten 14 Tagen weist die Anmeldung darauf hin.
+- `ADMIN_PASSWORD` aus der `.env` ist nur das Startpasswort. Bei der ersten Anmeldung muss der Admin ein eigenes wählen, danach ist das Startpasswort ungültig und lässt sich auch nicht wieder als eigenes Passwort setzen.
+- Ist das eigene Passwort verloren, stellt der Serveradministrator das Startpasswort wieder her:
+
+  ```sh
+  bin/reset-admin.sh                                   # auf dem Server, im Ordner der Anwendung
+  docker compose exec app php bin/reset-admin.php      # dasselbe ohne Rückfrage
+  ```
+
+  Das geht nur mit Zugriff auf den Server, nicht über den Browser. Das Konto ist danach auf allen Geräten abgemeldet, eine Anmeldesperre wird aufgehoben, und die nächste Anmeldung verlangt wieder ein eigenes Passwort. Der Vorgang steht im Protokoll.
+- Nach dem Update auf Version 1.16.0 müssen alle Admin- und Lesekonten bei der nächsten Anmeldung einmal ein neues Passwort wählen.
 
 ## Versionen und Updates
 

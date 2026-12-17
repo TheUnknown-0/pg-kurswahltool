@@ -46,6 +46,15 @@ try {
         exit;
     }
 
+    // Admin- und Lesekonten mit abgelaufenem Passwort oder Startpasswort: erst ein neues wählen
+    if ($ctx->auth->mustChangePassword() && !in_array($path, ['/passwort', '/logout', '/datenschutz'], true)) {
+        if ($isApi) {
+            throw new HttpException(403, 'Bitte ändere zuerst dein Passwort.');
+        }
+        header('Location: ' . $ctx->url('/passwort'), true, 303);
+        exit;
+    }
+
     $router = new Router();
     (require dirname(__DIR__) . '/src/routes.php')($router);
 

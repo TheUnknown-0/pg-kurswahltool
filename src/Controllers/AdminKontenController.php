@@ -10,7 +10,7 @@ use App\Services\Passwortregeln;
 
 /**
  * Weitere Konten für den Admin-Bereich: Vollzugriff (admin) oder nur lesen (leser), z. B. für Koordination
- * und Klassenleitungen. Neue Konten und zurückgesetzte Passwörter müssen beim ersten Anmelden geändert werden.
+ * und Klassenleitungen. Ein hier gesetztes Passwort gilt wie ein selbst gewähltes 100 Tage (siehe Passwortablauf).
  */
 final class AdminKontenController extends Controller
 {
@@ -19,7 +19,7 @@ final class AdminKontenController extends Controller
     /** @return list<array<string, mixed>> */
     public static function konten(\App\Core\Database $db): array
     {
-        return $db->fetchAll("SELECT id, login, role, display_name, last_login_at FROM users WHERE role IN ('admin', 'leser') ORDER BY role, login");
+        return $db->fetchAll("SELECT id, login, role, display_name, last_login_at, pw_changed_at FROM users WHERE role IN ('admin', 'leser') ORDER BY role, login");
     }
 
     public function create(): string
@@ -42,7 +42,7 @@ final class AdminKontenController extends Controller
             return $this->redirect('/admin/einstellungen#admins');
         }
         $this->ctx->db->run(
-            'INSERT INTO users (login, password_hash, role, display_name) VALUES (?, ?, ?, ?)',
+            'INSERT INTO users (login, password_hash, role, display_name, pw_changed_at) VALUES (?, ?, ?, ?, NOW())',
             [$login, password_hash($pw, PASSWORD_DEFAULT), $role, mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 160)],
         );
         AdminLog::add($this->ctx, 'admin_konto', "{$login} angelegt (" . self::ROLLEN[$role] . ')');
@@ -62,7 +62,7 @@ final class AdminKontenController extends Controller
 
             return $this->redirect('/admin/einstellungen#admins');
         }
-        $this->ctx->db->run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
+        $this->ctx->db->run('UPDATE users SET password_hash = ?, pw_changed_at = NOW() WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
         $this->ctx->auth->endAllSessions((int) $u['id']);
         AdminLog::add($this->ctx, 'admin_konto', "{$u['login']}: Passwort zurückgesetzt");
         $this->ctx->session->flash('ok', "Passwort von {$u['login']} gesetzt. Das Konto ist auf allen Geräten abgemeldet.");

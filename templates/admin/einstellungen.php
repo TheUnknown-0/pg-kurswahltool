@@ -45,15 +45,18 @@
   <section class="card" id="admins">
     <h2>Konten für den Admin-Bereich</h2>
     <p class="muted small"><b>Vollzugriff</b> darf alles. <b>Nur lesen</b> sieht Übersicht, Wahlen, Statistik und Protokoll und darf exportieren,
-      aber nichts ändern, z. B. für Koordination oder Klassenleitungen. Alle Aktionen stehen im Protokoll mit dem jeweiligen Login.</p>
+      aber nichts ändern, z. B. für Koordination oder Klassenleitungen. Alle Aktionen stehen im Protokoll mit dem jeweiligen Login.
+      Passwörter dieser Konten gelten <?= \App\Services\Passwortablauf::TAGE ?> Tage, danach verlangt die nächste Anmeldung ein neues.</p>
     <div class="tablewrap"><table class="cards">
-      <tr><th>Login</th><th>Name</th><th>Rolle</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr>
+      <tr><th>Login</th><th>Name</th><th>Rolle</th><th>Letzte Anmeldung</th><th>Passwort</th><th>Aktionen</th></tr>
       <?php foreach ($adminKonten as $k): ?>
       <tr>
         <td data-label="Login"><code><?= e($k['login']) ?></code><?= (int) $k['id'] === (int) $auth->user()['id'] ? ' <span class="muted small">(du)</span>' : '' ?></td>
         <td data-label="Name"><?= e($k['display_name']) ?></td>
         <td data-label="Rolle"><?= e(\App\Controllers\AdminKontenController::ROLLEN[$k['role']] ?? $k['role']) ?></td>
         <td data-label="Letzte Anmeldung"><?= $k['last_login_at'] ? e(date('d.m.Y H:i', (int) strtotime($k['last_login_at']))) : '–' ?></td>
+        <?php $rest = \App\Services\Passwortablauf::resttage((string) $k['role'], $k['pw_changed_at']); ?>
+        <td data-label="Passwort"><?= $rest === null ? 'neues bei der nächsten Anmeldung fällig' : ($rest <= 0 ? 'abgelaufen, neues bei der nächsten Anmeldung fällig' : 'gilt noch ' . ($rest === 1 ? 'einen Tag' : $rest . ' Tage')) ?></td>
         <td data-label="Aktionen"><?php if ((int) $k['id'] !== (int) $auth->user()['id']): ?>
           <form method="post" action="<?= e($ctx->url('/admin/konten/' . $k['id'] . '/passwort')) ?>" class="inline">
             <?= $csrf->field() ?><input type="password" name="password" placeholder="neues Passwort" minlength="10" required autocomplete="new-password">
