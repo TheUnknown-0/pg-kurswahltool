@@ -39,6 +39,17 @@ check('Geschichte Q3+Q4 reicht ab Abitur 2028/29 nicht', geFall('Abitur 2028/29'
 check('Geschichte Q3+Q4 reicht bis Abitur 2027/28', geFall('Abitur 2027/28',Q34)===0, '');
 check('Geschichte Q1+Q2 reicht bis Abitur 2027/28 nicht', geFall('Abitur 2027/28',Q12)===1, '');
 
+// Geschichte durchgängig (§ 25 Abs. 3 Satz 2): Politik in Q3+Q4 oder ein weiteres Fach des Aufgabenfelds II in allen vier Halbjahren
+const pwFall=f=>{ const d=base(); delete d.sem.pw; f(d); return errs(run(d)).filter(t=>/zusätzlich Politikwissenschaft/.test(t)).length; };
+check('Geschichte und Geografie durchgängig: keine Politik nötig', pwFall(d=>{})===0, '');
+check('Nur Geschichte durchgängig: Politik in Q3+Q4 nötig', pwFall(d=>{ delete d.sem.geo; })===1, '');
+check('Geografie nur in Q1+Q2 ersetzt Politik nicht', pwFall(d=>{ d.sem.geo=Q12; })===1, '');
+{ const d=base(); delete d.sem.pw; delete d.sem.geo; withState(d,normalize);
+  const step=WZ_STEPS.find(s=>s.id==='af2'), p=step.plan(d), s=p.sup(null);
+  check('Assistent bietet statt Politik ein weiteres Fach an', !!s && s.kind==='pw' && s.opts.includes('pw') && s.opts.includes('geo') && s.opts.includes('phi'), JSON.stringify(s));
+  step.apply(d,p,{af:null,sup:'geo'});
+  check('Assistent belegt Geografie dann in allen vier Halbjahren', (d.sem.geo||[]).every(Boolean) && !(d.sem.pw||[]).some(Boolean) && errs(run(d)).filter(t=>/Politikwissenschaft/.test(t)).length===0, JSON.stringify(d.sem.geo)); }
+
 // Künstlerisches Fach (§ 25 Abs. 2): entfällt nur bei neu begonnener ZWEITER Fremdsprache
 const kfFall=langs=>{ const d=base(); d.roles.pk5='ph'; delete d.sem.ku; d.langs={en:'early',fr:'none',la:'none',sp:'none',...langs}; d.langKl={};
   d.sem.sp=A; return errs(run(d)).filter(t=>/Künstlerisches Fach/.test(t)).length; };
