@@ -6,11 +6,12 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Services\AdminLog;
+use App\Services\Passwortablauf;
 use App\Services\Passwortregeln;
 
 /**
- * Eigenes Konto: Passwort ändern (auch der vorgeschriebene Wechsel nach dem ersten Anmelden)
- * und alle anderen Sitzungen beenden.
+ * Eigenes Konto: Passwort ändern und alle anderen Sitzungen beenden. Für Admin- und Lesekonten auch der
+ * vorgeschriebene Wechsel, wenn das Passwort abgelaufen ist oder noch das Startpasswort aus der .env gilt.
  */
 final class AccountController extends Controller
 {
@@ -33,14 +34,16 @@ final class AccountController extends Controller
             !password_verify($current, $hash) => 'Das bisherige Passwort stimmt nicht.',
             $new !== (string) ($_POST['confirm'] ?? '') => 'Die beiden neuen Passwörter stimmen nicht überein.',
             $new === $current => 'Das neue Passwort muss sich vom bisherigen unterscheiden.',
+            $this->istStartpasswort($user, $new) => 'Das Startpasswort aus der Serverkonfiguration (.env) kann nicht als eigenes Passwort verwendet werden.',
             default => Passwortregeln::check($new, (string) $user['login'], (string) $user['role'], $name),
         };
         if ($error !== null) {
             return $this->page($user, $error);
         }
-        $this->ctx->db->run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
+        $this->ctx->db->run('UPDATE users SET password_hash = ?, pw_changed_at = NOW() WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
         // Wer das alte Passwort kannte, ist danach überall abgemeldet
         $this->ctx->auth->endOtherSessions((int) $user['id']);
+        $this->ctx->auth->passwordChanged();
         if (in_array($user['role'], Auth::STAFF, true)) {
             AdminLog::add($this->ctx, 'eigenes_passwort');
         }
@@ -63,12 +66,25 @@ final class AccountController extends Controller
         return $this->redirect('/passwort');
     }
 
+    /** Admin-Konten dürfen das Startpasswort aus der .env nicht wieder als eigenes Passwort wählen. */
+    private function istStartpasswort(array $user, string $new): bool
+    {
+        $start = (string) getenv('ADMIN_PASSWORD');
+
+        return $user['role'] === 'admin' && $start !== '' && hash_equals($start, $new);
+    }
+
     private function page(array $user, ?string $error): string
     {
         $staff = in_array($user['role'], Auth::STAFF, true);
+        $forced = $this->ctx->auth->mustChangePassword();
 
         return $this->ctx->view->render('passwort', [
-            'title' => 'Passwort ändern', 'error' => $error, 'minLength' => Passwortregeln::minLength((string) $user['role']),
+            'title' => $forced ? 'Neues Passwort wählen' : 'Passwort ändern', 'error' => $error, 'minLength' => Passwortregeln::minLength((string) $user['role']),
+            'forced' => $forced,
+            'startpasswort' => Passwortablauf::startpasswort((string) $user['role'], $user['pw_changed_at'] ?? null),
+            'resttage' => Passwortablauf::resttage((string) $user['role'], $user['pw_changed_at'] ?? null),
+            'maxTage' => Passwortablauf::TAGE,
             'flashes' => $this->ctx->session->pullFlashes(),
             'back' => $staff ? '/admin' : '/planer',
             'nav' => $staff ? 'passwort' : null,

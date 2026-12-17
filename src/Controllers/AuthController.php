@@ -10,6 +10,7 @@ use App\Services\Deadline;
 use App\Services\OeffentlicherBereich;
 use App\Services\LoginName;
 use App\Services\LoginThrottle;
+use App\Services\Passwortablauf;
 
 final class AuthController extends Controller
 {
@@ -64,6 +65,14 @@ final class AuthController extends Controller
 
         if (in_array($user['role'], Auth::STAFF, true)) {
             AdminLog::add($this->ctx, 'login');
+        }
+        if ($this->ctx->auth->mustChangePassword()) {
+            return $this->redirect('/passwort');
+        }
+        // Rechtzeitig vor dem Ablauf darauf hinweisen
+        $rest = Passwortablauf::resttage((string) $user['role'], $this->ctx->auth->user()['pw_changed_at'] ?? null);
+        if ($rest !== null && $rest <= Passwortablauf::VORWARNUNG) {
+            $this->ctx->session->flash('warn', 'Dein Passwort läuft in ' . ($rest === 1 ? 'einem Tag' : "{$rest} Tagen") . ' ab. Du kannst es schon jetzt unter „Passwort“ ändern.');
         }
 
         return $this->redirect(in_array($user['role'], Auth::STAFF, true) ? '/admin' : '/planer');

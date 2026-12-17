@@ -4,6 +4,15 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.16.0 – 2026-12-17
+
+- Admin- und Lesekonten müssen ihr Passwort alle 100 Tage ändern. Ist es älter, führt die nächste Anmeldung zur Passwortseite, und bis zum Wechsel ist der Admin-Bereich gesperrt. In den letzten 14 Tagen weist die Anmeldung auf den Ablauf hin
+- Das Passwort aus der `.env` (`ADMIN_PASSWORD`) ist nur noch ein Startpasswort: Die erste Anmeldung verlangt ein eigenes, danach ist das Startpasswort ungültig und lässt sich auch nicht wieder als eigenes Passwort wählen
+- Neues Skript `bin/reset-admin.sh` (im Container `php bin/reset-admin.php`): stellt das Startpasswort wieder her, meldet das Konto überall ab und hebt eine Anmeldesperre auf. Es läuft nur auf der Kommandozeile des Servers und steht danach im Protokoll. `create-admin.php --reset` ruft dasselbe auf
+- Nach dem Update müssen alle Admin- und Lesekonten bei der nächsten Anmeldung einmal ein neues Passwort wählen; laufende Sitzungen dieser Konten werden dafür beendet
+- Einstellungen: Die Liste der Admin-Konten zeigt, wie lange jedes Passwort noch gilt
+- Fehler behoben: Lesekonten sahen das Formular zum Ändern des eigenen Passworts nicht
+
 ## 1.15.2 – 2026-12-17
 
 - Assistent: Ist Geschichte das durchgängige Fach im Aufgabenfeld II, stehen neben Politikwissenschaft (Q3 und Q4) jetzt auch Geografie und Philosophie in allen vier Halbjahren zur Wahl. Bisher bot der Assistent nur Politikwissenschaft an, obwohl § 25 Abs. 3 VO-GO beide Wege zulässt. Die Prüfung im Ankreuzmodus war schon richtig

@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Services\Passwortablauf;
+
 /**
  * Angemeldeter Benutzer über die Session.
  *
  * Rollen: student, demo (Vorführkonto), admin, leser (Admin-Bereich nur lesen).
  * Eine Sitzung gilt nur, solange ihr Stand (session_epoch) zu dem des Kontos passt: Passwortwechsel oder
  * „auf allen anderen Geräten abmelden“ zählen ihn hoch und beenden so alle älteren Sitzungen.
+ *
+ * Admin- und Lesekonten müssen ihr Passwort regelmäßig ändern (siehe Passwortablauf). Ob das fällig ist,
+ * wird bei der Anmeldung festgestellt und in der Sitzung gemerkt: Wer gerade arbeitet, wird nicht mitten
+ * in einer Aktion unterbrochen, sondern bei der nächsten Anmeldung aufgefordert.
  */
 final class Auth
 {
@@ -30,7 +36,7 @@ final class Auth
         if ($this->user === false) {
             $id = $this->session->get('user_id');
             $u = is_int($id)
-                ? $this->db->fetchOne('SELECT id, login, role, display_name, session_epoch FROM users WHERE id = ?', [$id])
+                ? $this->db->fetchOne('SELECT id, login, role, display_name, session_epoch, pw_changed_at FROM users WHERE id = ?', [$id])
                 : null;
             // Sitzung von einem anderen Gerät beendet (oder Konto gelöscht)
             if ($u !== null && (int) $u['session_epoch'] !== (int) $this->session->get('epoch', 0)) {
@@ -68,6 +74,21 @@ final class Auth
         $this->session->set('seen', time());
         $this->user = false;
         $this->db->run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [$userId]);
+        $u = $this->user();
+        $this->session->set('pw_due', $u !== null && Passwortablauf::faellig((string) $u['role'], $u['pw_changed_at']));
+    }
+
+    /** Muss vor allem anderen ein neues Passwort gewählt werden (abgelaufen oder noch das Startpasswort)? */
+    public function mustChangePassword(): bool
+    {
+        return $this->user() !== null && $this->session->get('pw_due', false) === true;
+    }
+
+    /** Nach dem Speichern eines neuen eigenen Passworts */
+    public function passwordChanged(): void
+    {
+        $this->session->remove('pw_due');
+        $this->user = false;
     }
 
     public function logout(): void

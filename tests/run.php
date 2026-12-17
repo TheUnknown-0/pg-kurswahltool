@@ -13,6 +13,7 @@ use App\Services\Freigabe;
 use App\Services\Jahrgaenge;
 use App\Services\Kursangebot;
 use App\Services\LoginName;
+use App\Services\Passwortablauf;
 use App\Services\Passwortregeln;
 use App\Services\Pflicht;
 use App\Services\SimplePdf;
@@ -84,6 +85,29 @@ $test('Passwortregeln: Länge je Rolle, Vielfalt, Name, häufige Passwörter', s
     $eq(null, Passwortregeln::check('Blau Tisch Regen', 'anna.beispiel', 'student'));
     $true(Passwortregeln::check('Blau Tisch R', 'chef', 'admin') === null, '12 Zeichen reichen für Admins');
     $true(Passwortregeln::check('Blau Tisch', 'chef', 'admin') !== null, '10 Zeichen reichen nicht für Admins');
+});
+
+$test('Passwortablauf: 100 Tage für Admin- und Lesekonten, Startpasswort sofort', static function () use ($eq, $true): void {
+    $jetzt = (int) strtotime('2026-12-17 12:00:00');
+    $vor = static fn (float $tage): string => date('Y-m-d H:i:s', $jetzt - (int) round($tage * 86400));
+    $eq(100, Passwortablauf::TAGE);
+    // Startpasswort (kein Änderungsdatum): Admin- und Lesekonten sofort, Schüler und Vorführkonten nie
+    $true(Passwortablauf::faellig('admin', null, $jetzt), 'Admin mit Startpasswort');
+    $true(Passwortablauf::faellig('leser', null, $jetzt), 'Lesekonto mit Startpasswort');
+    $true(!Passwortablauf::faellig('student', null, $jetzt), 'Schüler nie');
+    $true(!Passwortablauf::faellig('demo', $vor(500), $jetzt), 'Vorführkonto nie');
+    $true(Passwortablauf::startpasswort('admin', null) && !Passwortablauf::startpasswort('admin', $vor(1)) && !Passwortablauf::startpasswort('student', null), 'Startpasswort erkannt');
+    // Grenze bei genau 100 Tagen
+    $true(!Passwortablauf::faellig('admin', $vor(0), $jetzt), 'gerade geändert');
+    $true(!Passwortablauf::faellig('admin', $vor(99.9), $jetzt), 'kurz vor 100 Tagen');
+    $true(Passwortablauf::faellig('admin', $vor(100), $jetzt), 'genau 100 Tage');
+    $true(Passwortablauf::faellig('leser', $vor(250), $jetzt), 'lange abgelaufen');
+    $eq(100, Passwortablauf::resttage('admin', $vor(0), $jetzt));
+    $eq(10, Passwortablauf::resttage('admin', $vor(90), $jetzt));
+    $eq(1, Passwortablauf::resttage('admin', $vor(99.5), $jetzt));
+    $eq(0, Passwortablauf::resttage('admin', $vor(100), $jetzt));
+    $eq(null, Passwortablauf::resttage('admin', null, $jetzt));
+    $eq(null, Passwortablauf::resttage('student', $vor(5), $jetzt));
 });
 
 // ---------------------------------------------------------------- Jahrgänge
