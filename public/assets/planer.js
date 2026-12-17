@@ -2004,7 +2004,8 @@ const WZ_STEPS = [
         const ds=[...info.durchIds, ...(pick?[pick]:[])];
         const geD = info.geD || (pick && S[pick].ge);
         const other = ds.filter(id=>!S[id].ge);
-        if(geD && other.length===0){ const pw=pwSems(); return pw[2]&&pw[3] ? null : {kind:'pw', opts:['pw','pwb']}; }
+        // § 25 Abs. 3 Satz 2 VO-GO: Politik in Q3 und Q4 ODER ein weiteres Fach des Aufgabenfelds II in allen vier Halbjahren
+        if(geD && other.length===0){ const pw=pwSems(); return pw[2]&&pw[3] ? null : {kind:'pw', opts:['pw','pwb',...choices.filter(id=>!S[id].ge&&!S[id].pw)]}; }
         if(other.length>0){ const ge=geSems(), q=geQ(); return ge[q[0]]&&ge[q[1]] ? null : {kind:'ge', opts:['ge','geb']}; }
         return null;
       });
@@ -2015,7 +2016,9 @@ const WZ_STEPS = [
       (p.needAf?p.choices:[null]).forEach(af=>{ const s=p.sup(af); (s?s.opts:[null]).forEach(sup=>out.push({af,sup})); });
       return out;
     },
-    hint:(d,p)=>p.needAf ? 'Ein Fach des gesellschaftswissenschaftlichen Aufgabenfelds musst du in allen vier Halbjahren belegen.' : 'Zu deinem durchgängigen Fach gehört noch eine Pflichtbelegung: Politikwissenschaft in Q3 und Q4 oder Geschichte ('+(withState(d,geNeu)?'Q1 und Q2, gilt ab Abitur 2028/29':'Q3 und Q4')+').',
+    hint:(d,p)=>p.needAf ? 'Ein Fach des gesellschaftswissenschaftlichen Aufgabenfelds musst du in allen vier Halbjahren belegen.'
+      : (p.sup(null)||{}).kind==='pw' ? 'Geschichte allein reicht im Aufgabenfeld II nicht: Dazu kommt Politikwissenschaft in Q3 und Q4 oder ein weiteres Fach des Aufgabenfelds in allen vier Halbjahren.'
+      : 'Zu deinem durchgängigen Fach gehört noch eine Pflichtbelegung: Geschichte ('+(withState(d,geNeu)?'Q1 und Q2, gilt ab Abitur 2028/29':'Q3 und Q4')+').',
     init:()=>({af:null, sup:null}),
     valid:(p,a,d)=>{ const af=p.needAf?a.af:null; const s=p.sup(af); const sup=s?(s.opts.includes(a.sup)?a.sup:s.opts[0]):null; return wzAllowedCached('af2',d,p).some(x=>x.af===af && x.sup===sup); },
     apply:(d,p,a={})=>{
@@ -2023,7 +2026,8 @@ const WZ_STEPS = [
       const s=p.sup(p.needAf?a.af:null);
       withState(d,()=>{
         if(p.needAf && a.af) st.sem[a.af]=ALL4();
-        if(s){ const id=s.opts.includes(a.sup)?a.sup:s.opts[0]; setBlock(id, s.kind==='ge' && geNeu() ? 0 : 1); }
+        if(s){ const id=s.opts.includes(a.sup)?a.sup:s.opts[0];
+          if(s.kind==='pw' && !S[id].pw) st.sem[id]=ALL4(); else setBlock(id, s.kind==='ge' && geNeu() ? 0 : 1); }
       });
     },
     render:(el,d,p,a,set)=>{
@@ -2041,8 +2045,10 @@ const WZ_STEPS = [
         const sups=s.opts.filter(id=>al.some(x=>x.af===af && x.sup===id));
         const cur=s.opts.includes(a.sup)?a.sup:s.opts[0];
         if(sups.length && !sups.includes(cur)){ set({...a,sup:sups[0]}); return; }
-        wzQ(el, s.kind==='pw' ? 'Geschichte ist dein durchgängiges Fach: Du belegst zusätzlich Politikwissenschaft in Q3 und Q4.' : (withState(d,geNeu) ? 'Zusätzlich belegst du Geschichte in Q1 und Q2 (gilt ab Abitur 2028/29).' : 'Zusätzlich belegst du Geschichte in Q3 und Q4.'));
-        el.appendChild(wzCards(sups.map(id=>({v:id,label:S[id].name,hint:S[id].twin?'für den bilingualen Zug':'regulärer Kurs'})), cur, sup=>set({...a,sup})));
+        wzQ(el, s.kind==='pw' ? 'Geschichte ist dein durchgängiges Fach. Was belegst du zusätzlich?' : (withState(d,geNeu) ? 'Zusätzlich belegst du Geschichte in Q1 und Q2 (gilt ab Abitur 2028/29).' : 'Zusätzlich belegst du Geschichte in Q3 und Q4.'));
+        const supHint=id=> s.kind!=='pw' ? (S[id].twin?'für den bilingualen Zug':'regulärer Kurs')
+          : S[id].pw ? 'Q3 und Q4'+(S[id].twin?', für den bilingualen Zug':'') : 'alle vier Halbjahre, statt Politikwissenschaft';
+        el.appendChild(wzCards(sups.map(id=>({v:id,label:S[id].name,hint:supHint(id)})), cur, sup=>set({...a,sup})));
       }
     }},
 

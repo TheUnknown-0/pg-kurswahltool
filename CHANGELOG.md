@@ -4,6 +4,11 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.15.2 – 2026-12-17
+
+- Assistent: Ist Geschichte das durchgängige Fach im Aufgabenfeld II, stehen neben Politikwissenschaft (Q3 und Q4) jetzt auch Geografie und Philosophie in allen vier Halbjahren zur Wahl. Bisher bot der Assistent nur Politikwissenschaft an, obwohl § 25 Abs. 3 VO-GO beide Wege zulässt. Die Prüfung im Ankreuzmodus war schon richtig
+- Regeltests um diese Fälle ergänzt
+
 ## 1.15.1 – 2026-12-11
 
 - Planer: Die Angabe zum Auslandsjahr ist Pflicht. Ohne Antwort (oder bei Ja ohne gültige E-Mail-Adresse) zeigt die Prüfung einen Fehler, und „Wahl abgeben“ springt zum Feld statt abzugeben
