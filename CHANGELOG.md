@@ -4,6 +4,14 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.18.0 – 2026-12-21
+
+- Neu: Feedback. Angemeldete Schüler finden im Planer den Knopf „Feedback“ (Admin- und Lesekonten unter Admin → Feedback → „Selbst Feedback geben“) und schicken Ideen, Fehler oder Lob mit ihrem Namen oder anonym. Unten auf der Seite sehen sie ihr bisheriges Feedback mit Status
+- Anonymes Feedback: Das Konto wird trotzdem gespeichert, damit Missbrauch verfolgt werden kann, aber nicht angezeigt. Das steht auf der Feedbackseite. Ein Konto mit Vollzugriff kann den Absender nur mit Begründung aufdecken; Grund und Admin stehen im Protokoll, der Eintrag ist danach als „aufgedeckt“ gekennzeichnet. Nach der Löschfrist für Protokolle (`LOG_RETENTION_DAYS`) wird die Verbindung zum Konto gelöscht
+- Neuer Reiter „Feedback“ im Admin-Bereich mit Zähler für neues Feedback, Filter offen/erledigt/alle, „erledigt“ und Löschen. Lesekonten sehen die Liste, ändern aber nichts
+- Höchstens 5 Feedbacks pro Stunde und 20 pro Tag und Konto; Vorführkonten können kein Feedback geben
+- Ausfüllhilfe der Datenschutzseite um das Feedback ergänzt
+
 ## 1.17.0 – 2026-12-21
 
 - Neu: Danksagung unten auf der Startseite, den anderen öffentlichen Seiten und der Anmeldung. Unter Einstellungen → Danksagung lassen sich beliebig viele Unterstützer eintragen, jeweils mit kleinem Logo, Name, kurzem Text und freiwilligem Link; Überschrift und Reihenfolge sind einstellbar. Ohne Einträge erscheint nichts

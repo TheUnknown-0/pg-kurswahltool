@@ -1,11 +1,12 @@
 <?php /** @var string $nav @var list<array{type: string, message: string}> $flashes */
 $items = ['uebersicht' => ['/admin', 'Übersicht'], 'jahrgaenge' => ['/admin/jahrgaenge', 'Jahrgänge'], 'statistik' => ['/admin/statistik', 'Statistik'],
     'einstellungen' => ['/admin/einstellungen', 'Einstellungen'], 'praesentation' => ['/admin/praesentation', 'Präsentation'],
-    'protokoll' => ['/admin/protokoll', 'Protokoll']]; ?>
+    'feedback' => ['/admin/feedback', 'Feedback'], 'protokoll' => ['/admin/protokoll', 'Protokoll']];
+$fbNeu = (new \App\Services\Feedback($ctx->db))->anzahlNeu(); ?>
 <nav class="card adminnav">
   <div class="tabs">
     <?php foreach ($items as $k => [$href, $label]): ?>
-      <a class="tab <?= $nav === $k ? 'on' : '' ?>" href="<?= e($ctx->url($href)) ?>"><?= e($label) ?></a>
+      <a class="tab <?= $nav === $k ? 'on' : '' ?>" href="<?= e($ctx->url($href)) ?>"><?= e($label) ?><?php if ($k === 'feedback' && $fbNeu > 0 && $nav !== 'feedback'): ?> <span class="badge" title="neues Feedback"><?= $fbNeu ?></span><?php endif; ?></a>
     <?php endforeach; ?>
   </div>
   <form method="post" action="<?= e($ctx->url('/logout')) ?>" class="inline keep">

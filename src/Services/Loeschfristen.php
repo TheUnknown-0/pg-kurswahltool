@@ -14,6 +14,7 @@ use App\Core\Database;
  *   - Dateien in import/verarbeitet und import/fehler: älter als IMPORT_RETENTION_DAYS (Standard 30 Tage);
  *     die PDFs selbst liegen dann längst in der Datenbank
  *   - Fehlversuche bei der Anmeldung: älter als ein Tag
+ *   - anonymes Feedback: Verbindung zum Konto nach LOG_RETENTION_DAYS gelöscht (solange nicht aufgedeckt)
  */
 final class Loeschfristen
 {
@@ -40,6 +41,7 @@ final class Loeschfristen
             'dateien' => 0,
         ];
         $this->db->run('DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)');
+        (new Feedback($this->db))->loeseAnonymeKonten($days);
         $limit = time() - max(1, $this->config['import_days']) * 86400;
         foreach (['verarbeitet', 'fehler'] as $sub) {
             foreach (glob($this->importDir . '/' . $sub . '/*') ?: [] as $f) {

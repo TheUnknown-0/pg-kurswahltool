@@ -85,6 +85,30 @@ a.dank-eintrag:hover{border-color:var(--blue2);background:var(--blue-tint)}
 .dank-eintrag span{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.3}
 .dank-eintrag b{font-size:.92rem;overflow-wrap:anywhere}
 .dank-eintrag small{font-size:.8rem;color:var(--ink-2);overflow-wrap:anywhere}
+/* Feedback */
+.card.feedback{max-width:640px}
+.feedback textarea,.fb-aufdecken input{width:100%;border:1px solid var(--line-strong);border-radius:7px;padding:11px 12px;font:inherit;background:#fff;resize:vertical}
+.fb-wie{border:0;padding:0;margin:14px 0 0}
+.fb-wie legend{font-weight:650;padding:0;margin-bottom:2px}
+.fb-wie label.check{align-items:flex-start;margin:8px 0}
+.fb-wie label.check input{margin-top:4px}
+.fb-anonym-info{margin-top:12px}
+.fb-eigene,.fb-liste{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fb-eigene li,.fb-liste li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+.fb-liste li.fb-neu{border-left:4px solid var(--blue)}
+.fb-liste li.fb-erledigt{background:var(--paper-2)}
+.fb-kopf{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.fb-von{margin-left:auto}
+.fb-text{margin:6px 0;white-space:normal;overflow-wrap:anywhere}
+.fb-aktionen{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.fb-aufdecken{flex-basis:100%}
+.fb-aufdecken summary{cursor:pointer;color:var(--ink-2)}
+.fb-aufdecken form{max-width:460px}
+.tag.fb-neu{background:var(--blue-tint);color:var(--blue)}
+.tag.fb-gelesen{background:var(--paper-3);color:var(--ink-2)}
+.tag.fb-erledigt{background:var(--green-soft);color:var(--green)}
+.tag.fb-aufgedeckt{background:var(--orange-soft);color:var(--orange)}
+.badge{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:.75rem;line-height:1.5;text-align:center}
 /* Danksagung pflegen (Einstellungen) */
 .dank-edit{display:grid;gap:12px;margin:12px 0}
 .dank-zeile{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2)}

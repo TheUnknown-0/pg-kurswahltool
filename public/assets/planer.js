@@ -1551,6 +1551,7 @@ function setupAccountBar(){
   } else if(SERVER){
     const pw=document.createElement('a'); pw.className='btn'; pw.href='passwort'; pw.textContent='Passwort ändern';
     bar.append(pw);
+    if(!BOOT.demo){ const fb=document.createElement('a'); fb.className='btn'; fb.href='feedback'; fb.textContent='Feedback'; bar.append(fb); }
     const out=document.createElement('form'); out.method='post'; out.action='logout'; out.className='kw-logout';
     const t=document.createElement('input'); t.type='hidden'; t.name='_csrf'; t.value=BOOT.csrf;
     const b=document.createElement('button'); b.type='submit'; b.className='btn'; b.textContent='Abmelden';

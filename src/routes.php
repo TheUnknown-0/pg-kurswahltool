@@ -13,6 +13,7 @@ use App\Controllers\AuthController;
 use App\Controllers\DanksagungController;
 use App\Controllers\DatenschutzController;
 use App\Controllers\ExportController;
+use App\Controllers\FeedbackController;
 use App\Controllers\HealthController;
 use App\Controllers\HilfeController;
 use App\Controllers\JahrgaengeController;
@@ -47,6 +48,8 @@ return static function (Router $r): void {
     $r->get('/passwort', [AccountController::class, 'passwordForm']);
     $r->post('/passwort', [AccountController::class, 'savePassword']);
     $r->post('/sitzungen/beenden', [AccountController::class, 'endSessions']);
+    $r->get('/feedback', [FeedbackController::class, 'form']);
+    $r->post('/feedback', [FeedbackController::class, 'submit']);
 
     // Schüler
     $r->get('/planer', [PlanerController::class, 'index']);
@@ -98,6 +101,10 @@ return static function (Router $r): void {
     $r->post('/admin/statistik/mindestgroesse', [StatistikController::class, 'saveMin']);
     $r->get('/admin/einstellungen', [EinstellungenController::class, 'settings']);
     $r->get('/admin/protokoll', [EinstellungenController::class, 'log']);
+    $r->get('/admin/feedback', [FeedbackController::class, 'admin']);
+    $r->post('/admin/feedback/{id}/status', [FeedbackController::class, 'status']);
+    $r->post('/admin/feedback/{id}/aufdecken', [FeedbackController::class, 'aufdecken']);
+    $r->post('/admin/feedback/{id}/loeschen', [FeedbackController::class, 'delete']);
     $r->post('/admin/update-check', [EinstellungenController::class, 'updateCheck']);
     $r->get('/admin/students/{id}', [AdminController::class, 'viewStudent']);
     $r->get('/admin/students/{id}/pdf', [PdfController::class, 'studentPdf']);
