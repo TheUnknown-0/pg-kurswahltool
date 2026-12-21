@@ -20,6 +20,10 @@ final class AdminController extends Controller
 
     public function index(): string
     {
+        // Feedbackkonten haben nur die Feedbackliste
+        if (($this->ctx->auth->user()['role'] ?? null) === 'feedback') {
+            return $this->redirect('/admin/feedback');
+        }
         $this->ctx->auth->requireAdmin();
         $db = $this->ctx->db;
         $q = trim((string) ($_GET['q'] ?? ''));

@@ -17,7 +17,7 @@ final class AuthController extends Controller
     public function form(): string
     {
         if ($this->ctx->auth->check()) {
-            return $this->redirect($this->ctx->auth->isAdmin() ? '/admin' : '/planer');
+            return $this->redirect(Auth::home((string) $this->ctx->auth->user()['role']));
         }
 
         $minutes = (int) $this->ctx->config['app']['idle_minutes'];
@@ -54,7 +54,7 @@ final class AuthController extends Controller
 
             return $this->page('Login oder Passwort ist falsch.', $login);
         }
-        if (!in_array($user['role'], Auth::STAFF, true) && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
+        if (!in_array($user['role'], Auth::KONTEN, true) && (new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
             return $this->page('Die Abgabefrist ist abgelaufen. Die Anmeldung ist geschlossen.', $login);
         }
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
@@ -63,7 +63,7 @@ final class AuthController extends Controller
         $throttle->clear($login);
         $this->ctx->auth->login((int) $user['id']);
 
-        if (in_array($user['role'], Auth::STAFF, true)) {
+        if (in_array($user['role'], Auth::KONTEN, true)) {
             AdminLog::add($this->ctx, 'login');
         }
         if ($this->ctx->auth->mustChangePassword()) {
@@ -75,7 +75,7 @@ final class AuthController extends Controller
             $this->ctx->session->flash('warn', 'Dein Passwort läuft in ' . ($rest === 1 ? 'einem Tag' : "{$rest} Tagen") . ' ab. Du kannst es schon jetzt unter „Passwort“ ändern.');
         }
 
-        return $this->redirect(in_array($user['role'], Auth::STAFF, true) ? '/admin' : '/planer');
+        return $this->redirect(Auth::home((string) $user['role']));
     }
 
     private function page(?string $error, string $login): string

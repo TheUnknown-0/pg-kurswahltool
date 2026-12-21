@@ -21,9 +21,9 @@ use App\Services\Feedback; ?>
       <fieldset class="fb-wie">
         <legend>Absender</legend>
         <label class="check"><input type="radio" name="anonym" value="0" <?= $eingabe['anonym'] ? '' : 'checked' ?>>
-          <span><b>Mit meinem Namen</b><br><span class="muted small">Die Schule sieht, von wem das Feedback kommt, und kann nachfragen.</span></span></label>
+          <span><b>Mit meinem Namen</b><br><span class="muted small">Wer das Feedback an der Schule bearbeitet, sieht, von wem es kommt, und kann nachfragen.</span></span></label>
         <label class="check"><input type="radio" name="anonym" value="1" <?= $eingabe['anonym'] ? 'checked' : '' ?>>
-          <span><b>Anonym</b><br><span class="muted small">Die Schule sieht deinen Namen nicht.</span></span></label>
+          <span><b>Anonym</b><br><span class="muted small">Wer das Feedback bearbeitet, sieht deinen Namen nicht.</span></span></label>
       </fieldset>
       <div class="msg warn small fb-anonym-info">
         <b>So anonym ist „anonym“:</b> Auch bei anonymem Feedback speichert der Planer, von welchem Konto es kommt, damit Missbrauch

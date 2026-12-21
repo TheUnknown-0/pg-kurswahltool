@@ -44,12 +44,12 @@ final class AccountController extends Controller
         // Wer das alte Passwort kannte, ist danach überall abgemeldet
         $this->ctx->auth->endOtherSessions((int) $user['id']);
         $this->ctx->auth->passwordChanged();
-        if (in_array($user['role'], Auth::STAFF, true)) {
+        if (in_array($user['role'], Auth::KONTEN, true)) {
             AdminLog::add($this->ctx, 'eigenes_passwort');
         }
         $this->ctx->session->flash('ok', 'Dein Passwort wurde geändert. Auf anderen Geräten bist du jetzt abgemeldet.');
 
-        return $this->redirect(in_array($user['role'], Auth::STAFF, true) ? '/admin' : '/planer');
+        return $this->redirect(Auth::home((string) $user['role']));
     }
 
     /** Auf allen anderen Geräten abmelden */
@@ -58,7 +58,7 @@ final class AccountController extends Controller
         $user = $this->ctx->auth->require();
         $this->verifyCsrf();
         $this->ctx->auth->endOtherSessions((int) $user['id']);
-        if (in_array($user['role'], Auth::STAFF, true)) {
+        if (in_array($user['role'], Auth::KONTEN, true)) {
             AdminLog::add($this->ctx, 'sitzungen_beendet', 'eigene');
         }
         $this->ctx->session->flash('ok', 'Du bist jetzt auf allen anderen Geräten abgemeldet.');
@@ -86,7 +86,7 @@ final class AccountController extends Controller
             'resttage' => Passwortablauf::resttage((string) $user['role'], $user['pw_changed_at'] ?? null),
             'maxTage' => Passwortablauf::TAGE,
             'flashes' => $this->ctx->session->pullFlashes(),
-            'back' => $staff ? '/admin' : '/planer',
+            'back' => Auth::home((string) $user['role']),
             'nav' => $staff ? 'passwort' : null,
         ]);
     }

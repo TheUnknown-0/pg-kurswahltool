@@ -13,6 +13,8 @@ if ($user === null) {
     [$zielHref, $zielText] = ['/login', 'Anmelden'];
 } elseif (in_array($user['role'], \App\Core\Auth::STAFF, true)) {
     [$zielHref, $zielText] = ['/admin', 'Zum Admin-Bereich'];
+} elseif ($user['role'] === 'feedback') {
+    [$zielHref, $zielText] = ['/admin/feedback', 'Zum Feedback'];
 } else {
     [$zielHref, $zielText] = ['/planer', 'Zu meiner Kurswahl'];
 }

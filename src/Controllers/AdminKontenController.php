@@ -10,16 +10,16 @@ use App\Services\Passwortregeln;
 
 /**
  * Weitere Konten für den Admin-Bereich: Vollzugriff (admin) oder nur lesen (leser), z. B. für Koordination
- * und Klassenleitungen. Ein hier gesetztes Passwort gilt wie ein selbst gewähltes 100 Tage (siehe Passwortablauf).
+ * und Klassenleitungen, dazu Konten nur für das Feedback (feedback), die sonst nichts im Admin-Bereich sehen. Ein hier gesetztes Passwort gilt wie ein selbst gewähltes 100 Tage (siehe Passwortablauf).
  */
 final class AdminKontenController extends Controller
 {
-    public const ROLLEN = ['admin' => 'Vollzugriff', 'leser' => 'nur lesen'];
+    public const ROLLEN = ['admin' => 'Vollzugriff', 'leser' => 'nur lesen', 'feedback' => 'nur Feedback'];
 
     /** @return list<array<string, mixed>> */
     public static function konten(\App\Core\Database $db): array
     {
-        return $db->fetchAll("SELECT id, login, role, display_name, last_login_at, pw_changed_at FROM users WHERE role IN ('admin', 'leser') ORDER BY role, login");
+        return $db->fetchAll("SELECT id, login, role, display_name, last_login_at, pw_changed_at FROM users WHERE role IN ('admin', 'leser', 'feedback') ORDER BY role, login");
     }
 
     public function create(): string
@@ -81,7 +81,7 @@ final class AdminKontenController extends Controller
         } elseif ($u['role'] === 'admin' && $admins <= 1) {
             $this->ctx->session->flash('error', 'Das letzte Konto mit Vollzugriff lässt sich nicht löschen.');
         } else {
-            $this->ctx->db->run("DELETE FROM users WHERE id = ? AND role IN ('admin', 'leser')", [$u['id']]);
+            $this->ctx->db->run("DELETE FROM users WHERE id = ? AND role IN ('admin', 'leser', 'feedback')", [$u['id']]);
             AdminLog::add($this->ctx, 'admin_konto', "{$u['login']} gelöscht");
             $this->ctx->session->flash('ok', "Konto {$u['login']} gelöscht.");
         }
@@ -94,7 +94,7 @@ final class AdminKontenController extends Controller
     {
         $this->ctx->auth->requireWriter();
         $this->verifyCsrf();
-        $u = $this->ctx->db->fetchOne("SELECT id, login FROM users WHERE id = ? AND role IN ('admin', 'leser', 'student')", [(int) $p['id']]);
+        $u = $this->ctx->db->fetchOne("SELECT id, login FROM users WHERE id = ? AND role IN ('admin', 'leser', 'feedback', 'student')", [(int) $p['id']]);
         if ($u === null) {
             $this->ctx->session->flash('error', 'Konto nicht gefunden.');
 
@@ -110,7 +110,7 @@ final class AdminKontenController extends Controller
     /** @return array<string, mixed> */
     private function konto(int $id): array
     {
-        $u = $this->ctx->db->fetchOne("SELECT id, login, role FROM users WHERE id = ? AND role IN ('admin', 'leser')", [$id]);
+        $u = $this->ctx->db->fetchOne("SELECT id, login, role FROM users WHERE id = ? AND role IN ('admin', 'leser', 'feedback')", [$id]);
         if ($u === null) {
             throw new \App\Core\HttpException(404, 'Konto nicht gefunden.');
         }

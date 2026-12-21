@@ -23,6 +23,8 @@ $user = $auth->user();
       <a class="pub-login" href="<?= e($ctx->url('/login')) ?>">Anmelden</a>
     <?php elseif (in_array($user['role'], \App\Core\Auth::STAFF, true)): ?>
       <a class="pub-login" href="<?= e($ctx->url('/admin')) ?>">Admin</a>
+    <?php elseif ($user['role'] === 'feedback'): ?>
+      <a class="pub-login" href="<?= e($ctx->url('/admin/feedback')) ?>">Feedback</a>
     <?php else: ?>
       <a class="pub-login" href="<?= e($ctx->url('/planer')) ?>">Meine Kurswahl</a>
     <?php endif; ?>

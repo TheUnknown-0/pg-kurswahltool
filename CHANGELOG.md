@@ -4,6 +4,12 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.19.0 – 2026-12-21
+
+- Neue Kontorolle „nur Feedback“ (Einstellungen → Konten für den Admin-Bereich): Das Konto sieht ausschließlich die Feedbackliste, landet nach der Anmeldung direkt dort und kann Feedback als erledigt markieren oder wieder öffnen. Löschen und Absender aufdecken bleiben Konten mit Vollzugriff vorbehalten; alle anderen Admin-Seiten, Schülerdaten und Exporte sind gesperrt
+- Für Feedbackkonten gelten dieselben Regeln wie für Admin-Konten: Passwort mindestens 12 Zeichen, Ablauf nach 100 Tagen, Anmeldung und Aktionen im Protokoll
+- Feedbackseite: Statt „die Schule sieht“ steht dort jetzt „wer das Feedback bearbeitet“, weil das nicht mehr nur Admins sind
+
 ## 1.18.0 – 2026-12-21
 
 - Neu: Feedback. Angemeldete Schüler finden im Planer den Knopf „Feedback“ (Admin- und Lesekonten unter Admin → Feedback → „Selbst Feedback geben“) und schicken Ideen, Fehler oder Lob mit ihrem Namen oder anonym. Unten auf der Seite sehen sie ihr bisheriges Feedback mit Status

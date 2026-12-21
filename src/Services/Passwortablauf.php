@@ -17,7 +17,7 @@ final class Passwortablauf
     /** So viele Tage vor dem Ablauf weist die Anmeldung darauf hin */
     public const VORWARNUNG = 14;
 
-    private const ROLLEN = ['admin', 'leser'];
+    private const ROLLEN = ['admin', 'leser', 'feedback'];
 
     public static function betrifft(string $role): bool
     {

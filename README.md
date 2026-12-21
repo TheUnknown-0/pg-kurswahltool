@@ -21,8 +21,8 @@ Ausdrucken können die Schüler das Formular weiterhin, nötig ist es nicht.
 | **Admin** | archiviert einen Jahrgang nach dem Abitur („Jahrgänge“ → „Archiv“): Seine Wahlen bleiben zum Ansehen, Exportieren und für den Verlauf erhalten, lassen sich aber von niemandem mehr ändern; Pflichtkurse und Kursangebot sind ebenfalls eingefroren. Die Archivierung lässt sich aufheben. |
 | **Admin** | sieht unter „Statistik“ je Jahrgang die belegten Kurse je Halbjahr, Leistungskurse, LK-Kombinationen, Prüfungsfächer, Sport- und Zusatzkurse – wahlweise nur abgegebene Wahlen, auch als CSV. Kurse unter einer einstellbaren Mindestgröße werden markiert. Die Kombinationsmatrix je Halbjahr zeigt, wie viele Schüler zwei Kurse zugleich belegen (Grundlage für die Bänder im Stundenplan). |
 | **Admin** | löscht nach dem Abitur einen ganzen Jahrgang (Konten, Wahlen, PDFs, Einstellungen). Alle Admin-Aktionen stehen im Protokoll. |
-| **Alle** | können ihr Passwort selbst ändern (Schüler mindestens 5 Zeichen, Admin- und Lesekonten 12; nicht Name oder Login, keine sehr häufigen Passwörter) und sich auf allen anderen Geräten abmelden. Nach einem Passwortwechsel sind alle anderen Sitzungen beendet; nach `SESSION_IDLE_MINUTES` ohne Aktivität wird abgemeldet. |
-| **Admin** | legt weitere Konten für den Admin-Bereich an: Vollzugriff oder nur lesen (ansehen und exportieren, nichts ändern). |
+| **Alle** | können ihr Passwort selbst ändern (Schüler mindestens 5 Zeichen, Admin-, Lese- und Feedbackkonten 12; nicht Name oder Login, keine sehr häufigen Passwörter) und sich auf allen anderen Geräten abmelden. Nach einem Passwortwechsel sind alle anderen Sitzungen beendet; nach `SESSION_IDLE_MINUTES` ohne Aktivität wird abgemeldet. |
+| **Admin** | legt weitere Konten für den Admin-Bereich an: Vollzugriff, nur lesen (ansehen und exportieren, nichts ändern) oder nur Feedback (sieht ausschließlich die Feedbackliste und markiert Erledigtes, ohne Löschen und Aufdecken). |
 | **Admin** | stellt eine Abgabefrist ein und wählt, was danach gilt: nur noch ansehen, Anmeldung gesperrt oder nur Hinweis. |
 | **Admin** | sieht in der Schülerliste, wer gespeichert bzw. abgegeben hat und wie viele Fehler die Wahl noch hat, öffnet die Wahl eines Schülers im Planer (nur lesen oder zum Bearbeiten), sieht ihren Verlauf (Abgaben mit Prüfcode, Freischaltungen, Änderungen durch die Schule) und exportiert direkt aus der Liste je Schüler das ausgefüllte Formular (PDF) oder seine Wahl (CSV). |
 | **Admin** | lässt nach Änderungen an Pflichtkursen, Kursangebot oder Regeln „Alle Wahlen neu prüfen“: Der Planer rechnet jede gespeicherte Wahl im Browser des Admins neu durch; die Wahlen selbst bleiben unverändert. |
@@ -90,7 +90,7 @@ auf dem Host unter `IMPORT_PATH` (Standard `./import`). Eingelesene Dateien wand
 
 ### Passwörter im Admin-Bereich
 
-- Admin- und Lesekonten müssen ihr Passwort alle 100 Tage ändern. Ist es älter, verlangt die nächste Anmeldung ein neues; vorher geht es nicht weiter. In den letzten 14 Tagen weist die Anmeldung darauf hin.
+- Admin-, Lese- und Feedbackkonten müssen ihr Passwort alle 100 Tage ändern. Ist es älter, verlangt die nächste Anmeldung ein neues; vorher geht es nicht weiter. In den letzten 14 Tagen weist die Anmeldung darauf hin.
 - `ADMIN_PASSWORD` aus der `.env` ist nur das Startpasswort. Bei der ersten Anmeldung muss der Admin ein eigenes wählen, danach ist das Startpasswort ungültig und lässt sich auch nicht wieder als eigenes Passwort setzen.
 - Ist das eigene Passwort verloren, stellt der Serveradministrator das Startpasswort wieder her:
 

@@ -45,7 +45,8 @@
   <section class="card" id="admins">
     <h2>Konten für den Admin-Bereich</h2>
     <p class="muted small"><b>Vollzugriff</b> darf alles. <b>Nur lesen</b> sieht Übersicht, Wahlen, Statistik und Protokoll und darf exportieren,
-      aber nichts ändern, z. B. für Koordination oder Klassenleitungen. Alle Aktionen stehen im Protokoll mit dem jeweiligen Login.
+      aber nichts ändern, z. B. für Koordination oder Klassenleitungen. <b>Nur Feedback</b> sieht ausschließlich die Feedbackliste und darf
+      Feedback als erledigt markieren, aber nicht löschen und keine Absender aufdecken. Alle Aktionen stehen im Protokoll mit dem jeweiligen Login.
       Passwörter dieser Konten gelten <?= \App\Services\Passwortablauf::TAGE ?> Tage, danach verlangt die nächste Anmeldung ein neues.</p>
     <div class="tablewrap"><table class="cards">
       <tr><th>Login</th><th>Name</th><th>Rolle</th><th>Letzte Anmeldung</th><th>Passwort</th><th>Aktionen</th></tr>

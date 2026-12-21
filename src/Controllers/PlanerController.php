@@ -20,8 +20,8 @@ final class PlanerController extends Controller
     public function index(): string
     {
         $user = $this->ctx->auth->require();
-        if (in_array($user['role'], \App\Core\Auth::STAFF, true)) {
-            return $this->redirect('/admin');
+        if (in_array($user['role'], \App\Core\Auth::KONTEN, true)) {
+            return $this->redirect(\App\Core\Auth::home((string) $user['role']));
         }
         if ((new Deadline($this->ctx->db))->loginBlocked((int) $user['id'])) {
             $this->ctx->auth->logout();

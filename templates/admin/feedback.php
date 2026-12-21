@@ -1,4 +1,4 @@
-<?php /** @var list<array<string, mixed>> $rows @var string $filter */
+<?php /** @var list<array<string, mixed>> $rows @var string $filter @var bool $darfStatus @var bool $darfAlles */
 use App\Services\Feedback; ?>
 <main class="wrap">
   <?= $view->renderPartial('admin/_nav', ['nav' => 'feedback', 'flashes' => $flashes]) ?>
@@ -8,6 +8,7 @@ use App\Services\Feedback; ?>
     <p class="muted small">Feedback, das angemeldete Schüler (und Admin-Konten) über den Knopf „Feedback“ geschickt haben.
       Bei <b>anonymem</b> Feedback ist das Konto gespeichert, wird aber nicht angezeigt. Nur bei Missbrauch (Beleidigung, Drohung, Spam)
       kann ein Konto mit Vollzugriff den Absender mit Begründung aufdecken; das steht im Protokoll und ist für alle Admins sichtbar.
+      Konten „nur Feedback“ (unter Einstellungen) sehen nur diese Liste und können Feedback als erledigt markieren.
       Nach der Löschfrist für Protokolle wird die Verbindung zum Konto gelöscht. Neues Feedback gilt nach dem Öffnen dieser Seite als gelesen.
       <a href="<?= e($ctx->url('/feedback')) ?>">Selbst Feedback geben</a></p>
     <div class="filters">
@@ -35,10 +36,13 @@ use App\Services\Feedback; ?>
         </div>
         <div class="fb-text"><?= nl2br(e($r['text'])) ?></div>
         <div class="fb-aktionen">
-          <form method="post" action="<?= e($ctx->url('/admin/feedback/' . $r['id'] . '/status')) ?>" class="inline">
+          <?php if ($darfStatus): ?>
+          <form method="post" action="<?= e($ctx->url('/admin/feedback/' . $r['id'] . '/status')) ?>" class="inline keep">
             <?= $csrf->field() ?><input type="hidden" name="status" value="<?= $r['status'] === 'erledigt' ? 'gelesen' : 'erledigt' ?>">
             <button class="btn sm" type="submit"><?= $r['status'] === 'erledigt' ? 'wieder öffnen' : 'erledigt' ?></button>
           </form>
+          <?php endif; ?>
+          <?php if ($darfAlles): ?>
           <form method="post" action="<?= e($ctx->url('/admin/feedback/' . $r['id'] . '/loeschen')) ?>" class="inline" data-confirm="Dieses Feedback löschen?">
             <?= $csrf->field() ?><button class="btn sm danger" type="submit">löschen</button>
           </form>
@@ -52,6 +56,7 @@ use App\Services\Feedback; ?>
               <button class="btn sm" type="submit">Absender anzeigen</button>
             </form>
           </details>
+          <?php endif; ?>
           <?php endif; ?>
         </div>
       </li>

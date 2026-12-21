@@ -11,7 +11,8 @@ use App\Services\Feedback;
 
 /**
  * Feedback: Angemeldete Konten schreiben es unter /feedback (mit Namen oder anonym), die Schule liest es unter /admin/feedback.
- * Vorführkonten können kein Feedback geben (die laufen am Elternabend auf dem Beamer).
+ * Vorführkonten können kein Feedback geben (die laufen am Elternabend auf dem Beamer). Die Liste sehen Vollzugriff, Lesekonten
+ * und Feedbackkonten; als erledigt markieren dürfen Vollzugriff und Feedbackkonten, löschen und aufdecken nur Vollzugriff.
  */
 final class FeedbackController extends Controller
 {
@@ -44,13 +45,14 @@ final class FeedbackController extends Controller
 
     public function admin(): string
     {
-        $this->ctx->auth->requireAdmin();
+        $user = $this->ctx->auth->requireFeedback();
         $filter = (string) ($_GET['zeige'] ?? 'offen');
         $filter = in_array($filter, ['offen', 'erledigt', 'alle'], true) ? $filter : 'offen';
         $f = new Feedback($this->ctx->db);
         $rows = $f->liste($filter);
         // Gesehen ist gelesen; Lesekonten ändern dabei nichts
-        if ($this->ctx->auth->canWrite()) {
+        $bearbeiten = in_array($user['role'], ['admin', 'feedback'], true);
+        if ($bearbeiten) {
             $f->alleGelesen();
         }
 
@@ -58,12 +60,13 @@ final class FeedbackController extends Controller
             'title' => 'Feedback', 'subtitle' => 'Administration', 'nav' => 'feedback',
             'flashes' => $this->ctx->session->pullFlashes(),
             'rows' => $rows, 'filter' => $filter,
+            'darfStatus' => $bearbeiten, 'darfAlles' => $user['role'] === 'admin',
         ]);
     }
 
     public function status(array $p): string
     {
-        $this->ctx->auth->requireWriter();
+        $this->ctx->auth->requireFeedback(true);
         $this->verifyCsrf();
         $id = $this->idOr404($p);
         $status = (string) ($_POST['status'] ?? '');
@@ -130,14 +133,14 @@ final class FeedbackController extends Controller
     /** @param array{art: string, text: string, anonym: bool} $eingabe */
     private function page(array $user, ?string $error, array $eingabe): string
     {
-        $staff = in_array($user['role'], Auth::STAFF, true);
+        $staff = in_array($user['role'], Auth::KONTEN, true);
 
         return $this->ctx->view->render('feedback', [
             'title' => 'Feedback', 'subtitle' => $staff ? 'Administration' : 'Qualifikationsphase am Paulsen-Gymnasium Berlin',
             'flashes' => $this->ctx->session->pullFlashes(),
             'error' => $error, 'eingabe' => $eingabe,
             'eigene' => (new Feedback($this->ctx->db))->vonKonto((int) $user['id']),
-            'zurueck' => $staff ? '/admin' : '/planer',
+            'zurueck' => Auth::home((string) $user['role']),
             'retentionDays' => max(30, (int) $this->ctx->config['retention']['log_days']),
         ]);
     }

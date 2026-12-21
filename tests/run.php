@@ -95,6 +95,11 @@ $test('Passwortablauf: 100 Tage für Admin- und Lesekonten, Startpasswort sofort
     // Startpasswort (kein Änderungsdatum): Admin- und Lesekonten sofort, Schüler und Vorführkonten nie
     $true(Passwortablauf::faellig('admin', null, $jetzt), 'Admin mit Startpasswort');
     $true(Passwortablauf::faellig('leser', null, $jetzt), 'Lesekonto mit Startpasswort');
+    $true(Passwortablauf::faellig('feedback', $vor(100), $jetzt), 'Feedbackkonto nach 100 Tagen');
+    $eq('/admin/feedback', \App\Core\Auth::home('feedback'));
+    $eq('/admin', \App\Core\Auth::home('leser'));
+    $eq('/planer', \App\Core\Auth::home('student'));
+    $eq(12, \App\Services\Passwortregeln::minLength('feedback'));
     $true(!Passwortablauf::faellig('student', null, $jetzt), 'Schüler nie');
     $true(!Passwortablauf::faellig('demo', $vor(500), $jetzt), 'Vorführkonto nie');
     $true(Passwortablauf::startpasswort('admin', null) && !Passwortablauf::startpasswort('admin', $vor(1)) && !Passwortablauf::startpasswort('student', null), 'Startpasswort erkannt');

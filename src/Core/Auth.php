@@ -21,6 +21,19 @@ final class Auth
 {
     public const STAFF = ['admin', 'leser'];
 
+    /** Konten, die die Schule in den Einstellungen anlegt: Admin-Bereich (STAFF) und Konten nur für Feedback */
+    public const KONTEN = ['admin', 'leser', 'feedback'];
+
+    /** Startseite nach der Anmeldung je Rolle */
+    public static function home(string $role): string
+    {
+        return match (true) {
+            in_array($role, self::STAFF, true) => '/admin',
+            $role === 'feedback' => '/admin/feedback',
+            default => '/planer',
+        };
+    }
+
     /** @var array<string, mixed>|null|false false = noch nicht geladen */
     private array|null|false $user = false;
 
@@ -165,6 +178,21 @@ final class Auth
     }
 
     /** Nur Vollzugriff (z. B. Admin-Konten verwalten, Wahl bearbeiten) */
+    /**
+     * Feedback ansehen (Vollzugriff, Lesekonto, Feedbackkonto) oder bearbeiten ($bearbeiten: Vollzugriff und Feedbackkonto).
+     *
+     * @return array<string, mixed>
+     */
+    public function requireFeedback(bool $bearbeiten = false): array
+    {
+        $user = $this->require();
+        if (!in_array($user['role'], $bearbeiten ? ['admin', 'feedback'] : self::KONTEN, true)) {
+            throw new HttpException(403);
+        }
+
+        return $user;
+    }
+
     public function requireWriter(): array
     {
         $user = $this->requireAdmin();

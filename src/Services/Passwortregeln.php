@@ -16,7 +16,7 @@ final class Passwortregeln
 
     public static function minLength(string $role): int
     {
-        return in_array($role, ['admin', 'leser'], true) ? 12 : 5;
+        return in_array($role, \App\Core\Auth::KONTEN, true) ? 12 : 5;
     }
 
     /** Fehlertext oder null, wenn das Passwort passt */
