@@ -33,6 +33,8 @@ final class EinstellungenController extends Controller
             'idleMinutes' => (int) $this->ctx->config['app']['idle_minutes'],
             'jahrgaenge' => \App\Services\Jahrgaenge::all($this->ctx->db),
             'termine' => (new \App\Services\Termine($this->ctx->db))->all(),
+            'dank' => (new \App\Services\Danksagung($this->ctx->db))->all(),
+            'dankTitel' => (new \App\Services\Danksagung($this->ctx->db))->titel(),
         ]);
     }
 

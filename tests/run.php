@@ -13,6 +13,7 @@ use App\Services\Freigabe;
 use App\Services\Jahrgaenge;
 use App\Services\Kursangebot;
 use App\Services\LoginName;
+use App\Services\Danksagung;
 use App\Services\Passwortablauf;
 use App\Services\Passwortregeln;
 use App\Services\Pflicht;
@@ -193,6 +194,32 @@ $test('Datenschutz: Text der Schule wird sicher als HTML ausgegeben', static fun
     $eq("<p>Siehe <a href=\"https://example.org/x\" rel=\"noopener\">https://example.org/x</a>.</p>\n", Datenschutz::html('Siehe https://example.org/x.'));
     $eq("<h2>Rechte</h2>\n<p>Auskunft</p>\n", Datenschutz::html("## Rechte\nAuskunft"));
     $eq("<p>javascript:alert(1) &quot;x&quot;</p>\n", Datenschutz::html('javascript:alert(1) "x"'));
+});
+
+$test('Danksagung: nur echte Bilder als Logo, Felder werden geprüft', static function () use ($eq, $true): void {
+    $dir = sys_get_temp_dir();
+    // 1x1-PNG
+    $png = $dir . '/dank-test.png';
+    file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+    $r = Danksagung::logoFromFile($png);
+    $true(is_array($r) && $r[0] === 'image/png' && base64_decode($r[1]) === file_get_contents($png), 'PNG angenommen');
+    // SVG mit Skript und getarnte Datei werden abgelehnt
+    $svg = $dir . '/dank-test.svg';
+    file_put_contents($svg, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    $true(is_string(Danksagung::logoFromFile($svg)), 'SVG abgelehnt');
+    $html = $dir . '/dank-test.png.html';
+    file_put_contents($html, '<html><script>alert(1)</script></html>');
+    $true(is_string(Danksagung::logoFromFile($html)), 'HTML abgelehnt');
+    // zu groß
+    $gross = $dir . '/dank-gross.png';
+    file_put_contents($gross, file_get_contents($png) . str_repeat("\0", Danksagung::MAX_LOGO));
+    $true(is_string(Danksagung::logoFromFile($gross)), 'zu groß abgelehnt');
+    array_map('unlink', [$png, $svg, $html, $gross]);
+    $eq(null, Danksagung::check('Förderverein', 'Danke!', ''));
+    $eq(null, Danksagung::check('Förderverein', '', 'https://example.org'));
+    $true(is_string(Danksagung::check('  ', '', '')), 'Name fehlt');
+    $true(is_string(Danksagung::check('X', '', 'javascript:alert(1)')), 'Link ohne http(s)');
+    $true(is_string(Danksagung::check('X', str_repeat('a', Danksagung::MAX_TEXT + 1), '')), 'Text zu lang');
 });
 
 // ---------------------------------------------------------------- Ausführen

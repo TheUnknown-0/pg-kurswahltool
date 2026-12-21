@@ -10,6 +10,7 @@ use App\Controllers\PdfController;
 use App\Controllers\SchuelerkontenController;
 use App\Controllers\AdminKontenController;
 use App\Controllers\AuthController;
+use App\Controllers\DanksagungController;
 use App\Controllers\DatenschutzController;
 use App\Controllers\ExportController;
 use App\Controllers\HealthController;
@@ -38,6 +39,7 @@ return static function (Router $r): void {
     $r->get('/kursangebot', [KursangebotController::class, 'index']);
     $r->get('/termine', [TermineController::class, 'index']);
     $r->get('/datenschutz', [DatenschutzController::class, 'index']);
+    $r->get('/danksagung/{id}/logo', [DanksagungController::class, 'logo']);
 
     $r->get('/login', [AuthController::class, 'form']);
     $r->post('/login', [AuthController::class, 'login']);
@@ -78,6 +80,11 @@ return static function (Router $r): void {
     $r->post('/admin/vorfuehrung/{id}/zuruecksetzen', [VorfuehrungController::class, 'reset']);
     $r->post('/admin/vorfuehrung/{id}/loeschen', [VorfuehrungController::class, 'delete']);
     $r->post('/admin/termine', [AdminTermineController::class, 'save']);
+    $r->post('/admin/danksagung', [DanksagungController::class, 'create']);
+    $r->post('/admin/danksagung/titel', [DanksagungController::class, 'saveTitel']);
+    $r->post('/admin/danksagung/{id}', [DanksagungController::class, 'update']);
+    $r->post('/admin/danksagung/{id}/verschieben', [DanksagungController::class, 'move']);
+    $r->post('/admin/danksagung/{id}/loeschen', [DanksagungController::class, 'delete']);
     $r->get('/admin/praesentation', [PraesentationController::class, 'index']);
     $r->get('/admin/praesentation/{datei}', [PraesentationController::class, 'asset']);
     $r->get('/admin/jahrgaenge', [JahrgaengeController::class, 'index']);

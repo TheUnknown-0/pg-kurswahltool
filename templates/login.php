@@ -15,4 +15,5 @@
     <p class="help-hint"><a href="<?= e($ctx->url('/')) ?>">← Zur Startseite mit Erklärvideo, Leitfaden und Planer zum Ausprobieren</a></p>
     <?php endif; ?>
   </div>
+  <?= $view->renderPartial('partials/danksagung') ?>
 </main>

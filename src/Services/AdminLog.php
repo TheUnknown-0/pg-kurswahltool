@@ -41,6 +41,7 @@ final class AdminLog
         'konten_sicherheit' => 'Kontoeinstellungen geändert',
         'kurs_gestrichen' => 'Kurs kommt nicht zustande',
         'jahrgang_archiv' => 'Jahrgangsarchiv',
+        'danksagung' => 'Danksagung geändert',
     ];
 
     public static function add(Context $ctx, string $action, string $details = ''): void

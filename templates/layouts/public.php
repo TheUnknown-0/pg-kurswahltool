@@ -10,6 +10,7 @@
 <body class="pub">
 <?= $view->renderPartial('partials/public_header', ['active' => $active ?? '']) ?>
 <?= $content ?>
+<?= $view->renderPartial('partials/danksagung') ?>
 <footer class="pub-footer"><?= $view->renderPartial('partials/rechtliches') ?><?= $view->renderPartial('partials/version') ?></footer>
 <script src="<?= e($ctx->url('/assets/app.js')) ?>"></script>
 </body>

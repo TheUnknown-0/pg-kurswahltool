@@ -217,4 +217,64 @@
     </form>
   </section>
 
+  <section class="card" id="danksagung">
+    <h2>Danksagung</h2>
+    <p class="muted small">Unterstützer, denen die Schule danken möchte, erscheinen unten auf der <a href="<?= e($ctx->url('/')) ?>">Startseite</a>,
+      den anderen öffentlichen Seiten und der Anmeldung, jeweils mit kleinem Logo, Name und kurzem Text. Ohne Einträge erscheint dort nichts.
+      Logo: PNG, JPEG, GIF oder WebP bis <?= \App\Services\Danksagung::MAX_LOGO / 1024 ?> KB, am besten im Querformat mit wenig Rand.</p>
+    <form method="post" action="<?= e($ctx->url('/admin/danksagung/titel')) ?>" class="dank-felder">
+      <?= $csrf->field() ?>
+      <div><label for="dank-titel-feld">Überschrift</label>
+        <input type="text" id="dank-titel-feld" name="titel" value="<?= e($dankTitel) ?>" maxlength="80" placeholder="<?= e(\App\Services\Danksagung::TITEL_STANDARD) ?>"></div>
+      <div><button class="btn" type="submit">Überschrift speichern</button></div>
+    </form>
+    <?php if ($dank !== []): ?>
+    <div class="dank-edit">
+      <?php foreach ($dank as $i => $d): $fid = 'dank-' . $d['id']; ?>
+      <div class="dank-zeile">
+        <div class="dank-vorschau"><?php if ($d['hat_logo']): ?><img src="<?= e($ctx->url('/danksagung/' . $d['id'] . '/logo') . '?v=' . $d['version']) ?>" alt="Logo von <?= e($d['name']) ?>"><?php else: ?>kein Logo<?php endif; ?></div>
+        <div>
+          <form method="post" action="<?= e($ctx->url('/admin/danksagung/' . $d['id'])) ?>" enctype="multipart/form-data" class="dank-felder">
+            <?= $csrf->field() ?>
+            <div><label for="<?= $fid ?>-name">Name</label>
+              <input type="text" id="<?= $fid ?>-name" name="name" value="<?= e($d['name']) ?>" maxlength="<?= \App\Services\Danksagung::MAX_NAME ?>" required></div>
+            <div><label for="<?= $fid ?>-link">Link <span class="muted small">(freiwillig)</span></label>
+              <input type="url" id="<?= $fid ?>-link" name="link" value="<?= e($d['link']) ?>" maxlength="500" placeholder="https://…"></div>
+            <div class="breit"><label for="<?= $fid ?>-text">Kurzer Text <span class="muted small">(freiwillig)</span></label>
+              <input type="text" id="<?= $fid ?>-text" name="text" value="<?= e($d['text']) ?>" maxlength="<?= \App\Services\Danksagung::MAX_TEXT ?>"></div>
+            <div><label for="<?= $fid ?>-logo"><?= $d['hat_logo'] ? 'Logo ersetzen' : 'Logo' ?></label>
+              <input type="file" id="<?= $fid ?>-logo" name="logo" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+            <div><?php if ($d['hat_logo']): ?><label class="check"><input type="checkbox" name="logo_entfernen" value="1"> Logo entfernen</label><?php endif; ?>
+              <button class="btn primary sm" type="submit">Speichern</button></div>
+          </form>
+          <div class="dank-aktionen">
+            <?php foreach (['hoch' => ['nach oben', $i > 0], 'runter' => ['nach unten', $i < count($dank) - 1]] as $r => [$label, $geht]): if (!$geht) { continue; } ?>
+            <form method="post" action="<?= e($ctx->url('/admin/danksagung/' . $d['id'] . '/verschieben')) ?>">
+              <?= $csrf->field() ?><input type="hidden" name="richtung" value="<?= $r ?>"><button class="btn sm" type="submit"><?= $label ?></button>
+            </form>
+            <?php endforeach; ?>
+            <form method="post" action="<?= e($ctx->url('/admin/danksagung/' . $d['id'] . '/loeschen')) ?>" data-confirm="„<?= e($d['name']) ?>“ aus der Danksagung entfernen?">
+              <?= $csrf->field() ?><button class="btn sm danger" type="submit">entfernen</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+    <h3>Neuer Eintrag</h3>
+    <form method="post" action="<?= e($ctx->url('/admin/danksagung')) ?>" enctype="multipart/form-data" class="dank-felder">
+      <?= $csrf->field() ?>
+      <div><label for="dank-neu-name">Name</label>
+        <input type="text" id="dank-neu-name" name="name" maxlength="<?= \App\Services\Danksagung::MAX_NAME ?>" required placeholder="z. B. Förderverein"></div>
+      <div><label for="dank-neu-link">Link <span class="muted small">(freiwillig)</span></label>
+        <input type="url" id="dank-neu-link" name="link" maxlength="500" placeholder="https://…"></div>
+      <div class="breit"><label for="dank-neu-text">Kurzer Text <span class="muted small">(freiwillig)</span></label>
+        <input type="text" id="dank-neu-text" name="text" maxlength="<?= \App\Services\Danksagung::MAX_TEXT ?>" placeholder="z. B. für die Unterstützung bei der Entwicklung"></div>
+      <div><label for="dank-neu-logo">Logo <span class="muted small">(freiwillig)</span></label>
+        <input type="file" id="dank-neu-logo" name="logo" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+      <div><button class="btn primary" type="submit">Hinzufügen</button></div>
+    </form>
+  </section>
+
 </main>

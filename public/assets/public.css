@@ -232,4 +232,18 @@ body.pub :focus-visible{outline:3px solid #2b70b96b;outline-offset:2px;border-ra
 .ds .pub-block p{max-width:75ch}
 .ds-pre{white-space:pre-line}
 .pub-footer .pub-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+
+/* Danksagung über der Fußzeile */
+.dank{max-width:1150px;margin:40px auto 0;box-sizing:border-box;font-family:var(--pub-font);
+  padding:24px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));border-top:1px solid var(--pub-line)}
+.dank h2{margin:0 0 14px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--pub-ink-2);font-weight:700}
+.dank-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dank-eintrag{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--pub-line);
+  color:var(--pub-ink);text-decoration:none;height:100%;box-sizing:border-box}
+a.dank-eintrag:hover{border-color:var(--pub-blue3);background:var(--pub-soft)}
+.dank-eintrag img{flex:none;width:auto;height:auto;max-width:72px;max-height:44px;object-fit:contain}
+.dank-eintrag span{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.3}
+.dank-eintrag b{font-size:.92rem;overflow-wrap:anywhere}
+.dank-eintrag small{font-size:.8rem;color:var(--pub-ink-2);overflow-wrap:anywhere}
+.dank + .pub-footer{margin-top:16px}
 .pub-footer .pub-links a{color:inherit}

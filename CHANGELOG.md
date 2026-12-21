@@ -4,6 +4,11 @@ Neue Einträge oben. Format: `## Version – Datum`, darunter Stichpunkte mit `-
 Bei jeder Änderung auf `main` die Nummer in `VERSION` erhöhen (Fehlerbehebung 1.0.1, neue Funktion 1.1.0),
 sonst merken die laufenden Installationen nichts vom Update.
 
+## 1.17.0 – 2026-12-21
+
+- Neu: Danksagung unten auf der Startseite, den anderen öffentlichen Seiten und der Anmeldung. Unter Einstellungen → Danksagung lassen sich beliebig viele Unterstützer eintragen, jeweils mit kleinem Logo, Name, kurzem Text und freiwilligem Link; Überschrift und Reihenfolge sind einstellbar. Ohne Einträge erscheint nichts
+- Logos: PNG, JPEG, GIF oder WebP bis 512 KB (kein SVG). Sie liegen in der Datenbank und sind damit in der täglichen Sicherung enthalten
+
 ## 1.16.0 – 2026-12-17
 
 - Admin- und Lesekonten müssen ihr Passwort alle 100 Tage ändern. Ist es älter, führt die nächste Anmeldung zur Passwortseite, und bis zum Wechsel ist der Admin-Bereich gesperrt. In den letzten 14 Tagen weist die Anmeldung auf den Ablauf hin
